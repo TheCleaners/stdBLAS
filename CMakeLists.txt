@@ -94,13 +94,15 @@ if(LINALG_ENABLE_TBB)
   find_package(TBB REQUIRED)
 endif()
 
-find_package(KokkosKernels)
+# The Kokkos Kernels backend (tpl-implementations/) has not been ported to
+# C++23 and namespace stdblas yet: it still targets std::experimental::linalg
+# and mdspan's removed compatibility macros, so it would not compile.
 option(LINALG_ENABLE_KOKKOS
-  "Enable Kokkos-based implementation. Default: autodetect Kokkos installation."
-  ${KokkosKernels_FOUND})
+  "Enable the Kokkos Kernels backend (not yet ported to this C++23 version)." Off)
 if(LINALG_ENABLE_KOKKOS)
-  find_package(Kokkos REQUIRED)
-  find_package(KokkosKernels REQUIRED)
+  message(FATAL_ERROR
+    "LINALG_ENABLE_KOKKOS: the Kokkos Kernels backend (tpl-implementations/) "
+    "has not been ported to C++23 and namespace stdblas yet.")
 endif()
 
 ################################################################################

@@ -47,6 +47,10 @@ The Kokkos implementation has both. The macros `LINALG_HAS_SUBMDSPAN` and
   - GCC 16 and Clang 23 with the Kokkos mdspan implementation
     (`-DLINALG_USE_KOKKOS_MDSPAN=ON`)
 
+Not yet ported: the Kokkos Kernels backend (`tpl-implementations/`,
+`LINALG_ENABLE_KOKKOS`) still targets `std::experimental::linalg` and the
+removed mdspan macros; CMake refuses to enable it until it is ported.
+
 ## Brief build instructions
 
 1. GoogleTest (GTest), to build the tests: an installed one is used if CMake
