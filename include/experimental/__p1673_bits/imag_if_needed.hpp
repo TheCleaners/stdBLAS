@@ -24,25 +24,30 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
-namespace impl{
+namespace impl {
+namespace imag_lookup {
+// [linalg.helpers.imag]: imag(E) is looked up with this declaration in
+// context, so only argument-dependent lookup can find a user's imag.
+template<class U> U imag(const U&) = delete;
 
-// True if unqualified imag(t) is found, by overload resolution (typically
-// ADL), for t of type T; imag(t) is then assumed to return the imag part of t.
 template<class T>
-struct has_imag : std::bool_constant<requires { imag(std::declval<T>()); }> {};
+struct has_imag : std::bool_constant<requires(const T& t) { imag(t); }> {};
 
-inline constexpr auto imag_if_needed = []<class T>(const T& t)
-{
-  // If imag(t) can't be found, T is taken to be a noncomplex number type,
-  // whose imaginary part is zero. For arithmetic T, std::imag's overloads for
-  // integers would return double; T is preserved instead.
-  if constexpr (std::is_arithmetic_v<T> || ! has_imag<const T&>::value) {
-    return T{};
-  } else {
-    return imag(t);
+struct imag_if_needed_fn {
+  template<class T>
+  constexpr auto operator()(const T& t) const {
+    if constexpr (! std::is_arithmetic_v<T> && has_imag<T>::value) {
+      return imag(t);
+    }
+    else {
+      return T{};
+    }
   }
 };
+} // namespace imag_lookup
 
+using imag_lookup::has_imag;
+inline constexpr imag_lookup::imag_if_needed_fn imag_if_needed{};
 } // end namespace impl
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

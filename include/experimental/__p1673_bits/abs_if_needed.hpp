@@ -26,33 +26,31 @@ namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 namespace impl {
+namespace abs_lookup {
+// [linalg.helpers.abs]: abs(E) is looked up with this declaration in
+// context, so only argument-dependent lookup can find a user's abs.
+template<class U> U abs(U) = delete;
 
-// E if T is an unsigned integer;
-//
-// (1.2) otherwise, std::abs(E) if T is an arithmetic type,
-//
-// (1.3) otherwise, abs(E), if that expression is valid, with overload
-//   resolution performed in a context that includes the declaration
-//   template<class T> T abs(T) = delete;. If the function selected by
-//   overload resolution does not return the absolute value of its
-//   input, the program is ill-formed, no diagnostic required.
+template<class T>
+concept has_abs = requires(const T& t) { abs(t); };
 
-inline constexpr auto abs_if_needed = [](auto t)
-{
-  using T = std::remove_const_t<std::remove_reference_t<decltype(t)>>;
-  if constexpr (std::is_arithmetic_v<T>) {
-    if constexpr (std::is_unsigned_v<T>) {
+struct abs_if_needed_fn {
+  template<class T>
+  constexpr auto operator()(const T& t) const {
+    if constexpr (std::is_unsigned_v<T>) {  // unsigned integers, bool excluded below
       return t;
     }
-    else {
+    else if constexpr (std::is_arithmetic_v<T>) {
       return std::abs(t);
     }
-  }
-  else {
-    return abs(t);
+    else {
+      return abs(t);
+    }
   }
 };
+} // namespace abs_lookup
 
+inline constexpr abs_lookup::abs_if_needed_fn abs_if_needed{};
 } // end namespace impl
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

@@ -24,25 +24,30 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
-namespace impl{
+namespace impl {
+namespace real_lookup {
+// [linalg.helpers.real]: real(E) is looked up with this declaration in
+// context, so only argument-dependent lookup can find a user's real.
+template<class U> U real(const U&) = delete;
 
-// True if unqualified real(t) is found, by overload resolution (typically
-// ADL), for t of type T; real(t) is then assumed to return the real part of t.
 template<class T>
-struct has_real : std::bool_constant<requires { real(std::declval<T>()); }> {};
+struct has_real : std::bool_constant<requires(const T& t) { real(t); }> {};
 
-inline constexpr auto real_if_needed = []<class T>(const T& t)
-{
-  // If real(t) can't be found, T is taken to be a noncomplex number type,
-  // its own real part. For arithmetic T, std::real's overloads for integers
-  // would return double; T is preserved instead.
-  if constexpr (std::is_arithmetic_v<T> || ! has_real<const T&>::value) {
-    return t;
-  } else {
-    return real(t);
+struct real_if_needed_fn {
+  template<class T>
+  constexpr auto operator()(const T& t) const {
+    if constexpr (! std::is_arithmetic_v<T> && has_real<T>::value) {
+      return real(t);
+    }
+    else {
+      return t;
+    }
   }
 };
+} // namespace real_lookup
 
+using real_lookup::has_real;
+inline constexpr real_lookup::real_if_needed_fn real_if_needed{};
 } // end namespace impl
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

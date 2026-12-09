@@ -61,10 +61,10 @@ std::make_unsigned_t<IndexType> vector_idx_abs_max_default_impl(
 
   if constexpr (std::is_arithmetic_v<value_type>) {
     IndexType maxInd = 0;
-    magnitude_type maxVal = abs(v[0]);
+    magnitude_type maxVal = impl::abs_if_needed(v[0]);
     for (IndexType i = 1; i < v.extent(0); ++i) {
-      if (maxVal < abs(v[i])) {
-        maxVal = abs(v[i]);
+      if (maxVal < impl::abs_if_needed(v[i])) {
+        maxVal = impl::abs_if_needed(v[i]);
         maxInd = i;
       }
     }

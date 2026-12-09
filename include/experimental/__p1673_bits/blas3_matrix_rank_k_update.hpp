@@ -617,7 +617,7 @@ void hermitian_matrix_rank_k_update(
     for (size_type i = i_lower; i < i_upper; ++i) {
       C[i, j] = ElementType_C{};
       for (size_type k = 0; k < A.extent(1); ++k) {
-          C[i, j] += alpha * A[i, k] * impl::conj_if_needed(A[j, k]);
+          C[i, j] += impl::real_if_needed(alpha) * A[i, k] * impl::conj_if_needed(A[j, k]);
       }
     }
   }
@@ -820,7 +820,7 @@ void hermitian_matrix_rank_k_update(
     for (size_type i = i_lower; i < i_upper; ++i) {
       C[i, j] = (i==j)?impl::real_if_needed(E[i, j]):E[i, j];
       for (size_type k = 0; k < A.extent(1); ++k) {
-          C[i, j] += alpha * A[i, k] * impl::conj_if_needed(A[j, k]);
+          C[i, j] += impl::real_if_needed(alpha) * A[i, k] * impl::conj_if_needed(A[j, k]);
       }
     }
   }

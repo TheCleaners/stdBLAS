@@ -20,6 +20,7 @@
 
 #include <cmath>
 #include <cstdlib>
+#include <type_traits>
 
 namespace stdblas {
 inline namespace __p1673_version_0 {
@@ -63,40 +64,44 @@ Scalar matrix_frob_norm(
   mdspan<ElementType, extents<IndexType, numRows, numCols>, Layout, Accessor> A,
   Scalar init)
 {
-  using std::abs;
+  // [linalg.algs.blas1.matfrobnorm]: the square root of |init|^2 plus the
+  // squares of the absolute values of the elements of A.
   using std::sqrt;
   using size_type = IndexType;
+  using value_type = typename decltype(A)::value_type;
 
-  // Handle special cases.
-  auto result = init;
-  if (A.extent(0) == 0 || A.extent(1) == 0) {
-    return result;
-  }
-  else if(A.extent(0) == size_type(1) && A.extent(1) == size_type(1)) {
-    result += abs(A[0, 0]);
-    return result;
-  }
-
-  // Rescaling avoids unwarranted overflow or underflow.
-  Scalar scale = 0.0;
-  Scalar ssq = 1.0;
-  for (size_type i = 0; i < A.extent(0); ++i) {
-    for (size_type j = 0; j < A.extent(1); ++j) {
-      const auto absaij = abs(A[i,j]);
-      if (absaij != 0.0) {
-        const auto quotient = scale / absaij;
-        if (scale < absaij) {
-          ssq = Scalar(1.0) + ssq * quotient * quotient;
-          scale = absaij;
-        }
-        else {
-          ssq = ssq + quotient * quotient;
+  if constexpr (std::is_floating_point_v<Scalar> && std::is_floating_point_v<value_type>) {
+    // Rescaling, as in LAPACK's xLASSQ, avoids unwarranted overflow or
+    // underflow: the sum of squares is scale^2 * ssq.
+    Scalar scale = impl::abs_if_needed(init);
+    Scalar ssq = init == Scalar{} ? Scalar{} : Scalar(1.0);
+    for (size_type i = 0; i < A.extent(0); ++i) {
+      for (size_type j = 0; j < A.extent(1); ++j) {
+        const Scalar absaij = impl::abs_if_needed(A[i,j]);
+        if (absaij != Scalar{}) {
+          if (scale < absaij) {
+            const Scalar quotient = scale / absaij;
+            ssq = Scalar(1.0) + ssq * quotient * quotient;
+            scale = absaij;
+          }
+          else {
+            const Scalar quotient = absaij / scale;
+            ssq = ssq + quotient * quotient;
+          }
         }
       }
     }
+    return scale * sqrt(ssq);
   }
-  result += scale * sqrt(ssq);
-  return result;
+  else {
+    Scalar result = impl::abs_if_needed(init) * impl::abs_if_needed(init);
+    for (size_type i = 0; i < A.extent(0); ++i) {
+      for (size_type j = 0; j < A.extent(1); ++j) {
+        result += impl::abs_if_needed(A[i,j]) * impl::abs_if_needed(A[i,j]);
+      }
+    }
+    return sqrt(result);
+  }
 }
 
 template<class ExecutionPolicy,

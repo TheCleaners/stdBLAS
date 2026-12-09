@@ -25,32 +25,29 @@ namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 namespace impl {
+namespace conj_lookup {
+// [linalg.helpers.conj]: conj(E) is looked up with this declaration in
+// context, so only argument-dependent lookup can find a user's conj.
+template<class U> U conj(const U&) = delete;
 
-template<class T> struct is_complex : std::false_type{};
-
-template<> struct is_complex<std::complex<float>> : std::true_type{};
-template<> struct is_complex<std::complex<double>> : std::true_type{};
-template<> struct is_complex<std::complex<long double>> : std::true_type{};
-
-template<class T> inline constexpr bool is_complex_v = is_complex<T>::value;
-
-// True if unqualified conj(t) is found, by overload resolution (typically
-// ADL), for t of type T; conj(t) is then assumed to return the conjugate of t.
 template<class T>
-struct has_conj : std::bool_constant<requires { conj(std::declval<T>()); }> {};
+struct has_conj : std::bool_constant<requires(const T& t) { conj(t); }> {};
 
-inline constexpr auto conj_if_needed = []<class T>(const T& t)
-{
-  // If conj(t) can't be found, T is taken to be a noncomplex number type,
-  // its own conjugate; so is an arithmetic T (std::conj of a real number
-  // would return a complex number).
-  if constexpr (std::is_arithmetic_v<T> || ! has_conj<const T&>::value) {
-    return t;
-  } else {
-    return conj(t);
+struct conj_if_needed_fn {
+  template<class T>
+  constexpr auto operator()(const T& t) const {
+    if constexpr (! std::is_arithmetic_v<T> && has_conj<T>::value) {
+      return conj(t);
+    }
+    else {
+      return t;
+    }
   }
 };
+} // namespace conj_lookup
 
+using conj_lookup::has_conj;
+inline constexpr conj_lookup::conj_if_needed_fn conj_if_needed{};
 } // end namespace impl
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

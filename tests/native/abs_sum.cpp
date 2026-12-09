@@ -139,10 +139,13 @@ namespace {
     EXPECT_NEAR( (expected - 5.0),  vector_abs_sum(v, -5.0),      tol);
     EXPECT_NEAR( 0.0,               vector_abs_sum(v, -expected), tol);
 
-    // Test 'auto' overload.
+    // Test 'auto' overload: it sums into InVec::value_type, here complex,
+    // whose real part holds the sum ([linalg.algs.blas1.asum]).
     auto sumResultAuto = vector_abs_sum(v);
-    static_assert( std::is_same_v<decltype(sumResultAuto), decltype(expected)> );
-    EXPECT_NEAR( expected, sumResultAuto, tol );
+    using value_type = typename decltype(v)::value_type;
+    static_assert( std::is_same_v<decltype(sumResultAuto), value_type> );
+    EXPECT_NEAR( expected, sumResultAuto.real(), tol );
+    EXPECT_EQ( 0.0, sumResultAuto.imag() );
   }
 
 } // end anonymous namespace

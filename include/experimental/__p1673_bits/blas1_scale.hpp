@@ -35,7 +35,7 @@ void linalg_scale_rank_1(
   mdspan<ElementType, extents<IndexType, ext0>, Layout, Accessor> x)
 {
   for (IndexType i = 0; i < x.extent(0); ++i) {
-    x[i] *= alpha;
+    x[i] = alpha * x[i];
   }
 }
 
@@ -52,7 +52,7 @@ void linalg_scale_rank_2(
 {
   for (IndexType j = 0; j < A.extent(1); ++j) {
     for (IndexType i = 0; i < A.extent(0); ++i) {
-      A[i,j] *= alpha;
+      A[i,j] = alpha * A[i,j];
     }
   }
 }

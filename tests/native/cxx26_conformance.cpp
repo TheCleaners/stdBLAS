@@ -325,6 +325,14 @@ TEST(cxx26_conformance, blas1) {
     auto A = mat(as, 2, 2);
     EXPECT_NEAR(la::matrix_frob_norm(pol..., A), std::sqrt(30.0), tol);
     EXPECT_NEAR(la::matrix_frob_norm(pol..., A, 0.0), std::sqrt(30.0), tol);
+    // Norms with init are sqrt(|init|^2 + sum |a|^2), not init + norm; entries
+    // of decreasing magnitude exercise both branches of the rescaling.
+    std::vector<double> ds{4, -3, 2, -1}, ws{4, -3};
+    EXPECT_NEAR(la::matrix_frob_norm(pol..., mat(ds, 2, 2)), std::sqrt(30.0), tol);
+    EXPECT_NEAR(la::matrix_frob_norm(pol..., mat(ds, 2, 2), 5.0), std::sqrt(55.0), tol);
+    EXPECT_NEAR(la::vector_two_norm(pol..., vec(ws), 12.0), 13.0, tol);
+    std::vector<cd> fz{{3, 4}, {0, -1}};
+    EXPECT_NEAR(la::matrix_frob_norm(pol..., mat(fz, 1, 2)), std::sqrt(26.0), tol);
     EXPECT_EQ(la::matrix_one_norm(pol..., A), 6);       // max column sum
     EXPECT_EQ(la::matrix_one_norm(pol..., A, 0.0), 6);
     EXPECT_EQ(la::matrix_inf_norm(pol..., A), 7);       // max row sum

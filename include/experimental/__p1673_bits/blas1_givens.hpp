@@ -374,6 +374,14 @@ setup_givens_rotation(Real a, Real b) noexcept
 {
   setup_givens_rotation_result<Real> result;
   impl::lartg(a, b, result.c, result.s, result.r);
+  // r is the Euclidean norm of (a, b) ([linalg.algs.blas1.givens.lartg]);
+  // xLARTG may return -r, so as to keep c >= 0 when |a| > |b|. Negating
+  // c, s and r together keeps the rotation valid.
+  if (result.r < Real(0)) {
+    result.c = -result.c;
+    result.s = -result.s;
+    result.r = -result.r;
+  }
   return result;
 }
 

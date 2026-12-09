@@ -1036,7 +1036,7 @@ void hermitian_matrix_rank_1_update(
   if constexpr (std::is_same_v<Triangle, lower_triangle_t>) {
     for (index_type i = 0; i < A.extent(0); ++i) {
       for (index_type j = 0; j <= i; ++j) {
-        A[i,j] = alpha * x[i] * impl::conj_if_needed(x[j]);
+        A[i,j] = impl::real_if_needed(alpha) * x[i] * impl::conj_if_needed(x[j]);
       }
     }
   }
@@ -1044,7 +1044,7 @@ void hermitian_matrix_rank_1_update(
     for (index_type j = 0; j < A.extent(1); ++j) {
       for (index_type i = 0; i <= j; ++i) {
         A[i,j] = typename decltype(A)::value_type{};
-        A[i,j] += alpha * x[i] * impl::conj_if_needed(x[j]);
+        A[i,j] += impl::real_if_needed(alpha) * x[i] * impl::conj_if_needed(x[j]);
       }
     }
   }
@@ -1093,7 +1093,7 @@ void hermitian_matrix_rank_1_update(
         else {
           A[i,j] = E[i,j];
         }
-        A[i,j] += alpha * x[i] * impl::conj_if_needed(x[j]);
+        A[i,j] += impl::real_if_needed(alpha) * x[i] * impl::conj_if_needed(x[j]);
       }
     }
   }
@@ -1106,7 +1106,7 @@ void hermitian_matrix_rank_1_update(
         else {
           A[i,j] = E[i,j];
         }
-        A[i,j] += alpha * x[i] * impl::conj_if_needed(x[j]);
+        A[i,j] += impl::real_if_needed(alpha) * x[i] * impl::conj_if_needed(x[j]);
       }
     }
   }

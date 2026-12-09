@@ -116,32 +116,16 @@ Scalar vector_abs_sum(
   return vector_abs_sum(impl::default_exec_t{}, v, init);
 }
 
-namespace vector_abs_detail {
-  using std::abs;
-
-  // The point of this is to do correct ADL for abs,
-  // without exposing "using std::abs" in the outer namespace.
-  template<
-    class ElementType,
-    class IndexType, ::std::size_t ext0,
-    class Layout,
-    class Accessor>
-  auto vector_abs_return_type_deducer(
-    mdspan<ElementType, extents<IndexType, ext0>, Layout, Accessor> x)
-  -> decltype(abs(x[0]));
-} // namespace vector_abs_detail
-
-
+// [linalg.algs.blas1.asum]: without init, T is InVec::value_type.
 template<class ElementType,
          class IndexType, ::std::size_t ext0,
          class Layout,
          class Accessor>
 auto vector_abs_sum(
   mdspan<ElementType, extents<IndexType, ext0>, Layout, Accessor> x)
--> decltype(vector_abs_detail::vector_abs_return_type_deducer(x))
 {
-  using return_t = decltype(vector_abs_detail::vector_abs_return_type_deducer(x));
-  return vector_abs_sum(x, return_t{});
+  using T = typename decltype(x)::value_type;
+  return vector_abs_sum(x, T{});
 }
 
 template<class ExecutionPolicy,
@@ -149,13 +133,13 @@ template<class ExecutionPolicy,
          class IndexType, ::std::size_t ext0,
          class Layout,
          class Accessor>
+  requires (impl::is_linalg_execution_policy_v<ExecutionPolicy>)
 auto vector_abs_sum(
   ExecutionPolicy&& exec,
   mdspan<ElementType, extents<IndexType, ext0>, Layout, Accessor> x)
--> decltype(vector_abs_detail::vector_abs_return_type_deducer(x))
 {
-  using return_t = decltype(vector_abs_detail::vector_abs_return_type_deducer(x));
-  return vector_abs_sum(exec, x, return_t{});
+  using T = typename decltype(x)::value_type;
+  return vector_abs_sum(std::forward<ExecutionPolicy>(exec), x, T{});
 }
 
 } // end namespace linalg
