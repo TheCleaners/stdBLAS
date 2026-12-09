@@ -26,12 +26,17 @@ inline namespace __p1673_version_0 {
 namespace linalg {
 
 
+namespace impl {
 template <class Exec, class A_t, class B_t, class C_t>
 struct is_custom_matrix_product_avail : std::false_type {};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class B_t, class E_t, class C_t>
 struct is_custom_matrix_product_with_update_avail : std::false_type {};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class B_t, class E_t, class C_t>
   requires (
     std::is_void_v<
@@ -49,11 +54,15 @@ struct is_custom_matrix_product_with_update_avail<
   Exec, A_t, B_t, E_t, C_t
 >
   : std::true_type{};
+} // namespace impl
 
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class C_t>
 struct is_custom_triang_mat_left_product_avail : std::false_type {};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class C_t>
   requires (
     std::is_void_v<
@@ -72,10 +81,14 @@ struct is_custom_triang_mat_left_product_avail<
   Exec, A_t, Tr_t, DiagSt_t, B_t, C_t
 >
   : std::true_type{};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class C_t>
 struct is_custom_triang_mat_right_product_avail : std::false_type {};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class C_t>
   requires (
     std::is_void_v<
@@ -94,10 +107,14 @@ struct is_custom_triang_mat_right_product_avail<
   Exec, A_t, Tr_t, DiagSt_t, B_t, C_t
 >
   : std::true_type{};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class E_t, class C_t>
 struct is_custom_triang_mat_left_product_with_update_avail : std::false_type {};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class E_t, class C_t>
   requires (
     std::is_void_v<
@@ -117,10 +134,14 @@ struct is_custom_triang_mat_left_product_with_update_avail<
   Exec, A_t, Tr_t, DiagSt_t, B_t, E_t, C_t
 >
   : std::true_type{};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class E_t, class C_t>
 struct is_custom_triang_mat_right_product_with_update_avail : std::false_type {};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class E_t, class C_t>
   requires (
     std::is_void_v<
@@ -140,10 +161,14 @@ struct is_custom_triang_mat_right_product_with_update_avail<
   Exec, A_t, Tr_t, DiagSt_t, B_t, E_t, C_t
 >
   : std::true_type{};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class C_t>
 struct is_custom_triang_mat_left_product_inplace_avail : std::false_type {};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class C_t>
   requires (
     std::is_void_v<
@@ -161,10 +186,14 @@ struct is_custom_triang_mat_left_product_inplace_avail<
   Exec, A_t, Tr_t, DiagSt_t, C_t
 >
   : std::true_type{};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class C_t>
 struct is_custom_triang_mat_right_product_inplace_avail : std::false_type {};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class C_t>
   requires (
     std::is_void_v<
@@ -182,10 +211,14 @@ struct is_custom_triang_mat_right_product_inplace_avail<
   Exec, A_t, Tr_t, DiagSt_t, C_t
 >
   : std::true_type{};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
 struct is_custom_sym_matrix_left_product_avail : std::false_type {};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
   requires (
     std::is_void_v<
@@ -203,11 +236,15 @@ struct is_custom_sym_matrix_left_product_avail<
   Exec, A_t, Tr_t, B_t, C_t
 >
   : std::true_type{};
+} // namespace impl
 
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
 struct is_custom_sym_matrix_right_product_avail : std::false_type {};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
   requires (
     std::is_void_v<
@@ -225,10 +262,14 @@ struct is_custom_sym_matrix_right_product_avail<
   Exec, A_t, Tr_t, B_t, C_t
 >
   : std::true_type{};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
 struct is_custom_sym_matrix_left_product_with_update_avail : std::false_type {};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
   requires (
     std::is_void_v<
@@ -247,10 +288,14 @@ struct is_custom_sym_matrix_left_product_with_update_avail<
   Exec, A_t, Tr_t, B_t, E_t, C_t
 >
   : std::true_type{};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
 struct is_custom_sym_matrix_right_product_with_update_avail : std::false_type {};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
   requires (
     std::is_void_v<
@@ -269,11 +314,15 @@ struct is_custom_sym_matrix_right_product_with_update_avail<
   Exec, A_t, Tr_t, B_t, E_t, C_t
 >
   : std::true_type{};
+} // namespace impl
 
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
 struct is_custom_herm_matrix_left_product_avail : std::false_type {};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
   requires (
     std::is_void_v<
@@ -291,10 +340,14 @@ struct is_custom_herm_matrix_left_product_avail<
   Exec, A_t, Tr_t, B_t, C_t
 >
   : std::true_type{};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
 struct is_custom_herm_matrix_right_product_avail : std::false_type {};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
   requires (
     std::is_void_v<
@@ -312,11 +365,15 @@ struct is_custom_herm_matrix_right_product_avail<
   Exec, A_t, Tr_t, B_t, C_t
 >
   : std::true_type{};
+} // namespace impl
 
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
 struct is_custom_herm_matrix_left_product_with_update_avail : std::false_type {};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
   requires (
     std::is_void_v<
@@ -335,10 +392,14 @@ struct is_custom_herm_matrix_left_product_with_update_avail<
   Exec, A_t, Tr_t, B_t, E_t, C_t
 >
   : std::true_type{};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
 struct is_custom_herm_matrix_right_product_with_update_avail : std::false_type {};
+} // namespace impl
 
+namespace impl {
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
   requires (
     std::is_void_v<
@@ -357,6 +418,7 @@ struct is_custom_herm_matrix_right_product_with_update_avail<
   Exec, A_t, Tr_t, B_t, E_t, C_t
 >
   : std::true_type{};
+} // namespace impl
 
 
 // Overwriting general matrix-matrix product
@@ -412,7 +474,7 @@ void matrix_product(
   mdspan<ElementType_B, extents<IndexType_B, numRows_B, numCols_B>, Layout_B, Accessor_B> B,
   mdspan<ElementType_C, extents<IndexType_C, numRows_C, numCols_C>, Layout_C, Accessor_C> C)
 {
-  constexpr bool use_custom = is_custom_matrix_product_avail<
+  constexpr bool use_custom = impl::is_custom_matrix_product_avail<
     decltype(impl::map_execpolicy_with_check(exec)), decltype(A), decltype(B), decltype(C)>::value;
 
   if constexpr (use_custom) {
@@ -504,7 +566,7 @@ void matrix_product(
   mdspan<ElementType_E, extents<IndexType_E, numRows_E, numCols_E>, Layout_E, Accessor_E> E,
   mdspan<ElementType_C, extents<IndexType_C, numRows_C, numCols_C>, Layout_C, Accessor_C> C)
 {
-  constexpr bool use_custom = is_custom_matrix_product_with_update_avail<
+  constexpr bool use_custom = impl::is_custom_matrix_product_with_update_avail<
     decltype(impl::map_execpolicy_with_check(exec)),
     decltype(A), decltype(B), decltype(E), decltype(C)>::value;
 
@@ -622,7 +684,7 @@ void triangular_matrix_product(
   mdspan<ElementType_B, extents<IndexType_B, numRows_B, numCols_B>, Layout_B, Accessor_B> B,
   mdspan<ElementType_C, extents<IndexType_C, numRows_C, numCols_C>, Layout_C, Accessor_C> C)
 {
-  constexpr bool use_custom = is_custom_triang_mat_left_product_avail<
+  constexpr bool use_custom = impl::is_custom_triang_mat_left_product_avail<
     decltype(impl::map_execpolicy_with_check(exec)), decltype(A), Triangle, DiagonalStorage, decltype(B), decltype(C)>::value;
 
   if constexpr (use_custom) {
@@ -736,7 +798,7 @@ void triangular_matrix_product(
   DiagonalStorage d,
   mdspan<ElementType_C, extents<IndexType_C, numRows_C, numCols_C>, Layout_C, Accessor_C> C)
 {
-  constexpr bool use_custom = is_custom_triang_mat_right_product_avail<
+  constexpr bool use_custom = impl::is_custom_triang_mat_right_product_avail<
     decltype(impl::map_execpolicy_with_check(exec)),
     decltype(A), Triangle, DiagonalStorage, decltype(B), decltype(C)>::value;
 
@@ -863,7 +925,7 @@ void triangular_matrix_product(
   mdspan<ElementType_E, extents<IndexType_E, numRows_E, numCols_E>, Layout_E, Accessor_E> E,
   mdspan<ElementType_C, extents<IndexType_C, numRows_C, numCols_C>, Layout_C, Accessor_C> C)
 {
-  constexpr bool use_custom = is_custom_triang_mat_left_product_with_update_avail<
+  constexpr bool use_custom = impl::is_custom_triang_mat_left_product_with_update_avail<
     decltype(impl::map_execpolicy_with_check(exec)), decltype(A), Triangle, DiagonalStorage, decltype(B), decltype(E), decltype(C)>::value;
 
   if constexpr (use_custom) {
@@ -992,7 +1054,7 @@ void triangular_matrix_product(
   mdspan<ElementType_E, extents<IndexType_E, numRows_E, numCols_E>, Layout_E, Accessor_E> E,
   mdspan<ElementType_C, extents<IndexType_C, numRows_C, numCols_C>, Layout_C, Accessor_C> C)
 {
-  constexpr bool use_custom = is_custom_triang_mat_right_product_with_update_avail<
+  constexpr bool use_custom = impl::is_custom_triang_mat_right_product_with_update_avail<
     decltype(impl::map_execpolicy_with_check(exec)),
     decltype(A), Triangle, DiagonalStorage, decltype(B), decltype(E), decltype(C)>::value;
 
@@ -1100,7 +1162,7 @@ void triangular_matrix_left_product(
   DiagonalStorage d,
   mdspan<ElementType_C, extents<IndexType_C, numRows_C, numCols_C>, Layout_C, Accessor_C> C)
 {
-  constexpr bool use_custom = is_custom_triang_mat_left_product_inplace_avail<
+  constexpr bool use_custom = impl::is_custom_triang_mat_left_product_inplace_avail<
     decltype(impl::map_execpolicy_with_check(exec)), decltype(A), Triangle, DiagonalStorage, decltype(C)>::value;
 
   if constexpr (use_custom) {
@@ -1198,7 +1260,7 @@ void triangular_matrix_right_product(
   DiagonalStorage d,
   mdspan<ElementType_C, extents<IndexType_C, numRows_C, numCols_C>, Layout_C, Accessor_C> C)
 {
-  constexpr bool use_custom = is_custom_triang_mat_right_product_inplace_avail<
+  constexpr bool use_custom = impl::is_custom_triang_mat_right_product_inplace_avail<
     decltype(impl::map_execpolicy_with_check(exec)), decltype(A), Triangle, DiagonalStorage, decltype(C)>::value;
 
   if constexpr (use_custom) {
@@ -1297,7 +1359,7 @@ void symmetric_matrix_product(
   mdspan<ElementType_B, extents<IndexType_B, numRows_B, numCols_B>, Layout_B, Accessor_B> B,
   mdspan<ElementType_C, extents<IndexType_C, numRows_C, numCols_C>, Layout_C, Accessor_C> C)
 {
-  constexpr bool use_custom = is_custom_sym_matrix_left_product_avail<
+  constexpr bool use_custom = impl::is_custom_sym_matrix_left_product_avail<
     decltype(impl::map_execpolicy_with_check(exec)),
     decltype(A), Triangle, decltype(B), decltype(C)>::value;
 
@@ -1400,7 +1462,7 @@ void symmetric_matrix_product(
   Triangle t,
   mdspan<ElementType_C, extents<IndexType_C, numRows_C, numCols_C>, Layout_C, Accessor_C> C)
 {
-  constexpr bool use_custom = is_custom_sym_matrix_right_product_avail<
+  constexpr bool use_custom = impl::is_custom_sym_matrix_right_product_avail<
     decltype(impl::map_execpolicy_with_check(exec)),
     decltype(A), Triangle, decltype(B), decltype(C)>::value;
 
@@ -1513,7 +1575,7 @@ void symmetric_matrix_product(
   mdspan<ElementType_E, extents<IndexType_E, numRows_E, numCols_E>, Layout_E, Accessor_E> E,
   mdspan<ElementType_C, extents<IndexType_C, numRows_C, numCols_C>, Layout_C, Accessor_C> C)
 {
-  constexpr bool use_custom = is_custom_sym_matrix_left_product_with_update_avail<
+  constexpr bool use_custom = impl::is_custom_sym_matrix_left_product_with_update_avail<
     decltype(impl::map_execpolicy_with_check(exec)), decltype(A), Triangle, decltype(B), decltype(E), decltype(C)>::value;
 
   if constexpr (use_custom) {
@@ -1630,7 +1692,7 @@ void symmetric_matrix_product(
   mdspan<ElementType_E, extents<IndexType_E, numRows_E, numCols_E>, Layout_E, Accessor_E> E,
   mdspan<ElementType_C, extents<IndexType_C, numRows_C, numCols_C>, Layout_C, Accessor_C> C)
 {
-  constexpr bool use_custom = is_custom_sym_matrix_right_product_with_update_avail<
+  constexpr bool use_custom = impl::is_custom_sym_matrix_right_product_with_update_avail<
     decltype(impl::map_execpolicy_with_check(exec)), decltype(A), Triangle, decltype(B), decltype(E), decltype(C)>::value;
 
   if constexpr (use_custom) {
@@ -1743,7 +1805,7 @@ void hermitian_matrix_product(
   mdspan<ElementType_B, extents<IndexType_B, numRows_B, numCols_B>, Layout_B, Accessor_B> B,
   mdspan<ElementType_C, extents<IndexType_C, numRows_C, numCols_C>, Layout_C, Accessor_C> C)
 {
-  constexpr bool use_custom = is_custom_herm_matrix_left_product_avail<
+  constexpr bool use_custom = impl::is_custom_herm_matrix_left_product_avail<
     decltype(impl::map_execpolicy_with_check(exec)),
     decltype(A), Triangle, decltype(B), decltype(C)>::value;
 
@@ -1851,7 +1913,7 @@ void hermitian_matrix_product(
   Triangle t,
   mdspan<ElementType_C, extents<IndexType_C, numRows_C, numCols_C>, Layout_C, Accessor_C> C)
 {
-  constexpr bool use_custom = is_custom_herm_matrix_right_product_avail<
+  constexpr bool use_custom = impl::is_custom_herm_matrix_right_product_avail<
     decltype(impl::map_execpolicy_with_check(exec)),
     decltype(A), Triangle, decltype(B), decltype(C)>::value;
 
@@ -1970,7 +2032,7 @@ void hermitian_matrix_product(
   mdspan<ElementType_E, extents<IndexType_E, numRows_E, numCols_E>, Layout_E, Accessor_E> E,
   mdspan<ElementType_C, extents<IndexType_C, numRows_C, numCols_C>, Layout_C, Accessor_C> C)
 {
-  constexpr bool use_custom = is_custom_herm_matrix_left_product_with_update_avail<
+  constexpr bool use_custom = impl::is_custom_herm_matrix_left_product_with_update_avail<
     decltype(impl::map_execpolicy_with_check(exec)), decltype(A), Triangle, decltype(B), decltype(E), decltype(C)>::value;
 
   if constexpr (use_custom) {
@@ -2093,7 +2155,7 @@ void hermitian_matrix_product(
   mdspan<ElementType_E, extents<IndexType_E, numRows_E, numCols_E>, Layout_E, Accessor_E> E,
   mdspan<ElementType_C, extents<IndexType_C, numRows_C, numCols_C>, Layout_C, Accessor_C> C)
 {
-  constexpr bool use_custom = is_custom_herm_matrix_right_product_with_update_avail<
+  constexpr bool use_custom = impl::is_custom_herm_matrix_right_product_with_update_avail<
     decltype(impl::map_execpolicy_with_check(exec)), decltype(A), Triangle, decltype(B), decltype(E), decltype(C)>::value;
 
   if constexpr (use_custom) {
@@ -2130,6 +2192,7 @@ void hermitian_matrix_product(
   hermitian_matrix_product(impl::default_exec_t{}, B, A, t, E, C);
 }
 
+namespace impl {
 template <class Exec, class A_t, class B_t, class C_t>
   requires (
     std::is_void_v<
@@ -2160,6 +2223,7 @@ struct is_custom_matrix_product_avail<
   Exec, A_t, B_t, C_t
 >
   : std::true_type{};
+} // namespace impl
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

@@ -62,9 +62,8 @@ namespace {
 
     using LinearAlgebra::explicit_diagonal;
     using LinearAlgebra::lower_triangle;
-    using LinearAlgebra::right_side;
-    using LinearAlgebra::triangular_matrix_matrix_solve;
-    triangular_matrix_matrix_solve(A, lower_triangle, explicit_diagonal, right_side, B, X);
+    using LinearAlgebra::triangular_matrix_matrix_right_solve;
+    triangular_matrix_matrix_right_solve(A, lower_triangle, explicit_diagonal, B, X);
 
     mdspan<const double, dextents<IndexType, 2>, layout_right>
       B_times_inv_A(storage_B_times_inv_A, num_rows_B, num_cols_A);

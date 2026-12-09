@@ -34,7 +34,7 @@ namespace {
          scalingFactor *= 2.0) {
       const scalar_t a = scalingFactor * ONE;
       const scalar_t b = ZERO;
-      setup_givens_rotation(a, b, c, s, r);
+      { const auto g = setup_givens_rotation(a, b); c = g.c; s = g.s; r = g.r; }
 
       EXPECT_EQ( c*c + s*s, ONE );
       EXPECT_EQ( hypot(abs(a), abs(b)), r );
@@ -48,7 +48,7 @@ namespace {
          scalingFactor *= 2.0) {
       const scalar_t a = ZERO;
       const scalar_t b = scalingFactor * ONE;
-      setup_givens_rotation(a, b, c, s, r);
+      { const auto g = setup_givens_rotation(a, b); c = g.c; s = g.s; r = g.r; }
 
       EXPECT_EQ( c*c + s*s, ONE );
       EXPECT_EQ( hypot(abs(a), abs(b)), r );
@@ -66,7 +66,7 @@ namespace {
          scalingFactor *= 2.0) {
       const scalar_t a = scalingFactor * ONE_OVER_SQRT_TWO * ONE;
       const scalar_t b = scalingFactor * ONE_OVER_SQRT_TWO * ONE;
-      setup_givens_rotation(a, b, c, s, r);
+      { const auto g = setup_givens_rotation(a, b); c = g.c; s = g.s; r = g.r; }
 
       EXPECT_TRUE( abs(c*c + s*s - ONE) <= tol );
       EXPECT_TRUE( abs(c - s) <= tol );
@@ -103,7 +103,7 @@ namespace {
          scalingFactor *= 2.0) {
       const scalar_t a = scalingFactor * ONE;
       const scalar_t b = ZERO;
-      setup_givens_rotation(a, b, c, s, r);
+      { const auto g = setup_givens_rotation(a, b); c = g.c; s = g.s; r = g.r; }
 
       EXPECT_EQ( c*c + s*s, ONE );
       EXPECT_EQ( hypot(abs(a), abs(b)), r );
@@ -117,7 +117,7 @@ namespace {
          scalingFactor *= 2.0) {
       const scalar_t a = ZERO;
       const scalar_t b = scalingFactor * ONE;
-      setup_givens_rotation(a, b, c, s, r);
+      { const auto g = setup_givens_rotation(a, b); c = g.c; s = g.s; r = g.r; }
 
       EXPECT_EQ( c*c + s*s, ONE );
       EXPECT_EQ( hypot(abs(a), abs(b)), r );
@@ -135,7 +135,7 @@ namespace {
          scalingFactor *= 2.0) {
       const scalar_t a = scalingFactor * ONE_OVER_SQRT_TWO * ONE;
       const scalar_t b = scalingFactor * ONE_OVER_SQRT_TWO * ONE;
-      setup_givens_rotation(a, b, c, s, r);
+      { const auto g = setup_givens_rotation(a, b); c = g.c; s = g.s; r = g.r; }
 
       EXPECT_TRUE( abs(c*c + s*s - ONE) <= tol );
       EXPECT_TRUE( abs(c - s) <= tol );

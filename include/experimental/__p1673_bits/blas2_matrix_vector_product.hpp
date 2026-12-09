@@ -259,7 +259,6 @@ template<class ElementType_A,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
          class Accessor_y>
-  requires (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A> >::is_always_unique())
 void matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
@@ -292,8 +291,7 @@ template<class ExecutionPolicy,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
          class Accessor_y>
-  requires (! impl::is_mdspan_v<std::remove_cv_t<std::remove_reference_t<ExecutionPolicy>>> &&
-			 Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A> >::is_always_unique())
+  requires (! impl::is_mdspan_v<std::remove_cv_t<std::remove_reference_t<ExecutionPolicy>>>)
 void matrix_vector_product(
   ExecutionPolicy&& exec,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
@@ -331,23 +329,6 @@ void matrix_vector_product(
   matrix_vector_product(impl::default_exec_t{}, A, x, y);
 }
 
-namespace impl {
-  template<class Layout, class Extents>
-  struct always_unique_mapping {
-    static constexpr bool value = false;
-  };
-
-  template<class Layout, class IndexType, size_t ... Extents>
-  struct always_unique_mapping<Layout, extents<IndexType, Extents...>> {
-  private:
-    using extents_type = extents<IndexType, Extents...>;
-  public:
-    static constexpr bool value = Layout::template mapping<extents_type>::is_always_unique();
-  };
-
-  template<class Layout, class Extents>
-  constexpr bool always_unique_mapping_v = always_unique_mapping<Layout, Extents>::value;
-} // namespace impl
 
 // Updating general matrix-vector product: z := y + A * x
 
@@ -372,7 +353,7 @@ template<class ElementType_A,
          class IndexType_z, size_t ext_z,
          class Layout_z,
          class Accessor_z>
-  requires (impl::always_unique_mapping_v<Layout_A, Extents_A /* IndexType_A, numRows_A, numCols_A */> && Extents_A::rank() == 2)
+  requires (Extents_A::rank() == 2)
 void matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */, Layout_A, Accessor_A> A,
@@ -414,7 +395,6 @@ template<class ExecutionPolicy,
          class Layout_z,
          class Accessor_z>
   requires (! impl::is_mdspan_v<std::remove_cv_t<std::remove_reference_t<ExecutionPolicy>>> &&
-			 Layout_A::template mapping<Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ >::is_always_unique() &&
 			 Extents_A::rank() == 2 && Extents_z::rank() == 1)
 void matrix_vector_product(
   ExecutionPolicy&& exec,
@@ -454,7 +434,7 @@ template<class ElementType_A,
          class IndexType_z, ::std::size_t ext_z,
          class Layout_z,
          class Accessor_z>
-  requires (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2)
+  requires (Extents_A::rank() == 2)
 void matrix_vector_product(
   mdspan<ElementType_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */, Layout_A, Accessor_A> A,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
@@ -481,7 +461,6 @@ template<class ElementType_A,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
          class Accessor_y>
-  requires (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
 void symmetric_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
@@ -565,7 +544,6 @@ template<class ElementType_A,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
          class Accessor_y>
-  requires (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
 void symmetric_matrix_vector_product(
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
   Triangle t,
@@ -597,7 +575,7 @@ template<class ElementType_A,
 	 class Extents_z,
          class Layout_z,
          class Accessor_z>
-  requires (impl::always_unique_mapping_v<Layout_A, Extents_A> && Extents_A::rank() == 2 && Extents_z::rank() == 1)
+  requires (Extents_A::rank() == 2 && Extents_z::rank() == 1)
 void symmetric_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
@@ -698,7 +676,7 @@ template<class ElementType_A,
          /* class IndexType_z, ::std::size_t ext_z, */
          class Layout_z,
          class Accessor_z>
-  requires (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2 && Extents_z::rank() == 1)
+  requires (Extents_A::rank() == 2 && Extents_z::rank() == 1)
 void symmetric_matrix_vector_product(
   mdspan<ElementType_A,  Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ , Layout_A, Accessor_A> A,
   Triangle t,
@@ -727,7 +705,6 @@ template<class ElementType_A,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
          class Accessor_y>
-  requires (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
 void hermitian_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
@@ -780,7 +757,6 @@ template<class ExecutionPolicy,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
          class Accessor_y>
-  requires (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
 void hermitian_matrix_vector_product(
   ExecutionPolicy&& exec,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
@@ -812,7 +788,6 @@ template<class ElementType_A,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
          class Accessor_y>
-  requires (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
 void hermitian_matrix_vector_product(
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
   Triangle t,
@@ -848,7 +823,7 @@ template<class ElementType_A,
 	 /* class IndexType_z, ::std::size_t ext_z, */
          class Layout_z,
          class Accessor_z>
-  requires (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2 && Extents_z::rank() == 1)
+  requires (Extents_A::rank() == 2 && Extents_z::rank() == 1)
 void hermitian_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ , Layout_A, Accessor_A> A,
@@ -950,7 +925,7 @@ template<class ElementType_A,
          ::std::size_t ext_z, */
          class Layout_z,
          class Accessor_z>
-  requires (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2)
+  requires (Extents_A::rank() == 2)
 void hermitian_matrix_vector_product(
   mdspan<ElementType_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ , Layout_A, Accessor_A> A,
   Triangle t,
@@ -979,7 +954,6 @@ template<class ElementType_A,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
          class Accessor_y>
-  requires (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
 void triangular_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
@@ -1076,7 +1050,6 @@ template<class ElementType_A,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
          class Accessor_y>
-  requires (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
 void triangular_matrix_vector_product(
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
   Triangle t,
@@ -1115,7 +1088,7 @@ template<class ElementType_A,
          ::std::size_t ext_z, */
          class Layout_z,
          class Accessor_z>
-  requires (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2)
+  requires (Extents_A::rank() == 2)
 void triangular_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ , Layout_A, Accessor_A> A,
@@ -1230,7 +1203,7 @@ template<class ElementType_A,
          ::std::size_t ext_z, */
          class Layout_z,
          class Accessor_z>
-  requires (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2)
+  requires (Extents_A::rank() == 2)
 void triangular_matrix_vector_product(
   mdspan<ElementType_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ , Layout_A, Accessor_A> A,
   Triangle t,
@@ -1257,7 +1230,6 @@ template<class ElementType_A,
          ::std::size_t ext_y,
          class Layout_y,
          class Accessor_y>
-  requires (impl::always_unique_mapping_v<Layout_A, extents<IndexType_A, numRows_A, numCols_A>>)
 void triangular_matrix_vector_product(
   linalg::impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A> , Layout_A, Accessor_A> A,
@@ -1315,12 +1287,12 @@ void triangular_matrix_vector_product(
   mdspan<ElementType_y, extents<IndexType_y, ext_y>, Layout_y, Accessor_y> y)
 {
   constexpr bool use_custom = is_custom_tri_mat_vec_product_with_inplace_avail<
-    decltype(execpolicy_mapper(exec)),
+    decltype(impl::map_execpolicy_with_check(exec)),
     decltype(A), decltype(t), decltype(d), decltype(y)
     >::value;
 
   if constexpr(use_custom) {
-    triangular_matrix_vector_product(execpolicy_mapper(exec), A, t, d, y);
+    triangular_matrix_vector_product(impl::map_execpolicy_with_check(exec), A, t, d, y);
   } else {
     triangular_matrix_vector_product(linalg::impl::inline_exec_t(), A, t, d, y);
   }
@@ -1339,7 +1311,6 @@ template<class ElementType_A,
          ::std::size_t ext_y,
          class Layout_y,
          class Accessor_y>
-  requires (impl::always_unique_mapping_v<Layout_A, extents<IndexType_A, numRows_A, numCols_A>>)
 void triangular_matrix_vector_product(
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
   Triangle t,

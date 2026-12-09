@@ -46,7 +46,7 @@ template<class ElementType,
          class IndexType, ::std::size_t ext0,
          class Layout,
          class Accessor>
-IndexType vector_idx_abs_max_default_impl(
+std::make_unsigned_t<IndexType> vector_idx_abs_max_default_impl(
   mdspan<ElementType, extents<IndexType, ext0>, Layout, Accessor> v)
 {
   using std::abs;
@@ -56,7 +56,7 @@ IndexType vector_idx_abs_max_default_impl(
              impl::abs_if_needed(impl::imag_if_needed(std::declval<value_type>())));
 
   if (v.extent(0) == 0) {
-    return std::numeric_limits<IndexType>::max();
+    return std::numeric_limits<std::make_unsigned_t<IndexType>>::max();
   }
 
   if constexpr (std::is_arithmetic_v<value_type>) {
@@ -69,7 +69,7 @@ IndexType vector_idx_abs_max_default_impl(
       }
     }
 
-    return maxInd;
+    return static_cast<std::make_unsigned_t<IndexType>>(maxInd);
   }
   else {
     IndexType maxInd = 0;
@@ -86,7 +86,7 @@ IndexType vector_idx_abs_max_default_impl(
       }
     }
 
-    return maxInd;
+    return static_cast<std::make_unsigned_t<IndexType>>(maxInd);
   }
 }
 
@@ -96,7 +96,7 @@ template<class ElementType,
          class IndexType, ::std::size_t ext0,
          class Layout,
          class Accessor>
-IndexType vector_idx_abs_max(
+std::make_unsigned_t<IndexType> vector_idx_abs_max(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType, extents<IndexType, ext0>, Layout, Accessor> v)
 {
@@ -108,12 +108,12 @@ template<class ExecutionPolicy,
          class IndexType, ::std::size_t ext0,
          class Layout,
          class Accessor>
-IndexType vector_idx_abs_max(
+std::make_unsigned_t<IndexType> vector_idx_abs_max(
   ExecutionPolicy&& exec,
   mdspan<ElementType, extents<IndexType, ext0>, Layout, Accessor> v)
 {
   if (v.extent(0) == 0) {
-    return std::numeric_limits<IndexType>::max();
+    return std::numeric_limits<std::make_unsigned_t<IndexType>>::max();
   }
 
   constexpr bool use_custom = is_custom_vector_idx_abs_max_avail<
@@ -132,7 +132,7 @@ template<class ElementType,
          class IndexType, ::std::size_t ext0,
          class Layout,
          class Accessor>
-IndexType vector_idx_abs_max(
+std::make_unsigned_t<IndexType> vector_idx_abs_max(
   mdspan<ElementType, extents<IndexType, ext0>, Layout, Accessor> v)
 {
   return vector_idx_abs_max(impl::default_exec_t{}, v);

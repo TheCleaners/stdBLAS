@@ -36,7 +36,7 @@ struct default_exec_t {};
 // helpers
 template<class T> struct is_inline_exec : std::false_type{};
 template<> struct is_inline_exec<inline_exec_t> : std::true_type{};
-template<class T> inline constexpr bool is_inline_exec_v = is_inline_exec<T>::value;
+template<class T> inline constexpr bool is_inline_exec_v = is_inline_exec<std::remove_cvref_t<T>>::value;
 
 // value is true if and only if T is one of the std::linalg-specific
 // custom execution policies provided by this implementation.
@@ -55,13 +55,15 @@ inline constexpr bool is_custom_linalg_execution_policy_v =
 // This helps disambiguate ExecutionPolicy from otherwise
 // unconstrained template parameters like ScaleFactorType in
 // algorithms like symmetric_matrix_rank_k_update.
+// Policies are usually passed as forwarding references (ExecutionPolicy&&),
+// so ExecutionPolicy may be deduced as e.g. const sequenced_policy&.
 template<class T>
 inline constexpr bool is_linalg_execution_policy_v =
   (
 #ifdef LINALG_HAS_EXECUTION
-    std::is_execution_policy_v<T> ||
+    std::is_execution_policy_v<std::remove_cvref_t<T>> ||
 #endif
-    is_custom_linalg_execution_policy_v<T>
+    is_custom_linalg_execution_policy_v<std::remove_cvref_t<T>>
   );
 
 // value is true if and only if T is _not_ inline_exec, and if T is
@@ -90,13 +92,15 @@ namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
-// Specialize this function to map a public execution policy
-// (e.g., std::execution::parallel_policy) to an internal policy.
-// This function must always return a different type than its input.
-template<class T>
-auto execpolicy_mapper(T) { return impl::inline_exec_t(); }
-
 namespace impl {
+
+// The default mapping of an execution policy to the policy an algorithm
+// runs with. An overload of execpolicy_mapper in the namespace of a
+// custom execution policy (found by argument-dependent lookup, from
+// map_execpolicy_with_check below) maps that policy to another one.
+// It must always return a different type than its input.
+template<class T>
+auto execpolicy_mapper(T) { return inline_exec_t(); }
 
 using std::remove_cvref_t;
 

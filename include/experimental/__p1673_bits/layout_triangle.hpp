@@ -27,15 +27,7 @@ namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
-namespace __triangular_layouts_impl {
-
-template <class, class, class, class, class, class>
-struct __lower_triangle_layout_impl;
-
-// FIXME work-around for #4.
-
-} // end namespace __triangular_layouts_impl
-
+// Defined in packed_layout.hpp.
 template <class Triangle, class StorageOrder>
 class layout_blas_packed;
 

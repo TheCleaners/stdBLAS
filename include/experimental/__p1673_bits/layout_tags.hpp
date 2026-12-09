@@ -26,25 +26,32 @@ namespace linalg {
 
 // TODO @proposal-bug make sure these can't convert from `{}`
 
-struct column_major_t { };
-inline constexpr auto column_major = column_major_t{};
-struct row_major_t { };
-inline constexpr auto row_major = row_major_t{};
+struct column_major_t {
+  explicit column_major_t() = default;
+};
+inline constexpr column_major_t column_major{};
+struct row_major_t {
+  explicit row_major_t() = default;
+};
+inline constexpr row_major_t row_major{};
 
-struct upper_triangle_t { };
-inline constexpr auto upper_triangle = upper_triangle_t{};
-struct lower_triangle_t { };
-inline constexpr auto lower_triangle = lower_triangle_t{};
+struct upper_triangle_t {
+  explicit upper_triangle_t() = default;
+};
+inline constexpr upper_triangle_t upper_triangle{};
+struct lower_triangle_t {
+  explicit lower_triangle_t() = default;
+};
+inline constexpr lower_triangle_t lower_triangle{};
 
-struct implicit_unit_diagonal_t { };
-inline constexpr auto implicit_unit_diagonal = implicit_unit_diagonal_t{};
-struct explicit_diagonal_t { };
-inline constexpr auto explicit_diagonal = explicit_diagonal_t{};
-
-struct left_side_t { };
-inline constexpr auto left_side = left_side_t{};
-struct right_side_t { };
-inline constexpr auto right_side = right_side_t{};
+struct implicit_unit_diagonal_t {
+  explicit implicit_unit_diagonal_t() = default;
+};
+inline constexpr implicit_unit_diagonal_t implicit_unit_diagonal{};
+struct explicit_diagonal_t {
+  explicit explicit_diagonal_t() = default;
+};
+inline constexpr explicit_diagonal_t explicit_diagonal{};
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

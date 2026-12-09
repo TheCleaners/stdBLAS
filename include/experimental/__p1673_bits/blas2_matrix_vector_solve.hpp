@@ -387,6 +387,73 @@ void triangular_matrix_vector_solve(
 				 A, t, d, b, x);
 }
 
+// In-place overloads: b is overwritten with the solution x of A x = b.
+// The substitution loops above read b[i] before they write x[i], and
+// only use x[j] that are final, so they may run with x aliasing b.
+
+template<class ExecutionPolicy,
+         class ElementType_A, class Extents_A, class Layout_A, class Accessor_A,
+         class Triangle, class DiagonalStorage,
+         class ElementType_B, class Extents_B, class Layout_B, class Accessor_B,
+         class BinaryDivideOp>
+  requires (impl::is_linalg_execution_policy_v<std::remove_cvref_t<ExecutionPolicy>>
+            && Extents_A::rank() == 2 && Extents_B::rank() == 1)
+void triangular_matrix_vector_solve(
+  ExecutionPolicy&& exec,
+  mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
+  Triangle t,
+  DiagonalStorage d,
+  mdspan<ElementType_B, Extents_B, Layout_B, Accessor_B> b,
+  BinaryDivideOp divide)
+{
+  triangular_matrix_vector_solve(std::forward<ExecutionPolicy>(exec), A, t, d, b, b, divide);
+}
+
+template<class ExecutionPolicy,
+         class ElementType_A, class Extents_A, class Layout_A, class Accessor_A,
+         class Triangle, class DiagonalStorage,
+         class ElementType_B, class Extents_B, class Layout_B, class Accessor_B>
+  requires (impl::is_linalg_execution_policy_v<std::remove_cvref_t<ExecutionPolicy>>
+            && Extents_A::rank() == 2 && Extents_B::rank() == 1)
+void triangular_matrix_vector_solve(
+  ExecutionPolicy&& exec,
+  mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
+  Triangle t,
+  DiagonalStorage d,
+  mdspan<ElementType_B, Extents_B, Layout_B, Accessor_B> b)
+{
+  triangular_matrix_vector_solve(std::forward<ExecutionPolicy>(exec), A, t, d, b, b);
+}
+
+template<class ElementType_A, class Extents_A, class Layout_A, class Accessor_A,
+         class Triangle, class DiagonalStorage,
+         class ElementType_B, class Extents_B, class Layout_B, class Accessor_B,
+         class BinaryDivideOp>
+  requires (Extents_A::rank() == 2 && Extents_B::rank() == 1
+            && ! impl::is_mdspan_v<BinaryDivideOp>)
+void triangular_matrix_vector_solve(
+  mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
+  Triangle t,
+  DiagonalStorage d,
+  mdspan<ElementType_B, Extents_B, Layout_B, Accessor_B> b,
+  BinaryDivideOp divide)
+{
+  triangular_matrix_vector_solve(A, t, d, b, b, divide);
+}
+
+template<class ElementType_A, class Extents_A, class Layout_A, class Accessor_A,
+         class Triangle, class DiagonalStorage,
+         class ElementType_B, class Extents_B, class Layout_B, class Accessor_B>
+  requires (Extents_A::rank() == 2 && Extents_B::rank() == 1)
+void triangular_matrix_vector_solve(
+  mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
+  Triangle t,
+  DiagonalStorage d,
+  mdspan<ElementType_B, Extents_B, Layout_B, Accessor_B> b)
+{
+  triangular_matrix_vector_solve(A, t, d, b, b);
+}
+
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
 } // end namespace stdblas

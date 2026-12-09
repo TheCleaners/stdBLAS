@@ -83,9 +83,13 @@ struct is_custom_apply_givens_rotation_avail<
   : std::true_type{};
 } // end anonymous namespace
 
+namespace impl {
+
+// The LAPACK xLARTG algorithms, writing c, s and r through references;
+// setup_givens_rotation below returns them as setup_givens_rotation_result.
 template<class Real>
   requires ( std::is_floating_point_v<Real> )
-void setup_givens_rotation(const Real f,
+void lartg(const Real f,
                            const Real g,
                            Real& cs,
                            Real& sn,
@@ -189,7 +193,6 @@ void setup_givens_rotation(const Real f,
   }
 }
 
-namespace impl {
 template<class Real>
   requires ( std::is_floating_point_v<Real> )
 Real abs1(const std::complex<Real>& ff) {
@@ -209,11 +212,10 @@ Real abssq(const std::complex<Real>& ff) {
 
   return real(ff)*real(ff) + imag(ff)*imag(ff);
 }
-}
 
 template<class Real>
   requires ( std::is_floating_point_v<Real> )
-void setup_givens_rotation(const std::complex<Real>& f,
+void lartg(const std::complex<Real>& f,
                            const std::complex<Real>& g,
                            Real& cs,
                            std::complex<Real>& sn,
@@ -341,12 +343,48 @@ label20:
         }
       }
       else {
-        for (int i = 1; i >= -count; --i) {
+        for (int i = 1; i <= -count; ++i) {
           r = r * safmn2;
         }
       }
     }
   }
+}
+
+} // namespace impl
+
+// [linalg.algs.blas1.givens.lartg]
+template<class Real>
+struct setup_givens_rotation_result {
+  Real c;
+  Real s;
+  Real r;
+};
+template<class Real>
+struct setup_givens_rotation_result<std::complex<Real>> {
+  Real c;
+  std::complex<Real> s;
+  std::complex<Real> r;
+};
+
+template<class Real>
+  requires ( std::is_floating_point_v<Real> )
+setup_givens_rotation_result<Real>
+setup_givens_rotation(Real a, Real b) noexcept
+{
+  setup_givens_rotation_result<Real> result;
+  impl::lartg(a, b, result.c, result.s, result.r);
+  return result;
+}
+
+template<class Real>
+  requires ( std::is_floating_point_v<Real> )
+setup_givens_rotation_result<std::complex<Real>>
+setup_givens_rotation(std::complex<Real> a, std::complex<Real> b) noexcept
+{
+  setup_givens_rotation_result<std::complex<Real>> result;
+  impl::lartg(a, b, result.c, result.s, result.r);
+  return result;
 }
 
 template<class ElementType1,

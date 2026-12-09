@@ -28,13 +28,15 @@ template<
   P1673_MATRIX_TEMPLATE_PARAMETERS( A ),
   class DiagonalStorage,
   P1673_MATRIX_TEMPLATE_PARAMETERS( B ),
-  P1673_MATRIX_TEMPLATE_PARAMETERS( X )
+  P1673_MATRIX_TEMPLATE_PARAMETERS( X ),
+  class BinaryDivideOp
 >
 void trsm_upper_triangular_left_side(
   P1673_MATRIX_PARAMETER( A ),
   DiagonalStorage /* d */,
   P1673_MATRIX_PARAMETER( B ),
-  P1673_MATRIX_PARAMETER( X ))
+  P1673_MATRIX_PARAMETER( X ),
+  BinaryDivideOp divide)
 {
   constexpr bool explicit_diagonal =
     std::is_same_v<DiagonalStorage, explicit_diagonal_t>;
@@ -58,7 +60,7 @@ void trsm_upper_triangular_left_side(
         t = t - A[i,j] * X[j,k];
       }
       if constexpr (explicit_diagonal) {
-        X[i,k] = t / A[i,i];
+        X[i,k] = divide(t, A[i,i]);
       }
       else {
         X[i,k] = t;
@@ -71,13 +73,15 @@ template<
   P1673_MATRIX_TEMPLATE_PARAMETERS( A ),
   class DiagonalStorage,
   P1673_MATRIX_TEMPLATE_PARAMETERS( B ),
-  P1673_MATRIX_TEMPLATE_PARAMETERS( X )
+  P1673_MATRIX_TEMPLATE_PARAMETERS( X ),
+  class BinaryDivideOp
 >
 void trsm_lower_triangular_left_side(
   P1673_MATRIX_PARAMETER( A ),
   DiagonalStorage /* d */,
   P1673_MATRIX_PARAMETER( B ),
-  P1673_MATRIX_PARAMETER( X ))
+  P1673_MATRIX_PARAMETER( X ),
+  BinaryDivideOp divide)
 {
   constexpr bool explicit_diagonal =
     std::is_same_v<DiagonalStorage, explicit_diagonal_t>;
@@ -96,7 +100,7 @@ void trsm_lower_triangular_left_side(
         t = t - A[i,j] * X[j,k];
       }
       if constexpr (explicit_diagonal) {
-        X[i,k] = t / A[i,i];
+        X[i,k] = divide(t, A[i,i]);
       }
       else {
         X[i,k] = t;
@@ -109,13 +113,15 @@ template<
   P1673_MATRIX_TEMPLATE_PARAMETERS( A ),
   class DiagonalStorage,
   P1673_MATRIX_TEMPLATE_PARAMETERS( B ),
-  P1673_MATRIX_TEMPLATE_PARAMETERS( X )
+  P1673_MATRIX_TEMPLATE_PARAMETERS( X ),
+  class BinaryDivideOp
 >
 void trsm_upper_triangular_right_side(
   P1673_MATRIX_PARAMETER( A ),
   DiagonalStorage /* d */,
   P1673_MATRIX_PARAMETER( B ),
-  P1673_MATRIX_PARAMETER( X ))
+  P1673_MATRIX_PARAMETER( X ),
+  BinaryDivideOp divide)
 {
   constexpr bool explicit_diagonal =
     std::is_same_v<DiagonalStorage, explicit_diagonal_t>;
@@ -132,7 +138,7 @@ void trsm_upper_triangular_right_side(
         t = t - X[i,k] * A[k,j];
       }
       if constexpr (explicit_diagonal) {
-        X[i,j] = t / A[j,j];
+        X[i,j] = divide(t, A[j,j]);
       }
       else {
         X[i,j] = t;
@@ -145,13 +151,15 @@ template<
   P1673_MATRIX_TEMPLATE_PARAMETERS( A ),
   class DiagonalStorage,
   P1673_MATRIX_TEMPLATE_PARAMETERS( B ),
-  P1673_MATRIX_TEMPLATE_PARAMETERS( X )
+  P1673_MATRIX_TEMPLATE_PARAMETERS( X ),
+  class BinaryDivideOp
 >
 void trsm_lower_triangular_right_side(
   P1673_MATRIX_PARAMETER( A ),
   DiagonalStorage /* d */,
   P1673_MATRIX_PARAMETER( B ),
-  P1673_MATRIX_PARAMETER( X ))
+  P1673_MATRIX_PARAMETER( X ),
+  BinaryDivideOp divide)
 {
   constexpr bool explicit_diagonal =
     std::is_same_v<DiagonalStorage, explicit_diagonal_t>;
@@ -170,7 +178,7 @@ void trsm_lower_triangular_right_side(
         t = t - X[i,k] * A[k,j];
       }
       if constexpr (explicit_diagonal) {
-        X[i,j] = t / A[j,j];
+        X[i,j] = divide(t, A[j,j]);
       }
       else {
         X[i,j] = t;
@@ -225,29 +233,6 @@ struct is_custom_tri_matrix_matrix_right_solve_avail<
 >
   : std::true_type{};
 
-template <class Exec, class A_t, class Tri_t, class D_t, class Side_t, class B_t, class X_t>
-struct is_custom_tri_matrix_matrix_solve_avail : std::false_type {};
-
-template <class Exec, class A_t, class Tri_t, class D_t, class Side_t, class B_t, class X_t>
-  requires (
-    std::is_void_v<
-      decltype(triangular_matrix_matrix_right_solve
-	       (std::declval<Exec>(),
-		std::declval<A_t>(),
-		std::declval<Tri_t>(),
-		std::declval<D_t>(),
-		std::declval<Side_t>(),
-		std::declval<B_t>(),
-		std::declval<X_t>()
-		)
-	       )
-      >
-    && ! impl::is_inline_exec_v<Exec>
-  )
-struct is_custom_tri_matrix_matrix_solve_avail<
-  Exec, A_t, Tri_t, D_t, Side_t, B_t, X_t
->
-  : std::true_type{};
 
 } // end anonymous namespace
 
@@ -258,7 +243,8 @@ template<
   class Triangle,
   class DiagonalStorage,
   P1673_MATRIX_TEMPLATE_PARAMETERS( B ),
-  P1673_MATRIX_TEMPLATE_PARAMETERS( X )
+  P1673_MATRIX_TEMPLATE_PARAMETERS( X ),
+  class BinaryDivideOp
 >
 void triangular_matrix_matrix_left_solve(
   impl::inline_exec_t&& /* exec */,
@@ -266,14 +252,34 @@ void triangular_matrix_matrix_left_solve(
   Triangle /* t */,
   DiagonalStorage d,
   P1673_MATRIX_PARAMETER( B ),
-  P1673_MATRIX_PARAMETER( X ))
+  P1673_MATRIX_PARAMETER( X ),
+  BinaryDivideOp divide)
 {
-  if (std::is_same_v<Triangle, lower_triangle_t>) {
-    trsm_lower_triangular_left_side (A, d, B, X);
+  if constexpr (std::is_same_v<Triangle, lower_triangle_t>) {
+    trsm_lower_triangular_left_side (A, d, B, X, divide);
   }
   else {
-    trsm_upper_triangular_left_side (A, d, B, X);
+    trsm_upper_triangular_left_side (A, d, B, X, divide);
   }
+}
+
+template<
+  P1673_MATRIX_TEMPLATE_PARAMETERS( A ),
+  class Triangle,
+  class DiagonalStorage,
+  P1673_MATRIX_TEMPLATE_PARAMETERS( B ),
+  P1673_MATRIX_TEMPLATE_PARAMETERS( X )
+>
+void triangular_matrix_matrix_left_solve(
+  impl::inline_exec_t&& exec,
+  P1673_MATRIX_PARAMETER( A ),
+  Triangle t,
+  DiagonalStorage d,
+  P1673_MATRIX_PARAMETER( B ),
+  P1673_MATRIX_PARAMETER( X ))
+{
+  triangular_matrix_matrix_left_solve(std::move(exec), A, t, d, B, X,
+    [](const auto& x, const auto& y) { return x / y; });
 }
 
 template<
@@ -327,7 +333,8 @@ template<
   class Triangle,
   class DiagonalStorage,
   P1673_MATRIX_TEMPLATE_PARAMETERS( B ),
-  P1673_MATRIX_TEMPLATE_PARAMETERS( X )
+  P1673_MATRIX_TEMPLATE_PARAMETERS( X ),
+  class BinaryDivideOp
 >
 void triangular_matrix_matrix_right_solve(
   impl::inline_exec_t&& /* exec */,
@@ -335,14 +342,34 @@ void triangular_matrix_matrix_right_solve(
   Triangle /* t */,
   DiagonalStorage d,
   P1673_MATRIX_PARAMETER( B ),
-  P1673_MATRIX_PARAMETER( X ))
+  P1673_MATRIX_PARAMETER( X ),
+  BinaryDivideOp divide)
 {
-  if (std::is_same_v<Triangle, lower_triangle_t>) {
-    trsm_lower_triangular_right_side (A, d, B, X);
+  if constexpr (std::is_same_v<Triangle, lower_triangle_t>) {
+    trsm_lower_triangular_right_side (A, d, B, X, divide);
   }
   else {
-    trsm_upper_triangular_right_side (A, d, B, X);
+    trsm_upper_triangular_right_side (A, d, B, X, divide);
   }
+}
+
+template<
+  P1673_MATRIX_TEMPLATE_PARAMETERS( A ),
+  class Triangle,
+  class DiagonalStorage,
+  P1673_MATRIX_TEMPLATE_PARAMETERS( B ),
+  P1673_MATRIX_TEMPLATE_PARAMETERS( X )
+>
+void triangular_matrix_matrix_right_solve(
+  impl::inline_exec_t&& exec,
+  P1673_MATRIX_PARAMETER( A ),
+  Triangle t,
+  DiagonalStorage d,
+  P1673_MATRIX_PARAMETER( B ),
+  P1673_MATRIX_PARAMETER( X ))
+{
+  triangular_matrix_matrix_right_solve(std::move(exec), A, t, d, B, X,
+    [](const auto& x, const auto& y) { return x / y; });
 }
 
 template<
@@ -389,81 +416,206 @@ void triangular_matrix_matrix_right_solve(
   triangular_matrix_matrix_right_solve(impl::default_exec_t{}, A, t, d, B, X);
 }
 
-// triangular_matrix_matrix_solve
 
-template<
-  P1673_MATRIX_TEMPLATE_PARAMETERS( A ),
-  class Triangle,
-  class DiagonalStorage,
-  class Side,
-  P1673_MATRIX_TEMPLATE_PARAMETERS( B ),
-  P1673_MATRIX_TEMPLATE_PARAMETERS( X )
->
-void triangular_matrix_matrix_solve(
-  impl::inline_exec_t&& /* exec */,
-  P1673_MATRIX_PARAMETER( A ),
+// triangular_matrix_matrix_left_solve: forms taking a BinaryDivideOp, and in-place forms in which B is
+// overwritten with the solution X. The kernels read B[i,j] before they
+// write X[i,j], and only use elements of X that are final, so X may alias B.
+
+template<class ExecutionPolicy,
+         class ElementType_A, class Extents_A, class Layout_A, class Accessor_A,
+         class Triangle, class DiagonalStorage,
+         class ElementType_B, class Extents_B, class Layout_B, class Accessor_B,
+         class ElementType_X, class Extents_X, class Layout_X, class Accessor_X,
+         class BinaryDivideOp>
+  requires (impl::is_linalg_execution_policy_v<ExecutionPolicy>
+            && ! impl::is_inline_exec_v<ExecutionPolicy>)
+void triangular_matrix_matrix_left_solve(
+  ExecutionPolicy&& /* exec */,
+  mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
   Triangle t,
   DiagonalStorage d,
-  Side /* s */,
-  P1673_MATRIX_PARAMETER( B ),
-  P1673_MATRIX_PARAMETER( X ))
+  mdspan<ElementType_B, Extents_B, Layout_B, Accessor_B> B,
+  mdspan<ElementType_X, Extents_X, Layout_X, Accessor_X> X,
+  BinaryDivideOp divide)
 {
-  if constexpr (std::is_same_v<Side, left_side_t>) {
-    triangular_matrix_matrix_left_solve(A, t, d, B, X);
-  }
-  else {
-    triangular_matrix_matrix_right_solve(A, t, d, B, X);
-  }
+  triangular_matrix_matrix_left_solve(impl::inline_exec_t{}, A, t, d, B, X, divide);
 }
 
-template<
-  class ExecutionPolicy,
-  P1673_MATRIX_TEMPLATE_PARAMETERS( A ),
-  class Triangle,
-  class DiagonalStorage,
-  class Side,
-  P1673_MATRIX_TEMPLATE_PARAMETERS( B ),
-  P1673_MATRIX_TEMPLATE_PARAMETERS( X )
->
-void triangular_matrix_matrix_solve(
-  ExecutionPolicy&& exec ,
-  P1673_MATRIX_PARAMETER( A ),
+template<class ElementType_A, class Extents_A, class Layout_A, class Accessor_A,
+         class Triangle, class DiagonalStorage,
+         class ElementType_B, class Extents_B, class Layout_B, class Accessor_B,
+         class ElementType_X, class Extents_X, class Layout_X, class Accessor_X,
+         class BinaryDivideOp>
+void triangular_matrix_matrix_left_solve(
+  mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
   Triangle t,
   DiagonalStorage d,
-  Side s,
-  P1673_MATRIX_PARAMETER( B ),
-  P1673_MATRIX_PARAMETER( X ))
+  mdspan<ElementType_B, Extents_B, Layout_B, Accessor_B> B,
+  mdspan<ElementType_X, Extents_X, Layout_X, Accessor_X> X,
+  BinaryDivideOp divide)
 {
-  constexpr bool use_custom = is_custom_tri_matrix_matrix_solve_avail<
-    decltype(impl::map_execpolicy_with_check(exec)), decltype(A), Triangle,
-    DiagonalStorage, Side, decltype(B), decltype(X)>::value;
-
-  if constexpr (use_custom) {
-    triangular_matrix_matrix_solve(impl::map_execpolicy_with_check(exec), A, t, d, s, B, X);
-  } else {
-    triangular_matrix_matrix_solve(impl::inline_exec_t{}, A, t, d, s, B, X);
-  }
+  triangular_matrix_matrix_left_solve(impl::inline_exec_t{}, A, t, d, B, X, divide);
 }
 
-template<
-  P1673_MATRIX_TEMPLATE_PARAMETERS( A ),
-  class Triangle,
-  class DiagonalStorage,
-  class Side,
-  P1673_MATRIX_TEMPLATE_PARAMETERS( B ),
-  P1673_MATRIX_TEMPLATE_PARAMETERS( X )
->
-void triangular_matrix_matrix_solve(
-  P1673_MATRIX_PARAMETER( A ),
+template<class ExecutionPolicy,
+         class ElementType_A, class Extents_A, class Layout_A, class Accessor_A,
+         class Triangle, class DiagonalStorage,
+         class ElementType_B, class Extents_B, class Layout_B, class Accessor_B,
+         class BinaryDivideOp>
+  requires (impl::is_linalg_execution_policy_v<ExecutionPolicy>
+            && ! impl::is_mdspan_v<BinaryDivideOp>)
+void triangular_matrix_matrix_left_solve(
+  ExecutionPolicy&& exec,
+  mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
   Triangle t,
   DiagonalStorage d,
-  Side s,
-  P1673_MATRIX_PARAMETER( B ),
-  P1673_MATRIX_PARAMETER( X ))
+  mdspan<ElementType_B, Extents_B, Layout_B, Accessor_B> B,
+  BinaryDivideOp divide)
 {
-  triangular_matrix_matrix_solve(impl::default_exec_t{}, A, t, d, s, B, X);
+  triangular_matrix_matrix_left_solve(std::forward<ExecutionPolicy>(exec), A, t, d, B, B, divide);
 }
 
+template<class ExecutionPolicy,
+         class ElementType_A, class Extents_A, class Layout_A, class Accessor_A,
+         class Triangle, class DiagonalStorage,
+         class ElementType_B, class Extents_B, class Layout_B, class Accessor_B>
+  requires (impl::is_linalg_execution_policy_v<ExecutionPolicy>)
+void triangular_matrix_matrix_left_solve(
+  ExecutionPolicy&& exec,
+  mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
+  Triangle t,
+  DiagonalStorage d,
+  mdspan<ElementType_B, Extents_B, Layout_B, Accessor_B> B)
+{
+  triangular_matrix_matrix_left_solve(std::forward<ExecutionPolicy>(exec), A, t, d, B, B);
+}
+
+template<class ElementType_A, class Extents_A, class Layout_A, class Accessor_A,
+         class Triangle, class DiagonalStorage,
+         class ElementType_B, class Extents_B, class Layout_B, class Accessor_B,
+         class BinaryDivideOp>
+  requires (! impl::is_mdspan_v<BinaryDivideOp>)
+void triangular_matrix_matrix_left_solve(
+  mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
+  Triangle t,
+  DiagonalStorage d,
+  mdspan<ElementType_B, Extents_B, Layout_B, Accessor_B> B,
+  BinaryDivideOp divide)
+{
+  triangular_matrix_matrix_left_solve(A, t, d, B, B, divide);
+}
+
+template<class ElementType_A, class Extents_A, class Layout_A, class Accessor_A,
+         class Triangle, class DiagonalStorage,
+         class ElementType_B, class Extents_B, class Layout_B, class Accessor_B>
+void triangular_matrix_matrix_left_solve(
+  mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
+  Triangle t,
+  DiagonalStorage d,
+  mdspan<ElementType_B, Extents_B, Layout_B, Accessor_B> B)
+{
+  triangular_matrix_matrix_left_solve(A, t, d, B, B);
+}
+
+// triangular_matrix_matrix_right_solve: forms taking a BinaryDivideOp, and in-place forms in which B is
+// overwritten with the solution X. The kernels read B[i,j] before they
+// write X[i,j], and only use elements of X that are final, so X may alias B.
+
+template<class ExecutionPolicy,
+         class ElementType_A, class Extents_A, class Layout_A, class Accessor_A,
+         class Triangle, class DiagonalStorage,
+         class ElementType_B, class Extents_B, class Layout_B, class Accessor_B,
+         class ElementType_X, class Extents_X, class Layout_X, class Accessor_X,
+         class BinaryDivideOp>
+  requires (impl::is_linalg_execution_policy_v<ExecutionPolicy>
+            && ! impl::is_inline_exec_v<ExecutionPolicy>)
+void triangular_matrix_matrix_right_solve(
+  ExecutionPolicy&& /* exec */,
+  mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
+  Triangle t,
+  DiagonalStorage d,
+  mdspan<ElementType_B, Extents_B, Layout_B, Accessor_B> B,
+  mdspan<ElementType_X, Extents_X, Layout_X, Accessor_X> X,
+  BinaryDivideOp divide)
+{
+  triangular_matrix_matrix_right_solve(impl::inline_exec_t{}, A, t, d, B, X, divide);
+}
+
+template<class ElementType_A, class Extents_A, class Layout_A, class Accessor_A,
+         class Triangle, class DiagonalStorage,
+         class ElementType_B, class Extents_B, class Layout_B, class Accessor_B,
+         class ElementType_X, class Extents_X, class Layout_X, class Accessor_X,
+         class BinaryDivideOp>
+void triangular_matrix_matrix_right_solve(
+  mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
+  Triangle t,
+  DiagonalStorage d,
+  mdspan<ElementType_B, Extents_B, Layout_B, Accessor_B> B,
+  mdspan<ElementType_X, Extents_X, Layout_X, Accessor_X> X,
+  BinaryDivideOp divide)
+{
+  triangular_matrix_matrix_right_solve(impl::inline_exec_t{}, A, t, d, B, X, divide);
+}
+
+template<class ExecutionPolicy,
+         class ElementType_A, class Extents_A, class Layout_A, class Accessor_A,
+         class Triangle, class DiagonalStorage,
+         class ElementType_B, class Extents_B, class Layout_B, class Accessor_B,
+         class BinaryDivideOp>
+  requires (impl::is_linalg_execution_policy_v<ExecutionPolicy>
+            && ! impl::is_mdspan_v<BinaryDivideOp>)
+void triangular_matrix_matrix_right_solve(
+  ExecutionPolicy&& exec,
+  mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
+  Triangle t,
+  DiagonalStorage d,
+  mdspan<ElementType_B, Extents_B, Layout_B, Accessor_B> B,
+  BinaryDivideOp divide)
+{
+  triangular_matrix_matrix_right_solve(std::forward<ExecutionPolicy>(exec), A, t, d, B, B, divide);
+}
+
+template<class ExecutionPolicy,
+         class ElementType_A, class Extents_A, class Layout_A, class Accessor_A,
+         class Triangle, class DiagonalStorage,
+         class ElementType_B, class Extents_B, class Layout_B, class Accessor_B>
+  requires (impl::is_linalg_execution_policy_v<ExecutionPolicy>)
+void triangular_matrix_matrix_right_solve(
+  ExecutionPolicy&& exec,
+  mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
+  Triangle t,
+  DiagonalStorage d,
+  mdspan<ElementType_B, Extents_B, Layout_B, Accessor_B> B)
+{
+  triangular_matrix_matrix_right_solve(std::forward<ExecutionPolicy>(exec), A, t, d, B, B);
+}
+
+template<class ElementType_A, class Extents_A, class Layout_A, class Accessor_A,
+         class Triangle, class DiagonalStorage,
+         class ElementType_B, class Extents_B, class Layout_B, class Accessor_B,
+         class BinaryDivideOp>
+  requires (! impl::is_mdspan_v<BinaryDivideOp>)
+void triangular_matrix_matrix_right_solve(
+  mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
+  Triangle t,
+  DiagonalStorage d,
+  mdspan<ElementType_B, Extents_B, Layout_B, Accessor_B> B,
+  BinaryDivideOp divide)
+{
+  triangular_matrix_matrix_right_solve(A, t, d, B, B, divide);
+}
+
+template<class ElementType_A, class Extents_A, class Layout_A, class Accessor_A,
+         class Triangle, class DiagonalStorage,
+         class ElementType_B, class Extents_B, class Layout_B, class Accessor_B>
+void triangular_matrix_matrix_right_solve(
+  mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
+  Triangle t,
+  DiagonalStorage d,
+  mdspan<ElementType_B, Extents_B, Layout_B, Accessor_B> B)
+{
+  triangular_matrix_matrix_right_solve(A, t, d, B, B);
+}
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

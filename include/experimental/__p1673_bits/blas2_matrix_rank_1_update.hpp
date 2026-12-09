@@ -646,7 +646,7 @@ void symmetric_matrix_rank_1_update(
   Triangle t)
 {
   constexpr bool use_custom = is_custom_symmetric_matrix_rank_1_update_avail<
-      decltype(execpolicy_mapper(exec)),
+      decltype(impl::map_execpolicy_with_check(exec)),
       ScaleFactorType,
       decltype(x),
       /* decltype(E) = */ void,
@@ -655,7 +655,7 @@ void symmetric_matrix_rank_1_update(
     >::value;
 
   if constexpr (use_custom) {
-    symmetric_matrix_rank_1_update(execpolicy_mapper(exec), alpha, x, A, t);
+    symmetric_matrix_rank_1_update(impl::map_execpolicy_with_check(exec), alpha, x, A, t);
   }
   else {
     symmetric_matrix_rank_1_update(impl::inline_exec_t{}, alpha, x, A, t);
@@ -698,7 +698,7 @@ void symmetric_matrix_rank_1_update(
   Triangle t)
 {
   constexpr bool use_custom = is_custom_symmetric_matrix_rank_1_update_avail<
-      decltype(execpolicy_mapper(exec)),
+      decltype(impl::map_execpolicy_with_check(exec)),
       ScaleFactorType,
       decltype(x),
       decltype(E),
@@ -707,7 +707,7 @@ void symmetric_matrix_rank_1_update(
     >::value;
 
   if constexpr (use_custom) {
-    symmetric_matrix_rank_1_update(execpolicy_mapper(exec), alpha, x, E, A, t);
+    symmetric_matrix_rank_1_update(impl::map_execpolicy_with_check(exec), alpha, x, E, A, t);
   }
   else {
     symmetric_matrix_rank_1_update(impl::inline_exec_t{}, alpha, x, E, A, t);
@@ -1139,7 +1139,7 @@ void hermitian_matrix_rank_1_update(
   Triangle t)
 {
   constexpr bool use_custom = is_custom_hermitian_matrix_rank_1_update_avail<
-      decltype(execpolicy_mapper(exec)),
+      decltype(impl::map_execpolicy_with_check(exec)),
       ScaleFactorType,
       decltype(x),
       /* decltype(E) = */ void,
@@ -1148,7 +1148,7 @@ void hermitian_matrix_rank_1_update(
     >::value;
 
   if constexpr (use_custom) {
-    hermitian_matrix_rank_1_update(execpolicy_mapper(exec), alpha, x, A, t);
+    hermitian_matrix_rank_1_update(impl::map_execpolicy_with_check(exec), alpha, x, A, t);
   }
   else {
     hermitian_matrix_rank_1_update(impl::inline_exec_t{}, alpha, x, A, t);
@@ -1191,7 +1191,7 @@ void hermitian_matrix_rank_1_update(
   Triangle t)
 {
   constexpr bool use_custom = is_custom_hermitian_matrix_rank_1_update_avail<
-      decltype(execpolicy_mapper(exec)),
+      decltype(impl::map_execpolicy_with_check(exec)),
       ScaleFactorType,
       decltype(x),
       decltype(E),
@@ -1200,7 +1200,7 @@ void hermitian_matrix_rank_1_update(
     >::value;
 
   if constexpr (use_custom) {
-    hermitian_matrix_rank_1_update(execpolicy_mapper(exec), alpha, x, E, A, t);
+    hermitian_matrix_rank_1_update(impl::map_execpolicy_with_check(exec), alpha, x, E, A, t);
   }
   else {
     hermitian_matrix_rank_1_update(impl::inline_exec_t{}, alpha, x, E, A, t);
