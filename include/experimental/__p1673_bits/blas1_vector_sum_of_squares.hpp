@@ -21,8 +21,7 @@
 #include <cmath>
 #include <cstdlib>
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
@@ -86,8 +85,8 @@ sum_of_squares_result<Scalar> vector_sum_of_squares(
   Scalar scale = init.scaling_factor;
   Scalar ssq = init.scaled_sum_of_squares;
   for (IndexType i = 0; i < x.extent(0); ++i) {
-    if (abs(x(i)) != 0.0) {
-      const auto absxi = abs(x(i));
+    if (abs(x[i]) != 0.0) {
+      const auto absxi = abs(x[i]);
       if (scale < absxi) {
           const auto quotient = scale / absxi;
           ssq = Scalar(1.0) + ssq * quotient * quotient;
@@ -147,7 +146,6 @@ sum_of_squares_result<Scalar> vector_sum_of_squares(
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS1_VECTOR_SUM_OF_SQUARES_HPP_

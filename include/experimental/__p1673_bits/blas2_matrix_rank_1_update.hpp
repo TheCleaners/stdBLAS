@@ -18,8 +18,7 @@
 #ifndef LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS2_MATRIX_RANK_1_UPDATE_HPP_
 #define LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS2_MATRIX_RANK_1_UPDATE_HPP_
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
@@ -249,7 +248,7 @@ void matrix_rank_1_update(
 
   for (size_type i = 0; i < A.extent(0); ++i) {
     for (size_type j = 0; j < A.extent(1); ++j) {
-      A(i,j) = x(i) * y(j);
+      A[i,j] = x[i] * y[j];
     }
   }
 }
@@ -285,7 +284,7 @@ void matrix_rank_1_update(
 
   for (size_type i = 0; i < A.extent(0); ++i) {
     for (size_type j = 0; j < A.extent(1); ++j) {
-      A(i,j) = E(i,j) + x(i) * y(j);
+      A[i,j] = E[i,j] + x[i] * y[j];
     }
   }
 }
@@ -530,8 +529,7 @@ void matrix_rank_1_update_c(
 
 // Overwriting symmetric rank-1 matrix update
 // (inline_exec_t, alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ScaleFactorType,
+template<class ScaleFactorType,
   class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
@@ -541,12 +539,11 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A,
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     std::is_same_v<Triangle, lower_triangle_t> ||
     std::is_same_v<Triangle, upper_triangle_t>
   )
-)
 void symmetric_matrix_rank_1_update(
   impl::inline_exec_t&& /* exec */,
   ScaleFactorType alpha,
@@ -559,16 +556,16 @@ void symmetric_matrix_rank_1_update(
   if constexpr (std::is_same_v<Triangle, lower_triangle_t>) {
     for (index_type i = 0; i < A.extent(0); ++i) {
       for (index_type j = 0; j <= i; ++j) {
-        A(i,j) = typename decltype(A)::value_type{};
-        A(i,j) += alpha * x(i) * x(j);
+        A[i,j] = typename decltype(A)::value_type{};
+        A[i,j] += alpha * x[i] * x[j];
       }
     }
   }
   else { // upper triangle
     for (index_type j = 0; j < A.extent(1); ++j) {
       for (index_type i = 0; i <= j; ++i) {
-        A(i,j) = typename decltype(A)::value_type{};
-        A(i,j) += alpha * x(i) * x(j);
+        A[i,j] = typename decltype(A)::value_type{};
+        A[i,j] += alpha * x[i] * x[j];
       }
     }
   }
@@ -576,8 +573,7 @@ void symmetric_matrix_rank_1_update(
 
 // Updating symmetric rank-1 matrix update
 // (inline_exec_t, alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ScaleFactorType,
+template<class ScaleFactorType,
   class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
@@ -592,12 +588,11 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A, // TODO Implement Constraints and Mandates
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     std::is_same_v<Triangle, lower_triangle_t> ||
     std::is_same_v<Triangle, upper_triangle_t>
   )
-)
 void symmetric_matrix_rank_1_update(
   impl::inline_exec_t&& /* exec */,
   ScaleFactorType alpha,
@@ -611,14 +606,14 @@ void symmetric_matrix_rank_1_update(
   if constexpr (std::is_same_v<Triangle, lower_triangle_t>) {
     for (index_type j = 0; j < A.extent(1); ++j) {
       for (index_type i = j; i < A.extent(0); ++i) {
-        A(i,j) = E(i,j) + alpha * x(i) * x(j);
+        A[i,j] = E[i,j] + alpha * x[i] * x[j];
       }
     }
   }
   else {
     for (index_type j = 0; j < A.extent(1); ++j) {
       for (index_type i = 0; i <= j; ++i) {
-        A(i,j) = E(i,j) + alpha * x(i) * x(j);
+        A[i,j] = E[i,j] + alpha * x[i] * x[j];
       }
     }
   }
@@ -626,8 +621,7 @@ void symmetric_matrix_rank_1_update(
 
 // Overwriting symmetric rank-1 matrix update
 // (ExecutionPolicy&&, alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ExecutionPolicy,
+template<class ExecutionPolicy,
   class ScaleFactorType,
   class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
@@ -638,13 +632,12 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A,
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     impl::is_linalg_execution_policy_other_than_inline_v<ExecutionPolicy> &&
     (std::is_same_v<Triangle, lower_triangle_t> ||
      std::is_same_v<Triangle, upper_triangle_t>)
   )
-)
 void symmetric_matrix_rank_1_update(
   ExecutionPolicy&& exec,
   ScaleFactorType alpha,
@@ -671,8 +664,7 @@ void symmetric_matrix_rank_1_update(
 
 // Updating symmetric rank-1 matrix update
 // (ExecutionPolicy&&, alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ExecutionPolicy,
+template<class ExecutionPolicy,
   class ScaleFactorType,
   class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
@@ -690,14 +682,13 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A, // TODO Implement Constraints and Mandates
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     impl::is_linalg_execution_policy_other_than_inline_v<ExecutionPolicy> &&
     (std::is_same_v<Triangle, lower_triangle_t> ||
      std::is_same_v<Triangle, upper_triangle_t>) &&
     Extents_E::rank() == 2
   )
-)
 void symmetric_matrix_rank_1_update(
   ExecutionPolicy&& exec,
   ScaleFactorType alpha,
@@ -725,8 +716,7 @@ void symmetric_matrix_rank_1_update(
 
 // Overwriting symmetric rank-1 matrix update
 // (no execution policy, alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ScaleFactorType,
+template<class ScaleFactorType,
   class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
@@ -736,13 +726,12 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A,
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     (! impl::is_linalg_execution_policy_other_than_inline_v<ScaleFactorType>) &&
     (std::is_same_v<Triangle, lower_triangle_t> ||
      std::is_same_v<Triangle, upper_triangle_t>)
   )
-)
 void symmetric_matrix_rank_1_update(
   ScaleFactorType alpha,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
@@ -754,8 +743,7 @@ void symmetric_matrix_rank_1_update(
 
 // Updating symmetric rank-1 matrix update
 // (no execution policy, alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ScaleFactorType,
+template<class ScaleFactorType,
   class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
@@ -770,13 +758,12 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A, // TODO Implement Constraints and Mandates
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     (! impl::is_linalg_execution_policy_other_than_inline_v<ScaleFactorType>) &&
     (std::is_same_v<Triangle, lower_triangle_t> ||
      std::is_same_v<Triangle, upper_triangle_t>)
   )
-)
 void symmetric_matrix_rank_1_update(
   ScaleFactorType alpha,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
@@ -789,8 +776,7 @@ void symmetric_matrix_rank_1_update(
 
 // Overwriting symmetric rank-1 matrix update
 // (inline_exec_t, no alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ElementType_x,
+template<class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
   class Accessor_x,
@@ -799,12 +785,11 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A,
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     std::is_same_v<Triangle, lower_triangle_t> ||
     std::is_same_v<Triangle, upper_triangle_t>
   )
-)
 void symmetric_matrix_rank_1_update(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
@@ -816,15 +801,15 @@ void symmetric_matrix_rank_1_update(
   if constexpr (std::is_same_v<Triangle, lower_triangle_t>) {
     for (index_type i = 0; i < A.extent(0); ++i) {
       for (index_type j = 0; j <= i; ++j) {
-        A(i,j) = x(i) * x(j);
+        A[i,j] = x[i] * x[j];
       }
     }
   }
   else { // upper triangle
     for (index_type j = 0; j < A.extent(1); ++j) {
       for (index_type i = 0; i <= j; ++i) {
-        A(i,j) = typename decltype(A)::value_type{};
-        A(i,j) += x(i) * x(j);
+        A[i,j] = typename decltype(A)::value_type{};
+        A[i,j] += x[i] * x[j];
       }
     }
   }
@@ -832,8 +817,7 @@ void symmetric_matrix_rank_1_update(
 
 // Updating symmetric rank-1 matrix update
 // (inline_exec_t, no alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ElementType_x,
+template<class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
   class Accessor_x,
@@ -847,12 +831,11 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A,
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     std::is_same_v<Triangle, lower_triangle_t> ||
     std::is_same_v<Triangle, upper_triangle_t>
   )
-)
 void symmetric_matrix_rank_1_update(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
@@ -865,14 +848,14 @@ void symmetric_matrix_rank_1_update(
   if constexpr (std::is_same_v<Triangle, lower_triangle_t>) {
     for (index_type i = 0; i < A.extent(0); ++i) {
       for (index_type j = 0; j <= i; ++j) {
-        A(i,j) = E(i,j) + x(i) * x(j);
+        A[i,j] = E[i,j] + x[i] * x[j];
       }
     }
   }
   else { // upper triangle
     for (index_type j = 0; j < A.extent(1); ++j) {
       for (index_type i = 0; i <= j; ++i) {
-        A(i,j) = E(i,j) + x(i) * x(j);
+        A[i,j] = E[i,j] + x[i] * x[j];
       }
     }
   }
@@ -880,8 +863,7 @@ void symmetric_matrix_rank_1_update(
 
 // Overwriting symmetric rank-1 matrix update
 // (ExecutionPolicy&&, no alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ExecutionPolicy,
+template<class ExecutionPolicy,
   class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
@@ -891,13 +873,12 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A,
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     impl::is_linalg_execution_policy_other_than_inline_v<ExecutionPolicy> &&
     (std::is_same_v<Triangle, lower_triangle_t> ||
      std::is_same_v<Triangle, upper_triangle_t>)
   )
-)
 void symmetric_matrix_rank_1_update(
   ExecutionPolicy&& exec,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
@@ -923,8 +904,7 @@ void symmetric_matrix_rank_1_update(
 
 // Updating symmetric rank-1 matrix update
 // (ExecutionPolicy&&, no alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ExecutionPolicy,
+template<class ExecutionPolicy,
   class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
@@ -939,13 +919,12 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A,
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     impl::is_linalg_execution_policy_other_than_inline_v<ExecutionPolicy> &&
     (std::is_same_v<Triangle, lower_triangle_t> ||
      std::is_same_v<Triangle, upper_triangle_t>)
   )
-)
 void symmetric_matrix_rank_1_update(
   ExecutionPolicy&& exec,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
@@ -972,8 +951,7 @@ void symmetric_matrix_rank_1_update(
 
 // Overwriting symmetric rank-1 matrix update
 // (no execution policy, no alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ElementType_x,
+template<class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
   class Accessor_x,
@@ -982,12 +960,11 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A,
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     std::is_same_v<Triangle, lower_triangle_t> ||
     std::is_same_v<Triangle, upper_triangle_t>
   )
-)
 void symmetric_matrix_rank_1_update(
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
@@ -998,8 +975,7 @@ void symmetric_matrix_rank_1_update(
 
 // Updating symmetric rank-1 matrix update
 // (no execution policy, no alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ElementType_x,
+template<class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
   class Accessor_x,
@@ -1013,12 +989,11 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A,
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     std::is_same_v<Triangle, lower_triangle_t> ||
     std::is_same_v<Triangle, upper_triangle_t>
   )
-)
 void symmetric_matrix_rank_1_update(
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
   mdspan<ElementType_E, extents<IndexType_E, numRows_E, numCols_E>, Layout_E, Accessor_E> E,
@@ -1032,8 +1007,7 @@ void symmetric_matrix_rank_1_update(
 
 // Overwriting Hermitian rank-1 matrix update
 // (inline_exec_t, alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ScaleFactorType,
+template<class ScaleFactorType,
   class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
@@ -1043,12 +1017,11 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A, // TODO Implement Constraints and Mandates
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     std::is_same_v<Triangle, lower_triangle_t> ||
     std::is_same_v<Triangle, upper_triangle_t>
   )
-)
 void hermitian_matrix_rank_1_update(
   impl::inline_exec_t&& /* exec */,
   ScaleFactorType alpha,
@@ -1063,15 +1036,15 @@ void hermitian_matrix_rank_1_update(
   if constexpr (std::is_same_v<Triangle, lower_triangle_t>) {
     for (index_type i = 0; i < A.extent(0); ++i) {
       for (index_type j = 0; j <= i; ++j) {
-        A(i,j) = alpha * x(i) * impl::conj_if_needed(x(j));
+        A[i,j] = alpha * x[i] * impl::conj_if_needed(x[j]);
       }
     }
   }
   else { // upper triangle
     for (index_type j = 0; j < A.extent(1); ++j) {
       for (index_type i = 0; i <= j; ++i) {
-        A(i,j) = typename decltype(A)::value_type{};
-        A(i,j) += alpha * x(i) * impl::conj_if_needed(x(j));
+        A[i,j] = typename decltype(A)::value_type{};
+        A[i,j] += alpha * x[i] * impl::conj_if_needed(x[j]);
       }
     }
   }
@@ -1079,8 +1052,7 @@ void hermitian_matrix_rank_1_update(
 
 // Updating Hermitian rank-1 matrix update
 // (inline_exec_t, alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ScaleFactorType,
+template<class ScaleFactorType,
   class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
@@ -1095,12 +1067,11 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A, // TODO Implement Constraints and Mandates
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     std::is_same_v<Triangle, lower_triangle_t> ||
     std::is_same_v<Triangle, upper_triangle_t>
   )
-)
 void hermitian_matrix_rank_1_update(
   impl::inline_exec_t&& /* exec */,
   ScaleFactorType alpha,
@@ -1117,12 +1088,12 @@ void hermitian_matrix_rank_1_update(
     for (index_type j = 0; j < A.extent(1); ++j) {
       for (index_type i = j; i < A.extent(0); ++i) {
         if (i == j) {
-          A(j,j) = impl::real_if_needed(E(j,j));
+          A[j,j] = impl::real_if_needed(E[j,j]);
         }
         else {
-          A(i,j) = E(i,j);
+          A[i,j] = E[i,j];
         }
-        A(i,j) += alpha * x(i) * impl::conj_if_needed(x(j));
+        A[i,j] += alpha * x[i] * impl::conj_if_needed(x[j]);
       }
     }
   }
@@ -1130,12 +1101,12 @@ void hermitian_matrix_rank_1_update(
     for (index_type j = 0; j < A.extent(1); ++j) {
       for (index_type i = 0; i <= j; ++i) {
         if (i == j) {
-          A(j,j) = impl::real_if_needed(E(j,j));
+          A[j,j] = impl::real_if_needed(E[j,j]);
         }
         else {
-          A(i,j) = E(i,j);
+          A[i,j] = E[i,j];
         }
-        A(i,j) += alpha * x(i) * impl::conj_if_needed(x(j));
+        A[i,j] += alpha * x[i] * impl::conj_if_needed(x[j]);
       }
     }
   }
@@ -1143,8 +1114,7 @@ void hermitian_matrix_rank_1_update(
 
 // Overwriting Hermitian rank-1 matrix update
 // (ExecutionPolicy&&, alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ExecutionPolicy,
+template<class ExecutionPolicy,
   class ScaleFactorType,
   class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
@@ -1155,13 +1125,12 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A, // TODO Implement Constraints and Mandates
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     impl::is_linalg_execution_policy_other_than_inline_v<ExecutionPolicy> &&
     (std::is_same_v<Triangle, lower_triangle_t> ||
      std::is_same_v<Triangle, upper_triangle_t>)
   )
-)
 void hermitian_matrix_rank_1_update(
   ExecutionPolicy&& exec,
   ScaleFactorType alpha,
@@ -1188,8 +1157,7 @@ void hermitian_matrix_rank_1_update(
 
 // Updating Hermitian rank-1 matrix update
 // (ExecutionPolicy&&, alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ExecutionPolicy,
+template<class ExecutionPolicy,
   class ScaleFactorType,
   class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
@@ -1207,14 +1175,13 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A, // TODO Implement Constraints and Mandates
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     impl::is_linalg_execution_policy_other_than_inline_v<ExecutionPolicy> &&
     (std::is_same_v<Triangle, lower_triangle_t> ||
      std::is_same_v<Triangle, upper_triangle_t>) &&
     Extents_E::rank() == 2
   )
-)
 void hermitian_matrix_rank_1_update(
   ExecutionPolicy&& exec,
   ScaleFactorType alpha,
@@ -1242,8 +1209,7 @@ void hermitian_matrix_rank_1_update(
 
 // Overwriting Hermitian rank-1 matrix update
 // (no execution policy, alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ScaleFactorType,
+template<class ScaleFactorType,
   class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
@@ -1253,13 +1219,12 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A, // TODO Implement Constraints and Mandates
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     (! impl::is_linalg_execution_policy_other_than_inline_v<ScaleFactorType>) &&
     (std::is_same_v<Triangle, lower_triangle_t> ||
      std::is_same_v<Triangle, upper_triangle_t>)
   )
-)
 void hermitian_matrix_rank_1_update(
   ScaleFactorType alpha,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
@@ -1271,8 +1236,7 @@ void hermitian_matrix_rank_1_update(
 
 // Updating Hermitian rank-1 matrix update
 // (no execution policy, alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ScaleFactorType,
+template<class ScaleFactorType,
   class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
@@ -1287,13 +1251,12 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A, // TODO Implement Constraints and Mandates
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     (! impl::is_linalg_execution_policy_other_than_inline_v<ScaleFactorType>) &&
     (std::is_same_v<Triangle, lower_triangle_t> ||
      std::is_same_v<Triangle, upper_triangle_t>)
   )
-)
 void hermitian_matrix_rank_1_update(
   ScaleFactorType alpha,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
@@ -1306,8 +1269,7 @@ void hermitian_matrix_rank_1_update(
 
 // Overwriting Hermitian rank-1 matrix update
 // (inline_exec_t, no alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ElementType_x,
+template<class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
   class Accessor_x,
@@ -1316,12 +1278,11 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A,
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     std::is_same_v<Triangle, lower_triangle_t> ||
     std::is_same_v<Triangle, upper_triangle_t>
   )
-)
 void hermitian_matrix_rank_1_update(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
@@ -1333,15 +1294,15 @@ void hermitian_matrix_rank_1_update(
   if constexpr (std::is_same_v<Triangle, lower_triangle_t>) {
     for (index_type i = 0; i < A.extent(0); ++i) {
       for (index_type j = 0; j <= i; ++j) {
-        A(i,j) = x(i) * impl::conj_if_needed(x(j));
+        A[i,j] = x[i] * impl::conj_if_needed(x[j]);
       }
     }
   }
   else { // upper triangle
     for (index_type j = 0; j < A.extent(1); ++j) {
       for (index_type i = 0; i <= j; ++i) {
-        A(i,j) = typename decltype(A)::value_type{};
-        A(i,j) += x(i) * impl::conj_if_needed(x(j));
+        A[i,j] = typename decltype(A)::value_type{};
+        A[i,j] += x[i] * impl::conj_if_needed(x[j]);
       }
     }
   }
@@ -1349,8 +1310,7 @@ void hermitian_matrix_rank_1_update(
 
 // Updating Hermitian rank-1 matrix update
 // (inline_exec_t, no alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ElementType_x,
+template<class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
   class Accessor_x,
@@ -1364,12 +1324,11 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A,
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     std::is_same_v<Triangle, lower_triangle_t> ||
     std::is_same_v<Triangle, upper_triangle_t>
   )
-)
 void hermitian_matrix_rank_1_update(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
@@ -1383,10 +1342,10 @@ void hermitian_matrix_rank_1_update(
     for (index_type i = 0; i < A.extent(0); ++i) {
       for (index_type j = 0; j <= i; ++j) {
         if (i == j) {
-          A(i,j) = impl::real_if_needed(E(i,j)) + x(i) * impl::conj_if_needed(x(j));
+          A[i,j] = impl::real_if_needed(E[i,j]) + x[i] * impl::conj_if_needed(x[j]);
         }
         else {
-          A(i,j) = E(i,j) + x(i) * impl::conj_if_needed(x(j));
+          A[i,j] = E[i,j] + x[i] * impl::conj_if_needed(x[j]);
         }
       }
     }
@@ -1395,10 +1354,10 @@ void hermitian_matrix_rank_1_update(
     for (index_type j = 0; j < A.extent(1); ++j) {
       for (index_type i = 0; i <= j; ++i) {
         if (i == j) {
-          A(i,j) = impl::real_if_needed(E(i,j)) + x(i) * impl::conj_if_needed(x(j));
+          A[i,j] = impl::real_if_needed(E[i,j]) + x[i] * impl::conj_if_needed(x[j]);
         }
         else {
-          A(i,j) = E(i,j) + x(i) * impl::conj_if_needed(x(j));
+          A[i,j] = E[i,j] + x[i] * impl::conj_if_needed(x[j]);
         }
       }
     }
@@ -1407,8 +1366,7 @@ void hermitian_matrix_rank_1_update(
 
 // Overwriting Hermitian rank-1 matrix update
 // (ExecutionPolicy&&, no alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ExecutionPolicy,
+template<class ExecutionPolicy,
   class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
@@ -1418,13 +1376,12 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A,
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     impl::is_linalg_execution_policy_other_than_inline_v<ExecutionPolicy> &&
     (std::is_same_v<Triangle, lower_triangle_t> ||
      std::is_same_v<Triangle, upper_triangle_t>)
   )
-)
 void hermitian_matrix_rank_1_update(
   ExecutionPolicy&& exec,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
@@ -1450,8 +1407,7 @@ void hermitian_matrix_rank_1_update(
 
 // Updating Hermitian rank-1 matrix update
 // (ExecutionPolicy&&, no alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ExecutionPolicy,
+template<class ExecutionPolicy,
   class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
@@ -1466,13 +1422,12 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A,
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     impl::is_linalg_execution_policy_other_than_inline_v<ExecutionPolicy> &&
     (std::is_same_v<Triangle, lower_triangle_t> ||
      std::is_same_v<Triangle, upper_triangle_t>)
   )
-)
 void hermitian_matrix_rank_1_update(
   ExecutionPolicy&& exec,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
@@ -1499,8 +1454,7 @@ void hermitian_matrix_rank_1_update(
 
 // Overwriting Hermitian rank-1 matrix update
 // (no execution policy, no alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ElementType_x,
+template<class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
   class Accessor_x,
@@ -1509,12 +1463,11 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A,
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     std::is_same_v<Triangle, lower_triangle_t> ||
     std::is_same_v<Triangle, upper_triangle_t>
   )
-)
 void hermitian_matrix_rank_1_update(
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
@@ -1525,8 +1478,7 @@ void hermitian_matrix_rank_1_update(
 
 // Updating Hermitian rank-1 matrix update
 // (no execution policy, no alpha)
-MDSPAN_TEMPLATE_REQUIRES(
-  class ElementType_x,
+template<class ElementType_x,
   class IndexType_x, ::std::size_t ext_x,
   class Layout_x,
   class Accessor_x,
@@ -1540,12 +1492,11 @@ MDSPAN_TEMPLATE_REQUIRES(
   ::std::size_t numCols_A,
   class Layout_A,
   class Accessor_A,
-  class Triangle,
-  /* requires */ (
+  class Triangle>
+  requires (
     std::is_same_v<Triangle, lower_triangle_t> ||
     std::is_same_v<Triangle, upper_triangle_t>
   )
-)
 void hermitian_matrix_rank_1_update(
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
   mdspan<ElementType_E, extents<IndexType_E, numRows_E, numCols_E>, Layout_E, Accessor_E> E,
@@ -1557,7 +1508,6 @@ void hermitian_matrix_rank_1_update(
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS2_MATRIX_RANK_1_UPDATE_HPP_

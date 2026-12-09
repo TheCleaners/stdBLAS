@@ -18,39 +18,37 @@
 #ifndef LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_LAYOUT_TAGS_HPP_
 #define LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_LAYOUT_TAGS_HPP_
 
-#include <mdspan/mdspan.hpp>
+#include "mdspan_backend.hpp"
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
 // TODO @proposal-bug make sure these can't convert from `{}`
 
 struct column_major_t { };
-MDSPAN_IMPL_INLINE_VARIABLE constexpr auto column_major = column_major_t{};
+inline constexpr auto column_major = column_major_t{};
 struct row_major_t { };
-MDSPAN_IMPL_INLINE_VARIABLE constexpr auto row_major = row_major_t{};
+inline constexpr auto row_major = row_major_t{};
 
 struct upper_triangle_t { };
-MDSPAN_IMPL_INLINE_VARIABLE constexpr auto upper_triangle = upper_triangle_t{};
+inline constexpr auto upper_triangle = upper_triangle_t{};
 struct lower_triangle_t { };
-MDSPAN_IMPL_INLINE_VARIABLE constexpr auto lower_triangle = lower_triangle_t{};
+inline constexpr auto lower_triangle = lower_triangle_t{};
 
 struct implicit_unit_diagonal_t { };
-MDSPAN_IMPL_INLINE_VARIABLE constexpr auto implicit_unit_diagonal = implicit_unit_diagonal_t{};
+inline constexpr auto implicit_unit_diagonal = implicit_unit_diagonal_t{};
 struct explicit_diagonal_t { };
-MDSPAN_IMPL_INLINE_VARIABLE constexpr auto explicit_diagonal = explicit_diagonal_t{};
+inline constexpr auto explicit_diagonal = explicit_diagonal_t{};
 
 struct left_side_t { };
-MDSPAN_IMPL_INLINE_VARIABLE constexpr auto left_side = left_side_t{};
+inline constexpr auto left_side = left_side_t{};
 struct right_side_t { };
-MDSPAN_IMPL_INLINE_VARIABLE constexpr auto right_side = right_side_t{};
+inline constexpr auto right_side = right_side_t{};
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_LAYOUT_TAGS_HPP_

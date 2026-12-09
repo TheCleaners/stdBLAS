@@ -66,8 +66,8 @@ namespace {
       mdspan expected{expected_storage.data(), map_A};
       for (std::size_t row = 0; row < result.extent(0); ++row) {
         for (std::size_t col = row; col < result.extent(1); ++col) {
-          const auto expected_rc = expected(row, col);
-          const auto result_rc = result(row, col);
+          const auto expected_rc = expected[row, col];
+          const auto result_rc = result[row, col];
           EXPECT_EQ(expected_rc, result_rc) << "at (" << row << ", " << col << ")";
         }
       }
@@ -94,8 +94,8 @@ namespace {
       mdspan expected{expected_storage.data(), map_A};
       for (std::size_t row = 0; row < result.extent(0); ++row) {
         for (std::size_t col = row; col < result.extent(1); ++col) {
-          const auto expected_rc = expected(row, col);
-          const auto result_rc = result(row, col);
+          const auto expected_rc = expected[row, col];
+          const auto result_rc = result[row, col];
           EXPECT_EQ(expected_rc, result_rc) << "at (" << row << ", " << col << ")";
         }
       }
@@ -122,8 +122,8 @@ namespace {
       mdspan expected{expected_storage.data(), map_A};
       for (std::size_t row = 0; row < result.extent(0); ++row) {
         for (std::size_t col = row; col < result.extent(1); ++col) {
-          const auto expected_rc = expected(row, col);
-          const auto result_rc = result(row, col);
+          const auto expected_rc = expected[row, col];
+          const auto result_rc = result[row, col];
           EXPECT_EQ(expected_rc, result_rc) << "at (" << row << ", " << col << ")";
         }
       }

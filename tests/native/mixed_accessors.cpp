@@ -36,24 +36,22 @@ struct my_proxy_reference_accessor {
   using reference = my_proxy_reference<element_type>;
   using data_handle_type = ElementType*;
 
-  MDSPAN_INLINE_FUNCTION_DEFAULTED constexpr my_proxy_reference_accessor() noexcept = default;
+  constexpr my_proxy_reference_accessor() noexcept = default;
 
-  MDSPAN_TEMPLATE_REQUIRES(
-    class OtherElementType,
-    /* requires */ (
-      MDSPAN_IMPL_TRAIT(std::is_convertible, OtherElementType(*)[], element_type(*)[])
+  template<class OtherElementType>
+    requires (
+      std::is_convertible_v<OtherElementType(*)[], element_type(*)[]>
       )
-  )
-    MDSPAN_INLINE_FUNCTION
+    inline
     constexpr my_proxy_reference_accessor(my_proxy_reference_accessor<OtherElementType>) noexcept {}
 
-  MDSPAN_INLINE_FUNCTION
+  inline
     constexpr data_handle_type
     offset(data_handle_type p, size_t i) const noexcept {
     return p + i;
   }
 
-  MDSPAN_FORCE_INLINE_FUNCTION
+  inline
     constexpr reference access(data_handle_type p, size_t i) const noexcept {
     return reference{ p[i] };
   }
@@ -84,24 +82,22 @@ struct atomic_accessor {
   using reference = std::atomic_ref<ElementType>;
   using data_handle_type = ElementType*;
 
-  MDSPAN_INLINE_FUNCTION_DEFAULTED constexpr atomic_accessor() noexcept = default;
+  constexpr atomic_accessor() noexcept = default;
 
-  MDSPAN_TEMPLATE_REQUIRES(
-    class OtherElementType,
-    /* requires */ (
-      MDSPAN_IMPL_TRAIT(std::is_convertible, OtherElementType(*)[], element_type(*)[])
+  template<class OtherElementType>
+    requires (
+      std::is_convertible_v<OtherElementType(*)[], element_type(*)[]>
       )
-  )
-    MDSPAN_INLINE_FUNCTION
+    inline
     constexpr atomic_accessor(atomic_accessor<OtherElementType>) noexcept {}
 
-  MDSPAN_INLINE_FUNCTION
+  inline
     constexpr data_handle_type
     offset(data_handle_type p, size_t i) const noexcept {
     return p + i;
   }
 
-  MDSPAN_FORCE_INLINE_FUNCTION
+  inline
     constexpr reference access(data_handle_type p, size_t i) const noexcept {
     return reference{ p[i] };
   }
@@ -129,30 +125,30 @@ namespace {
     for (std::size_t k = 0; k < vectorSize; ++k) {
       const scalar_t x_k(real_t(k) + 11);
       const scalar_t y_k(real_t(k) + 5);
-      x(k) = x_k;
-      y(k) = y_k;
+      x[k] = x_k;
+      y[k] = y_k;
     }
 
     mdspan<scalar_t, extents_t, layout_right, my_proxy_reference_accessor<scalar_t>> x_proxy(x.data_handle(), x.mapping());
     const int alpha = 2;
     auto y_scaled = scaled(alpha, y);
     for (std::size_t k = 0; k < vectorSize; ++k) {
-      ASSERT_EQ(x_proxy(k), real_t(k) + 11);
-      ASSERT_EQ(y_scaled(k), 2 * real_t(k) + 10);
+      ASSERT_EQ(x_proxy[k], real_t(k) + 11);
+      ASSERT_EQ(y_scaled[k], 2 * real_t(k) + 10);
 
-      auto x_minus_y = x_proxy(k) - y_scaled(k);
+      auto x_minus_y = x_proxy[k] - y_scaled[k];
       static_assert(std::is_same_v<decltype(x_minus_y), scalar_t>);
       EXPECT_EQ(x_minus_y, -real_t(k) + 1);
 
-      auto y_minus_x = y_scaled(k) - x_proxy(k);
+      auto y_minus_x = y_scaled[k] - x_proxy[k];
       static_assert(std::is_same_v<decltype(y_minus_x), scalar_t>);
       EXPECT_EQ(y_minus_x, real_t(k) - 1);
 
-      auto minus_y = -y_scaled(k);
+      auto minus_y = -y_scaled[k];
       static_assert(std::is_same_v<decltype(minus_y), scalar_t>);
       EXPECT_EQ(minus_y, -2 * real_t(k) - 10);
 
-      auto minus_x = -x_proxy(k);
+      auto minus_x = -x_proxy[k];
       static_assert(std::is_same_v<decltype(minus_x), scalar_t>);
       EXPECT_EQ(minus_x, -real_t(k) - 11);
     }
@@ -176,33 +172,33 @@ namespace {
     for (std::size_t k = 0; k < vectorSize; ++k) {
       const scalar_t x_k(real_t(k) + 5.0f);
       const scalar_t y_k(real_t(k) + 11.0f);
-      x(k) = x_k;
-      y(k) = y_k;
+      x[k] = x_k;
+      y[k] = y_k;
     }
 
     const scalar_t alpha = 2.0f;
     auto x_scaled = scaled(alpha, x);
     mdspan<scalar_t, extents_t, layout_right, atomic_accessor<scalar_t>> y_proxy(y.data_handle(), y.mapping());
     for (std::size_t k = 0; k < vectorSize; ++k) {
-      ASSERT_EQ(x_scaled(k), (alpha * (real_t(k) + 5.0f)));
-      ASSERT_EQ(y_proxy(k), (real_t(k) + 11.0f));
+      ASSERT_EQ(x_scaled[k], (alpha * (real_t(k) + 5.0f)));
+      ASSERT_EQ(y_proxy[k], (real_t(k) + 11.0f));
 
-      auto y_minus_x = y_proxy(k) - x_scaled(k);
+      auto y_minus_x = y_proxy[k] - x_scaled[k];
       static_assert(std::is_same_v<decltype(y_minus_x), scalar_t>);
       const scalar_t y_minus_x_expected = -real_t(k) + 1.0f;
       EXPECT_EQ(y_minus_x, y_minus_x_expected);
 
-      auto x_minus_y = x_scaled(k) - y_proxy(k);
+      auto x_minus_y = x_scaled[k] - y_proxy[k];
       static_assert(std::is_same_v<decltype(x_minus_y), scalar_t>);
       const scalar_t x_minus_y_expected = real_t(k) - 1.0f;
       EXPECT_EQ(x_minus_y, x_minus_y_expected);
 
-      auto minus_y = -y_proxy(k);
+      auto minus_y = -y_proxy[k];
       static_assert(std::is_same_v<decltype(minus_y), scalar_t>);
       const scalar_t minus_y_expected(-real_t(k) - 11.0f);
       EXPECT_EQ(minus_y, minus_y_expected);
 
-      auto minus_x = -x_scaled(k);
+      auto minus_x = -x_scaled[k];
       static_assert(std::is_same_v<decltype(minus_x), scalar_t>);
       const scalar_t minus_x_expected(-2.0f * real_t(k) - 10.0f);
       EXPECT_EQ(minus_x, minus_x_expected);
@@ -228,8 +224,8 @@ namespace {
     for (std::size_t k = 0; k < vector_size; ++k) {
       const real_t x_k(real_t(k) + 5.0f);
       const complex_t y_k(real_t(k) + 11.0f, real_t(k) + 13.0f);;
-      x(k) = x_k;
-      y(k) = y_k;
+      x[k] = x_k;
+      y[k] = y_k;
     }
 
     const real_t alpha = 2.0f;
@@ -237,25 +233,25 @@ namespace {
     auto y_conj = conjugated(y);
 
     for (std::size_t k = 0; k < vector_size; ++k) {
-      ASSERT_EQ(x_scaled(k), (2.0f * (real_t(k) + 5.0f)));
-      ASSERT_EQ(y_conj(k), (complex_t(real_t(k) + 11.0f, -real_t(k) - 13.0f)));
+      ASSERT_EQ(x_scaled[k], (2.0f * (real_t(k) + 5.0f)));
+      ASSERT_EQ(y_conj[k], (complex_t(real_t(k) + 11.0f, -real_t(k) - 13.0f)));
 
-      auto y_minus_x = y_conj(k) - x_scaled(k);
+      auto y_minus_x = y_conj[k] - x_scaled[k];
       static_assert(std::is_same_v<decltype(y_minus_x), complex_t>);
       const complex_t y_minus_x_expected(-real_t(k) + 1.0f, -real_t(k) - 13.0f);
       EXPECT_EQ(y_minus_x, y_minus_x_expected);
 
-      auto x_minus_y = x_scaled(k) - y_conj(k);
+      auto x_minus_y = x_scaled[k] - y_conj[k];
       static_assert(std::is_same_v<decltype(x_minus_y), complex_t>);
       const complex_t x_minus_y_expected(real_t(k) - 1.0f, real_t(k) + 13.0f);
       EXPECT_EQ(x_minus_y, x_minus_y_expected);
 
-      auto minus_y = -y_conj(k);
+      auto minus_y = -y_conj[k];
       static_assert(std::is_same_v<decltype(minus_y), complex_t>);
       const complex_t minus_y_expected(-real_t(k) - 11.0f, real_t(k) + 13.0f);
       EXPECT_EQ(minus_y, minus_y_expected);
 
-      auto minus_x = -x_scaled(k);
+      auto minus_x = -x_scaled[k];
       static_assert(std::is_same_v<decltype(minus_x), real_t>);
       const real_t minus_x_expected(-2.0f * real_t(k) - 10.0f);
       EXPECT_EQ(minus_x, minus_x_expected);

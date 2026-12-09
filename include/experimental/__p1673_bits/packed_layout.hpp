@@ -18,11 +18,10 @@
 #ifndef LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_PACKED_LAYOUT_HPP_
 #define LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_PACKED_LAYOUT_HPP_
 
-#include <mdspan/mdspan.hpp>
+#include "mdspan_backend.hpp"
 #include "layout_triangle.hpp"
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
@@ -50,7 +49,6 @@ packed(
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_PACKED_LAYOUT_HPP_

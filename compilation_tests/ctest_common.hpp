@@ -15,7 +15,7 @@
 // ************************************************************************
 //@HEADER
 
-#include <mdspan/mdspan.hpp>
+#include "experimental/__p1673_bits/mdspan_backend.hpp"
 
 #include <type_traits>
 

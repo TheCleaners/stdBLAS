@@ -38,7 +38,7 @@ namespace {
       const std::size_t A_numCols = A.extent(1);
       for (std::size_t j = 0; j < A_numCols; ++j) {
         for (std::size_t i = 0; i < A_numRows; ++i) {
-          A(i,j) = (double(i)+startVal) +
+          A[i,j] = (double(i)+startVal) +
             (double(j)+startVal) * double(A_numRows);
         }
       }
@@ -72,7 +72,7 @@ namespace {
     {
       const std::size_t numRows = x.extent(0);
       for (std::size_t i = 0; i < numRows; ++i) {
-        x(i) = double(i+startVal);
+        x[i] = double(i+startVal);
       }
     }
   };
@@ -126,11 +126,11 @@ namespace {
       for (std::size_t i = 0; i < numRows; i++) {
         if(NumMdspanArgs <= 3)
         {
-          gs(i) = scalar_t(0.0);
+          gs[i] = scalar_t(0.0);
         }
         else
         {
-          gs(i) = z(i);
+          gs[i] = z[i];
         }
       }
 
@@ -139,29 +139,29 @@ namespace {
         if(std::is_same_v<Triangle, lower_triangle_t>)
         {
             for (std::size_t i = j+1; i < numRows; ++i) {
-              gs(i) += A(i,j) * x(j);
+              gs[i] += A[i,j] * x[j];
             }
         }
         else
         {
             for (std::size_t i = 0; i < j; ++i) {
-              gs(i) += A(i,j) * x(j);
+              gs[i] += A[i,j] * x[j];
             }
         }
         if(std::is_same_v<Diagonal, explicit_diagonal_t>)
         {
-              gs(j) += A(j,j) * x(j);
+              gs[j] += A[j,j] * x[j];
         }
         else
         {
-              gs(j) += x(j);
+              gs[j] += x[j];
         }
       }
 
       // Fill result vector with flag values to make sure that we
       // computed everything.
       for (std::size_t j = 0; j < numRows; ++j) {
-        y(j) = std::numeric_limits<scalar_t>::min();
+        y[j] = std::numeric_limits<scalar_t>::min();
       }
 
       if(NumMdspanArgs == 2)
@@ -170,7 +170,7 @@ namespace {
         triangular_matrix_vector_product(A, Triangle{}, Diagonal{}, x);
 
         for (std::size_t i = 0; i < numRows; ++i) {
-          EXPECT_DOUBLE_EQ(x(i), gs(i)) << "Vectors differ at index " << i;
+          EXPECT_DOUBLE_EQ(x[i], gs[i]) << "Vectors differ at index " << i;
         }
       }
       else if(NumMdspanArgs == 3)
@@ -179,7 +179,7 @@ namespace {
         triangular_matrix_vector_product(A, Triangle{}, Diagonal{}, x, y);
 
         for (std::size_t i = 0; i < numRows; ++i) {
-          EXPECT_DOUBLE_EQ(y(i), gs(i)) << "Vectors differ at index " << i;
+          EXPECT_DOUBLE_EQ(y[i], gs[i]) << "Vectors differ at index " << i;
         }
       }
       else if(NumMdspanArgs == 4)
@@ -188,7 +188,7 @@ namespace {
         triangular_matrix_vector_product(A, Triangle{}, Diagonal{}, x, z, y);
 
         for (std::size_t i = 0; i < numRows; ++i) {
-          EXPECT_DOUBLE_EQ(y(i), gs(i)) << "Vectors differ at index " << i;
+          EXPECT_DOUBLE_EQ(y[i], gs[i]) << "Vectors differ at index " << i;
         }
       }
 

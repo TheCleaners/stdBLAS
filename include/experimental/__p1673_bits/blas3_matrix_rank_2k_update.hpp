@@ -18,8 +18,7 @@
 #ifndef LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS3_MATRIX_RANK_2K_UPDATE_HPP_
 #define LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS3_MATRIX_RANK_2K_UPDATE_HPP_
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
@@ -129,9 +128,9 @@ void symmetric_matrix_rank_2k_update(
     const size_type i_lower = lower_tri ? j : size_type(0);
     const size_type i_upper = lower_tri ? C.extent(0) : j+1;
     for (size_type i = i_lower; i < i_upper; ++i) {
-      C(i,j) = ElementType_C{};
+      C[i,j] = ElementType_C{};
       for (size_type k = 0; k < A.extent(1); ++k) {
-        C(i,j) += A(i,k)*B(j,k) + B(i,k)*A(j,k);
+        C[i,j] += A[i,k]*B[j,k] + B[i,k]*A[j,k];
       }
     }
   }
@@ -228,9 +227,9 @@ void symmetric_matrix_rank_2k_update(
     const size_type i_lower = lower_tri ? j : size_type(0);
     const size_type i_upper = lower_tri ? C.extent(0) : j+1;
     for (size_type i = i_lower; i < i_upper; ++i) {
-      C(i,j) = E(i,j);
+      C[i,j] = E[i,j];
       for (size_type k = 0; k < A.extent(1); ++k) {
-        C(i,j) += A(i,k)*B(j,k) + B(i,k)*A(j,k);
+        C[i,j] += A[i,k]*B[j,k] + B[i,k]*A[j,k];
       }
     }
   }
@@ -330,9 +329,9 @@ void hermitian_matrix_rank_2k_update(
     const size_type i_lower = lower_tri ? j : size_type(0);
     const size_type i_upper = lower_tri ? C.extent(0) : j+1;
     for (size_type i = i_lower; i < i_upper; ++i) {
-      C(i,j) = ElementType_C{};
+      C[i,j] = ElementType_C{};
       for (size_type k = 0; k < A.extent(1); ++k) {
-        C(i,j) += A(i,k) * impl::conj_if_needed(B(j,k)) + B(i,k) * impl::conj_if_needed(A(j,k));
+        C[i,j] += A[i,k] * impl::conj_if_needed(B[j,k]) + B[i,k] * impl::conj_if_needed(A[j,k]);
       }
     }
   }
@@ -429,9 +428,9 @@ void hermitian_matrix_rank_2k_update(
     const size_type i_lower = lower_tri ? j : size_type(0);
     const size_type i_upper = lower_tri ? C.extent(0) : j+1;
     for (size_type i = i_lower; i < i_upper; ++i) {
-      C(i,j) = (i==j)?impl::real_if_needed(E(i,j)):E(i,j);
+      C[i,j] = (i==j)?impl::real_if_needed(E[i,j]):E[i,j];
       for (size_type k = 0; k < A.extent(1); ++k) {
-        C(i,j) += A(i,k) * impl::conj_if_needed(B(j,k)) + B(i,k) * impl::conj_if_needed(A(j,k));
+        C[i,j] += A[i,k] * impl::conj_if_needed(B[j,k]) + B[i,k] * impl::conj_if_needed(A[j,k]);
       }
     }
   }
@@ -503,7 +502,6 @@ void hermitian_matrix_rank_2k_update(
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS3_MATRIX_RANK_2K_UPDATE_HPP_

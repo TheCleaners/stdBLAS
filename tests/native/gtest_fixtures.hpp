@@ -24,40 +24,33 @@
 // for the array access operator,
 // instead of square brackets (e.g., A[i,j]).
 // This must be defined before including any mdspan headers.
-#define MDSPAN_USE_PAREN_OPERATOR 1
 
-#include <mdspan/mdspan.hpp>
-#include "experimental/__p2630_bits/submdspan.hpp"
+#include "experimental/__p1673_bits/mdspan_backend.hpp"
 #include <experimental/linalg>
 #include <array>
 #include <complex>
 #include <vector>
 
-namespace KokkosStd = MDSPAN_IMPL_STANDARD_NAMESPACE;
-namespace KokkosEx = MDSPAN_IMPL_STANDARD_NAMESPACE :: MDSPAN_IMPL_PROPOSED_NAMESPACE;
 
-namespace MdSpan = MDSPAN_IMPL_STANDARD_NAMESPACE;
-namespace MdSpanEx = MDSPAN_IMPL_STANDARD_NAMESPACE :: MDSPAN_IMPL_PROPOSED_NAMESPACE;
-namespace LinearAlgebra = MDSPAN_IMPL_STANDARD_NAMESPACE :: MDSPAN_IMPL_PROPOSED_NAMESPACE :: linalg;
+namespace MdSpan = stdblas;
+namespace LinearAlgebra = ::stdblas::linalg;
 
 using MdSpan::default_accessor;
 using MdSpan::dextents; // not in experimental namespace
-#if defined(__cpp_lib_span)
-#include <span>
-using std::dynamic_extent;
-#else
 using MdSpan::dynamic_extent;
-#endif
 using MdSpan::extents;
-using MdSpan::full_extent; // not in experimental namespace
 using MdSpan::layout_left;
 using MdSpan::layout_right;
 using MdSpan::layout_stride;
 using MdSpan::mdspan;
+#if LINALG_HAS_SUBMDSPAN
+using MdSpan::full_extent;
 using MdSpan::submdspan;
-
-using MdSpan::layout_left_padded; // not in experimental namespace
+#endif
+#if LINALG_HAS_PADDED_LAYOUTS
+using MdSpan::layout_left_padded;
 using MdSpan::layout_right_padded;
+#endif
 
 using dbl_vector_t = mdspan<double, extents<std::size_t, dynamic_extent>>;
 using cpx_vector_t = mdspan<std::complex<double>, extents<std::size_t, dynamic_extent>>;
@@ -71,16 +64,16 @@ protected:
     storage(10),
     v(storage.data(), 10)
   {
-    v(0) = 0.5;
-    v(1) = 0.2;
-    v(2) = 0.1;
-    v(3) = 0.4;
-    v(4) = 0.8;
-    v(5) = 0.7;
-    v(6) = 0.3;
-    v(7) = 0.5;
-    v(8) = 0.2;
-    v(9) = 0.9;
+    v[0] = 0.5;
+    v[1] = 0.2;
+    v[2] = 0.1;
+    v[3] = 0.4;
+    v[4] = 0.8;
+    v[5] = 0.7;
+    v[6] = 0.3;
+    v[7] = 0.5;
+    v[8] = 0.2;
+    v[9] = 0.9;
   }
 
   std::vector<double> storage;
@@ -95,16 +88,16 @@ protected:
     storage(10),
     v(storage.data(), 10)
   {
-    v(0) =  0.5;
-    v(1) =  0.2;
-    v(2) =  0.1;
-    v(3) =  0.4;
-    v(4) = -0.8;
-    v(5) = -0.7;
-    v(6) = -0.3;
-    v(7) =  0.5;
-    v(8) =  0.2;
-    v(9) = -0.9;
+    v[0] =  0.5;
+    v[1] =  0.2;
+    v[2] =  0.1;
+    v[3] =  0.4;
+    v[4] = -0.8;
+    v[5] = -0.7;
+    v[6] = -0.3;
+    v[7] =  0.5;
+    v[8] =  0.2;
+    v[9] = -0.9;
   }
 
   std::vector<double> storage;
@@ -120,12 +113,12 @@ protected:
     storage(6),
     v(storage.data(), 6)
   {
-    v(0) = std::complex<double>( 0.5,  0.2);
-    v(1) = std::complex<double>( 0.1,  0.4);
-    v(2) = std::complex<double>(-0.8,  0.7);
-    v(3) = std::complex<double>(-0.79, -0.711);
-    v(4) = std::complex<double>(-0.3,  0.5);
-    v(5) = std::complex<double>( 0.2, -0.9);
+    v[0] = std::complex<double>( 0.5,  0.2);
+    v[1] = std::complex<double>( 0.1,  0.4);
+    v[2] = std::complex<double>(-0.8,  0.7);
+    v[3] = std::complex<double>(-0.79, -0.711);
+    v[4] = std::complex<double>(-0.3,  0.5);
+    v[5] = std::complex<double>( 0.2, -0.9);
   }
 
   std::vector<std::complex<double>> storage;

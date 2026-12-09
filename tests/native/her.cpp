@@ -122,13 +122,13 @@ namespace {
       for (int row = 0; row < A.extent(0); ++row) {
         // Lower triangle is unchanged.
         for (int col = 0; col < row; ++col) {
-          EXPECT_EQ(A(row, col), A_original(row, col))
+          EXPECT_EQ((A[row, col]), (A_original[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "lower" << what;
         }
         // Upper triangle is changed.
         for (int col = row; col < A.extent(1); ++col) {
-          EXPECT_EQ(A(row, col), A_plus_x_xH(row, col))
+          EXPECT_EQ((A[row, col]), (A_plus_x_xH[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "upper" << what;
         }
@@ -148,13 +148,13 @@ namespace {
       for (int row = 0; row < A.extent(0); ++row) {
         // Lower triangle is unchanged.
         for (int col = 0; col < row; ++col) {
-          EXPECT_EQ(A(row, col), A_original(row, col))
+          EXPECT_EQ((A[row, col]), (A_original[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "lower" << what;
         }
         // Upper triangle is changed.
         for (int col = row; col < A.extent(1); ++col) {
-          EXPECT_EQ(A(row, col), A_plus_x_xH(row, col))
+          EXPECT_EQ((A[row, col]), (A_plus_x_xH[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "upper" << what;
         }
@@ -173,13 +173,13 @@ namespace {
       for (int row = 0; row < A.extent(0); ++row) {
         // Lower triangle is unchanged.
         for (int col = 0; col < row; ++col) {
-          EXPECT_EQ(A(row, col), A_original(row, col))
+          EXPECT_EQ((A[row, col]), (A_original[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "lower" << what;
         }
         // Upper triangle is changed.
         for (int col = row; col < A.extent(1); ++col) {
-          EXPECT_EQ(A(row, col), x_xH(row, col))
+          EXPECT_EQ((A[row, col]), (x_xH[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "upper" << what;
         }
@@ -199,13 +199,13 @@ namespace {
       for (int row = 0; row < A.extent(0); ++row) {
         // Lower triangle is unchanged.
         for (int col = 0; col < row; ++col) {
-          EXPECT_EQ(A(row, col), A_original(row, col))
+          EXPECT_EQ((A[row, col]), (A_original[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "lower" << what;
         }
         // Upper triangle is changed.
         for (int col = row; col < A.extent(1); ++col) {
-          EXPECT_EQ(A(row, col), two_x_xH(row, col))
+          EXPECT_EQ((A[row, col]), (two_x_xH[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "upper" << what;
         }
@@ -224,13 +224,13 @@ namespace {
       for (int row = 0; row < A.extent(0); ++row) {
         // Lower triangle is unchanged.
         for (int col = 0; col < row; ++col) {
-          EXPECT_EQ(A(row, col), A_original(row, col))
+          EXPECT_EQ((A[row, col]), (A_original[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "lower" << what;
         }
         // Upper triangle is changed.
         for (int col = row; col < A.extent(1); ++col) {
-          EXPECT_EQ(A(row, col), A_plus_two_x_xH(row, col))
+          EXPECT_EQ((A[row, col]), (A_plus_two_x_xH[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "upper" << what;
         }
@@ -253,13 +253,13 @@ namespace {
       for (int row = 0; row < A.extent(0); ++row) {
         // Lower triangle is changed.
         for (int col = 0; col <= row; ++col) {
-          EXPECT_EQ(A(row, col), A_plus_x_xH(row, col))
+          EXPECT_EQ((A[row, col]), (A_plus_x_xH[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "lower" << what;
         }
         // Upper triangle is unchanged.
         for (int col = row+1; col < A.extent(1); ++col) {
-          EXPECT_EQ(A(row, col), A_original(row, col))
+          EXPECT_EQ((A[row, col]), (A_original[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "upper" << what;
         }
@@ -279,13 +279,13 @@ namespace {
       for (int row = 0; row < A.extent(0); ++row) {
         // Lower triangle is changed.
         for (int col = 0; col <= row; ++col) {
-          EXPECT_EQ(A(row, col), A_plus_x_xH(row, col))
+          EXPECT_EQ((A[row, col]), (A_plus_x_xH[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "lower" << what;
         }
         // Upper triangle is unchanged.
         for (int col = row+1; col < A.extent(1); ++col) {
-          EXPECT_EQ(A(row, col), A_original(row, col))
+          EXPECT_EQ((A[row, col]), (A_original[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "upper" << what;
         }
@@ -304,13 +304,13 @@ namespace {
       for (int row = 0; row < A.extent(0); ++row) {
         // Lower triangle is changed.
         for (int col = 0; col <= row; ++col) {
-          EXPECT_EQ(A(row, col), x_xH(row, col))
+          EXPECT_EQ((A[row, col]), (x_xH[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "lower" << what;
         }
         // Upper triangle is unchanged.
         for (int col = row+1; col < A.extent(1); ++col) {
-          EXPECT_EQ(A(row, col), A_original(row, col))
+          EXPECT_EQ((A[row, col]), (A_original[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "upper" << what;
         }
@@ -329,13 +329,13 @@ namespace {
       for (int row = 0; row < A.extent(0); ++row) {
         // Lower triangle is changed.
         for (int col = 0; col <= row; ++col) {
-          EXPECT_EQ(A(row, col), x_xH(row, col))
+          EXPECT_EQ((A[row, col]), (x_xH[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "lower" << what;
         }
         // Upper triangle is unchanged.
         for (int col = row+1; col < A.extent(1); ++col) {
-          EXPECT_EQ(A(row, col), A_original(row, col))
+          EXPECT_EQ((A[row, col]), (A_original[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "upper" << what;
         }
@@ -354,13 +354,13 @@ namespace {
       for (int row = 0; row < A.extent(0); ++row) {
         // Lower triangle is changed.
         for (int col = 0; col <= row; ++col) {
-          EXPECT_EQ(A(row, col), two_x_xH(row, col))
+          EXPECT_EQ((A[row, col]), (two_x_xH[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "lower" << what;
         }
         // Upper triangle is unchanged.
         for (int col = row+1; col < A.extent(1); ++col) {
-          EXPECT_EQ(A(row, col), A_original(row, col))
+          EXPECT_EQ((A[row, col]), (A_original[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "upper" << what;
         }
@@ -379,13 +379,13 @@ namespace {
       for (int row = 0; row < A.extent(0); ++row) {
         // Lower triangle is changed.
         for (int col = 0; col <= row; ++col) {
-          EXPECT_EQ(A(row, col), A_plus_two_x_xH(row, col))
+          EXPECT_EQ((A[row, col]), (A_plus_two_x_xH[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "lower" << what;
         }
         // Upper triangle is unchanged.
         for (int col = row+1; col < A.extent(1); ++col) {
-          EXPECT_EQ(A(row, col), A_original(row, col))
+          EXPECT_EQ((A[row, col]), (A_original[row, col]))
             << "A(" << row << "," << col << ") is wrong for "
             << "upper" << what;
         }

@@ -14,10 +14,8 @@ namespace {
     using offset_policy    = nondefault_accessor<ElementType>;
 
     constexpr nondefault_accessor() noexcept = default;
-    MDSPAN_TEMPLATE_REQUIRES(
-      class OtherElementType,
-      /* requires */ (std::is_convertible_v<OtherElementType(*)[], element_type(*)[]>)
-    )
+    template<class OtherElementType>
+      requires (std::is_convertible_v<OtherElementType(*)[], element_type(*)[]>)
     nondefault_accessor(nondefault_accessor<OtherElementType> /* accessor */) noexcept
     {}
 
@@ -248,7 +246,7 @@ namespace {
 
   TEST(conjugated, impl_has_conj)
   {
-    using MDSPAN_IMPL_STANDARD_NAMESPACE :: MDSPAN_IMPL_PROPOSED_NAMESPACE :: linalg::impl::has_conj;
+    using ::stdblas::linalg::impl::has_conj;
 
     static_assert(! has_conj<int>::value);
     static_assert(! has_conj< ::std::size_t>::value);
@@ -343,8 +341,8 @@ namespace {
     for (std::size_t k = 0; k < vectorSize; ++k) {
       const scalar_t x_k(real_t(k) + 1.0, real_t(k) + 1.0);
       const scalar_t y_k(real_t(k) + 2.0, real_t(k) + 2.0);
-      x(k) = x_k;
-      y(k) = y_k;
+      x[k] = x_k;
+      y[k] = y_k;
     }
 
     // Make sure that conjugated_accessor compiles
@@ -357,15 +355,15 @@ namespace {
     auto y_conj = conjugated(y);
     for (std::size_t k = 0; k < vectorSize; ++k) {
       const scalar_t x_k(real_t(k) + 1.0, real_t(k) + 1.0);
-      EXPECT_EQ( x(k), x_k );
+      EXPECT_EQ( x[k], x_k );
 
       // Make sure that conjugated doesn't modify the entries of
       // the original thing.
       const scalar_t y_k (real_t(k) + 2.0, real_t(k) + 2.0);
-      EXPECT_EQ( y(k), y_k );
+      EXPECT_EQ( y[k], y_k );
 
       const scalar_t y_k_conj (real_t(k) + 2.0, -real_t(k) - 2.0);
-      EXPECT_EQ( scalar_t(y_conj(k)), y_k_conj );
+      EXPECT_EQ( scalar_t(y_conj[k]), y_k_conj );
     }
   }
 }

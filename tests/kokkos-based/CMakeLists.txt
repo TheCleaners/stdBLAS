@@ -18,7 +18,7 @@ macro(linalg_add_test_kokkos TESTNAME FINDSTR)
   endif()
   set(testExe ${testNameFinal}_exe)
   add_executable(${testExe} ${TESTNAME}.cpp gtest_main_kokkos.cpp)
-  target_link_libraries(${testExe} linalg GTest::GTest)
+  target_link_libraries(${testExe} linalg GTest::gtest)
 
   if (NOT compileDefs STREQUAL "")
     target_compile_definitions(${testExe} PRIVATE -D${compileDefs} -DKOKKOS_STDBLAS_ENABLE_TESTS)
@@ -48,7 +48,7 @@ endmacro()
 # output from the impl itself so just add basic test
 set(testExe mdspan_to_view)
 add_executable(${testExe} mdspan_to_view.cpp gtest_main_kokkos.cpp)
-target_link_libraries(${testExe} linalg GTest::GTest)
+target_link_libraries(${testExe} linalg GTest::gtest)
 add_test(NAME utest_${testExe} COMMAND ${testExe})
 set_tests_properties(utest_${testExe} PROPERTIES FAIL_REGULAR_EXPRESSION "[^a-z]Error;ERROR;Failed;FAILED")
 

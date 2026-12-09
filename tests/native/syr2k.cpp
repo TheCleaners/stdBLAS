@@ -55,8 +55,8 @@ namespace {
 
     for (std::size_t row = 0; row < C.extent(0); ++row) {
       for (std::size_t col = 0; col < C.extent(1); ++col) {
-        const auto expected_rc = (expected(row, col)==flag)?flag:(expected(row, col)-C_original(row, col));
-        const auto C_rc = C(row, col);
+        const auto expected_rc = (expected[row, col]==flag)?flag:(expected[row, col]-C_original[row, col]);
+        const auto C_rc = C[row, col];
         EXPECT_EQ(expected_rc, C_rc) << "at (" << row << ", " << col << ")";
       }
     }
@@ -70,8 +70,8 @@ namespace {
 
     for (std::size_t row = 0; row < C.extent(0); ++row) {
       for (std::size_t col = 0; col < C.extent(1); ++col) {
-        const auto expected_rc = (expected(row, col)==flag)?flag:(expected(row, col)-C_original(row, col));
-        const auto C_rc = C(row, col);
+        const auto expected_rc = (expected[row, col]==flag)?flag:(expected[row, col]-C_original[row, col]);
+        const auto C_rc = C[row, col];
         EXPECT_EQ(expected_rc, C_rc) << "at (" << row << ", " << col << ")";
       }
     }
@@ -84,8 +84,8 @@ namespace {
 
     for (std::size_t row = 0; row < C.extent(0); ++row) {
       for (std::size_t col = 0; col < C.extent(1); ++col) {
-        const auto expected_rc = expected(row, col);
-        const auto C_rc = C(row, col);
+        const auto expected_rc = expected[row, col];
+        const auto C_rc = C[row, col];
         EXPECT_EQ(expected_rc, C_rc) << "at (" << row << ", " << col << ")";
       }
     }
@@ -98,8 +98,8 @@ namespace {
 
     for (std::size_t row = 0; row < C.extent(0); ++row) {
       for (std::size_t col = 0; col < C.extent(1); ++col) {
-        const auto expected_rc = (expected(row, col)==flag)?flag:(expected(row, col)+C_original(row, col));
-        const auto C_rc = C(row, col);
+        const auto expected_rc = (expected[row, col]==flag)?flag:(expected[row, col]+C_original[row, col]);
+        const auto C_rc = C[row, col];
         EXPECT_EQ(expected_rc, C_rc) << "at (" << row << ", " << col << ")";
       }
     }

@@ -138,7 +138,7 @@ namespace {
 
       for (int row = 0; row < A.extent(0); ++row) {
         for (int col = row; col < A.extent(1); ++col) {
-          EXPECT_EQ(A(row, col), A_plus_x_yT(row, col))
+          EXPECT_EQ((A[row, col]), (A_plus_x_yT[row, col]))
             << "A(" << row << "," << col << ")" << what;
         }
       }
@@ -157,7 +157,7 @@ namespace {
 
       for (int row = 0; row < A.extent(0); ++row) {
         for (int col = row; col < A.extent(1); ++col) {
-          EXPECT_EQ(A(row, col), A_plus_x_yT(row, col))
+          EXPECT_EQ((A[row, col]), (A_plus_x_yT[row, col]))
             << "A(" << row << "," << col << ")" << what;
         }
       }
@@ -175,7 +175,7 @@ namespace {
       matrix_rank_1_update(scaled(1.0, x), y, A);
       for (int row = 0; row < A.extent(0); ++row) {
         for (int col = row; col < A.extent(1); ++col) {
-          EXPECT_EQ(A(row, col), x_yT(row, col))
+          EXPECT_EQ((A[row, col]), (x_yT[row, col]))
             << "A(" << row << "," << col << ")" << what;
         }
       }
@@ -193,7 +193,7 @@ namespace {
       matrix_rank_1_update(scaled(2.0, x), y, A);
       for (int row = 0; row < A.extent(0); ++row) {
         for (int col = row; col < A.extent(1); ++col) {
-          EXPECT_EQ(A(row, col), two_x_yT(row, col))
+          EXPECT_EQ((A[row, col]), (two_x_yT[row, col]))
             << "A(" << row << "," << col << ")" << what;
         }
       }
@@ -211,7 +211,7 @@ namespace {
       matrix_rank_1_update(scaled(2.0, x), y, A, A);
       for (int row = 0; row < A.extent(0); ++row) {
         for (int col = row; col < A.extent(1); ++col) {
-          EXPECT_EQ(A(row, col), A_plus_two_x_yT(row, col))
+          EXPECT_EQ((A[row, col]), (A_plus_two_x_yT[row, col]))
             << "A(" << row << "," << col << ")" << what;
         }
       }

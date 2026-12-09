@@ -21,8 +21,7 @@
 #include <cstdlib>
 #include <cmath>
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
@@ -69,13 +68,13 @@ Scalar vector_abs_sum(
   const IndexType numElt = v.extent(0);
   if constexpr (std::is_arithmetic_v<value_type>) {
     for (IndexType i = 0; i < numElt; ++i) {
-      init += impl::abs_if_needed(v(i));
+      init += impl::abs_if_needed(v[i]);
     }
   }
   else {
     for (IndexType i = 0; i < numElt; ++i) {
-      init += impl::abs_if_needed(impl::real_if_needed(v(i)));
-      init += impl::abs_if_needed(impl::imag_if_needed(v(i)));
+      init += impl::abs_if_needed(impl::real_if_needed(v[i]));
+      init += impl::abs_if_needed(impl::imag_if_needed(v[i]));
     }
   }
 
@@ -129,7 +128,7 @@ namespace vector_abs_detail {
     class Accessor>
   auto vector_abs_return_type_deducer(
     mdspan<ElementType, extents<IndexType, ext0>, Layout, Accessor> x)
-  -> decltype(abs(x(0)));
+  -> decltype(abs(x[0]));
 } // namespace vector_abs_detail
 
 
@@ -161,7 +160,6 @@ auto vector_abs_sum(
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS1_VECTOR_ABS_SUM_HPP_

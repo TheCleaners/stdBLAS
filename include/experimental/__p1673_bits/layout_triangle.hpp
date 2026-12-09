@@ -23,8 +23,7 @@
 #include <type_traits>
 #include <cstdint>
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
@@ -59,7 +58,7 @@ public:
 
 
   template <class... Integral>
-  MDSPAN_FORCE_INLINE_FUNCTION
+  inline
   constexpr ptrdiff_t operator()(Integral... idxs) const noexcept {
     auto base_val = _base_map(
       [&](size_t N) {
@@ -84,7 +83,6 @@ class layout_blas_packed;
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL_BITS_LAYOUT_TRIANGLE_HPP_

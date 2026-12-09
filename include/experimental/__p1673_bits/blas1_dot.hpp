@@ -20,8 +20,7 @@
 
 #include <type_traits>
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
@@ -76,7 +75,7 @@ Scalar dot(
 
   using size_type = std::common_type_t<IndexType1, IndexType2>;
   for (size_type k = 0; k < v1.extent(0); ++k) {
-    init += v1(k) * v2(k);
+    init += v1[k] * v2[k];
   }
   return init;
 }
@@ -192,7 +191,7 @@ namespace dot_detail {
   auto dot_return_type_deducer(
     mdspan<ElementType1, extents<IndexType1, ext1>, Layout1, Accessor1> x,
     mdspan<ElementType2, extents<IndexType2, ext2>, Layout2, Accessor2> y)
-  -> decltype(x(0) * y(0));
+  -> decltype(x[0] * y[0]);
 } // namespace dot_detail
 
 
@@ -278,7 +277,6 @@ auto dotc(
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS1_DOT_HPP_

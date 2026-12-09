@@ -2,14 +2,16 @@
 macro(linalg_add_test name)
   add_executable(${name} ${name}.cpp)
   if(BLAS_FOUND)
-    target_link_libraries(${name} linalg GTest::GTest GTest::Main ${BLAS_LIBRARIES})
+    target_link_libraries(${name} linalg GTest::gtest GTest::gtest_main ${BLAS_LIBRARIES})
   else()
     # BLAS_LIBRARIES is literally "FALSE" if the BLAS was not found.
     # Linking against that causes linker errors involving "FALSE.lib".
     # Thus, we exclude BLAS_LIBRARIES completely if the BLAS was not found.
-    target_link_libraries(${name} linalg GTest::GTest GTest::Main)
+    target_link_libraries(${name} linalg GTest::gtest GTest::gtest_main)
   endif()
-  add_test(${name} ${name})
+  # NAME/COMMAND form: COMMAND names this target, so a test whose binary is
+  # missing fails instead of running a same-named program from PATH (dot).
+  add_test(NAME ${name} COMMAND ${name})
   register_gtest_coverage(${name})
 endmacro()
 

@@ -18,8 +18,7 @@
 #ifndef LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS1_VECTOR_IDX_ABS_MAX_HPP_
 #define LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS1_VECTOR_IDX_ABS_MAX_HPP_
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
@@ -62,10 +61,10 @@ IndexType vector_idx_abs_max_default_impl(
 
   if constexpr (std::is_arithmetic_v<value_type>) {
     IndexType maxInd = 0;
-    magnitude_type maxVal = abs(v(0));
+    magnitude_type maxVal = abs(v[0]);
     for (IndexType i = 1; i < v.extent(0); ++i) {
-      if (maxVal < abs(v(i))) {
-        maxVal = abs(v(i));
+      if (maxVal < abs(v[i])) {
+        maxVal = abs(v[i]);
         maxInd = i;
       }
     }
@@ -74,12 +73,12 @@ IndexType vector_idx_abs_max_default_impl(
   }
   else {
     IndexType maxInd = 0;
-    magnitude_type maxVal = impl::abs_if_needed(impl::real_if_needed(v(0))) +
-                            impl::abs_if_needed(impl::imag_if_needed(v(0)));
+    magnitude_type maxVal = impl::abs_if_needed(impl::real_if_needed(v[0])) +
+                            impl::abs_if_needed(impl::imag_if_needed(v[0]));
 
     for (IndexType i = 1; i < v.extent(0); ++i) {
-      magnitude_type val = impl::abs_if_needed(impl::real_if_needed(v(i))) +
-                           impl::abs_if_needed(impl::imag_if_needed(v(i)));
+      magnitude_type val = impl::abs_if_needed(impl::real_if_needed(v[i])) +
+                           impl::abs_if_needed(impl::imag_if_needed(v[i]));
 
       if (maxVal < val) {
         maxVal = val;
@@ -141,7 +140,6 @@ IndexType vector_idx_abs_max(
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS1_VECTOR_IDX_ABS_MAX_HPP_

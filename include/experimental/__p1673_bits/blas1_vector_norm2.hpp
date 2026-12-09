@@ -23,8 +23,7 @@
 #include <cmath>
 #include <cstdlib>
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
@@ -77,7 +76,7 @@ Scalar vector_two_norm(
   else {
     Scalar result = impl::abs_if_needed(init) * impl::abs_if_needed(init);
     for (IndexType i = 0; i < x.extent(0); ++i) {
-      result += impl::abs_if_needed(x(i)) * impl::abs_if_needed(x(i));
+      result += impl::abs_if_needed(x[i]) * impl::abs_if_needed(x[i]);
     }
     return sqrt(result);
   }
@@ -131,7 +130,7 @@ namespace vector_two_norm_detail {
     class Accessor>
   auto vector_two_norm_return_type_deducer(
     mdspan<ElementType, extents<IndexType, ext0>, Layout, Accessor> x)
-  -> decltype(abs(x(0)) * abs(x(0)));
+  -> decltype(abs(x[0]) * abs(x[0]));
 } // namespace vector_two_norm_detail
 
 template<class ElementType,
@@ -162,7 +161,6 @@ auto vector_two_norm(
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS1_VECTOR_NORM2_HPP_

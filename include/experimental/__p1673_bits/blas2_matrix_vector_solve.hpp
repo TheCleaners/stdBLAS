@@ -20,8 +20,7 @@
 
 #include <type_traits>
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
@@ -63,17 +62,17 @@ void trsv_upper_triangular_left_side(
     // TODO this would be a great opportunity for an implementer to
     // add value, by accumulating in extended precision (or at least
     // in a type with the max precision of X and B).
-    using sum_type = decltype (B(i) - A(0,0) * X(0));
+    using sum_type = decltype (B[i] - A[0,0] * X[0]);
     //using sum_type = typename out_object_t::element_type;
-    sum_type t (B(i));
+    sum_type t (B[i]);
     for (size_type j = i + 1; j < A_num_cols; ++j) {
-      t = t - A(i,j) * X(j);
+      t = t - A[i,j] * X[j];
     }
     if constexpr (explicit_diagonal) {
-      X(i) = divide(t, A(i,i));
+      X[i] = divide(t, A[i,i]);
     }
     else {
-      X(i) = t;
+      X[i] = t;
     }
   }
 }
@@ -135,17 +134,17 @@ void trsv_lower_triangular_left_side(
     // TODO this would be a great opportunity for an implementer to
     // add value, by accumulating in extended precision (or at least
     // in a type with the max precision of X and B).
-    using sum_type = decltype (B(i) - A(0,0) * X(0));
+    using sum_type = decltype (B[i] - A[0,0] * X[0]);
     //using sum_type = typename out_object_t::element_type;
-    sum_type t (B(i));
+    sum_type t (B[i]);
     for (size_type j = 0; j < i; ++j) {
-      t = t - A(i,j) * X(j);
+      t = t - A[i,j] * X[j];
     }
     if constexpr (explicit_diagonal) {
-      X(i) = divide(t, A(i,i));
+      X[i] = divide(t, A[i,i]);
     }
     else {
-      X(i) = t;
+      X[i] = t;
     }
   }
 }
@@ -390,7 +389,6 @@ void triangular_matrix_vector_solve(
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS2_MATRIX_VECTOR_SOLVE_HPP_

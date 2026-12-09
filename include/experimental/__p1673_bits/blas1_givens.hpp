@@ -21,8 +21,7 @@
 #include <cmath>
 #include <complex>
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
@@ -84,7 +83,8 @@ struct is_custom_apply_givens_rotation_avail<
   : std::true_type{};
 } // end anonymous namespace
 
-MDSPAN_TEMPLATE_REQUIRES( class Real, /* requires */ ( MDSPAN_IMPL_TRAIT(std::is_floating_point, Real) ) )
+template<class Real>
+  requires ( std::is_floating_point_v<Real> )
 void setup_givens_rotation(const Real f,
                            const Real g,
                            Real& cs,
@@ -190,7 +190,8 @@ void setup_givens_rotation(const Real f,
 }
 
 namespace impl {
-MDSPAN_TEMPLATE_REQUIRES( class Real, /* requires */ ( MDSPAN_IMPL_TRAIT(std::is_floating_point, Real) ) )
+template<class Real>
+  requires ( std::is_floating_point_v<Real> )
 Real abs1(const std::complex<Real>& ff) {
   using std::abs;
   using std::imag;
@@ -200,7 +201,8 @@ Real abs1(const std::complex<Real>& ff) {
   return max(abs(real(ff)), abs(imag(ff)));
 }
 
-MDSPAN_TEMPLATE_REQUIRES( class Real, /* requires */ ( MDSPAN_IMPL_TRAIT(std::is_floating_point, Real) ) )
+template<class Real>
+  requires ( std::is_floating_point_v<Real> )
 Real abssq(const std::complex<Real>& ff) {
   using std::imag;
   using std::real;
@@ -209,7 +211,8 @@ Real abssq(const std::complex<Real>& ff) {
 }
 }
 
-MDSPAN_TEMPLATE_REQUIRES( class Real, /* requires */ ( MDSPAN_IMPL_TRAIT(std::is_floating_point, Real) ) )
+template<class Real>
+  requires ( std::is_floating_point_v<Real> )
 void setup_givens_rotation(const std::complex<Real>& f,
                            const std::complex<Real>& g,
                            Real& cs,
@@ -346,8 +349,7 @@ label20:
   }
 }
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType1,
+template<class ElementType1,
 	 class IndexType1,
          ::std::size_t ext1,
          class Layout1,
@@ -357,9 +359,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          ::std::size_t ext2,
          class Layout2,
          class Accessor2,
-         class Real,
-         /* requires */ (MDSPAN_IMPL_TRAIT(std::is_floating_point, Real))
-)
+         class Real>
+  requires (std::is_floating_point_v<Real>)
 void apply_givens_rotation(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType1, extents<IndexType1, ext1>, Layout1, Accessor1> x,
@@ -374,14 +375,13 @@ void apply_givens_rotation(
   using index_type = ::std::common_type_t<IndexType1, IndexType2>;
   const auto x_extent_0 = static_cast<index_type>(x.extent(0));
   for (index_type i = 0; i < x_extent_0; ++i) {
-    const auto dtemp = c * x(i) + s * y(i);
-    y(i) = c * y(i) - s * x(i);
-    x(i) = dtemp;
+    const auto dtemp = c * x[i] + s * y[i];
+    y[i] = c * y[i] - s * x[i];
+    x[i] = dtemp;
   }
 }
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ExecutionPolicy,
+template<class ExecutionPolicy,
          class ElementType1,
 	 class IndexType1,
          ::std::size_t ext1,
@@ -392,9 +392,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          ::std::size_t ext2,
          class Layout2,
          class Accessor2,
-         class Real,
-         /* requires */ (MDSPAN_IMPL_TRAIT(std::is_floating_point, Real))
-)
+         class Real>
+  requires (std::is_floating_point_v<Real>)
 void apply_givens_rotation(
   ExecutionPolicy&& exec,
   mdspan<ElementType1, extents<IndexType1, ext1>, Layout1, Accessor1> x,
@@ -415,8 +414,7 @@ void apply_givens_rotation(
   }
 }
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType1,
+template<class ElementType1,
 	 class IndexType1,
          ::std::size_t ext1,
          class Layout1,
@@ -426,9 +424,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          ::std::size_t ext2,
          class Layout2,
          class Accessor2,
-         class Real,
-         /* requires */ (MDSPAN_IMPL_TRAIT(std::is_floating_point, Real))
-)
+         class Real>
+  requires (std::is_floating_point_v<Real>)
 void apply_givens_rotation(
   mdspan<ElementType1, extents<IndexType1, ext1>, Layout1, Accessor1> x,
   mdspan<ElementType2, extents<IndexType2, ext2>, Layout2, Accessor2> y,
@@ -441,8 +438,7 @@ void apply_givens_rotation(
 
 // c is std::floating_point
 // s is complex<std::floating_point>
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType1,
+template<class ElementType1,
 	 class IndexType1,
          ::std::size_t ext1,
          class Layout1,
@@ -452,9 +448,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          ::std::size_t ext2,
          class Layout2,
          class Accessor2,
-         class Real,
-         /* requires */ (MDSPAN_IMPL_TRAIT(std::is_floating_point, Real))
-)
+         class Real>
+  requires (std::is_floating_point_v<Real>)
 void apply_givens_rotation(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType1, extents<IndexType1, ext1>, Layout1, Accessor1> x,
@@ -470,14 +465,13 @@ void apply_givens_rotation(
   using index_type = ::std::common_type_t<IndexType1, IndexType2>;
   const auto x_extent_0 = static_cast<index_type>(x.extent(0));
   for (index_type i = 0; i < x_extent_0; ++i) {
-    const auto dtemp = c * x(i) + s * y(i);
-    y(i) = c * y(i) - conj(s) * x(i);
-    x(i) = dtemp;
+    const auto dtemp = c * x[i] + s * y[i];
+    y[i] = c * y[i] - conj(s) * x[i];
+    x[i] = dtemp;
   }
 }
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ExecutionPolicy,
+template<class ExecutionPolicy,
          class ElementType1,
 	 class IndexType1,
          ::std::size_t ext1,
@@ -488,9 +482,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          ::std::size_t ext2,
          class Layout2,
          class Accessor2,
-         class Real,
-         /* requires */ (MDSPAN_IMPL_TRAIT(std::is_floating_point, Real))
-)
+         class Real>
+  requires (std::is_floating_point_v<Real>)
 void apply_givens_rotation(
   ExecutionPolicy&& exec,
   mdspan<ElementType1, extents<IndexType1, ext1>, Layout1, Accessor1> x,
@@ -510,8 +503,7 @@ void apply_givens_rotation(
   }
 }
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType1,
+template<class ElementType1,
 	 class IndexType1,
          ::std::size_t ext1,
          class Layout1,
@@ -521,9 +513,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          ::std::size_t ext2,
          class Layout2,
          class Accessor2,
-         class Real,
-         /* requires */ (MDSPAN_IMPL_TRAIT(std::is_floating_point, Real))
-)
+         class Real>
+  requires (std::is_floating_point_v<Real>)
 void apply_givens_rotation(
   mdspan<ElementType1, extents<IndexType1, ext1>, Layout1, Accessor1> x,
   mdspan<ElementType2, extents<IndexType2, ext2>, Layout2, Accessor2> y,
@@ -535,7 +526,6 @@ void apply_givens_rotation(
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS1_GIVENS_HPP_

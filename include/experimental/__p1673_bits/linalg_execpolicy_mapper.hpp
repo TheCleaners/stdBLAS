@@ -22,8 +22,7 @@
 #include <type_traits>
 #include <utility>
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 namespace impl {
@@ -83,16 +82,14 @@ inline constexpr bool is_linalg_execution_policy_other_than_inline_v =
 } // namespace impl
 } // namespace linalg
 } // inline namespace __p1673_version_0
-} // namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #if defined(LINALG_ENABLE_KOKKOS)
 #include <experimental/__p1673_bits/kokkos-kernels/exec_policy_wrapper_kk.hpp>
 #endif
 
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
@@ -130,5 +127,4 @@ inline auto map_execpolicy_with_check = [](auto&& policy) {
 
 } // namespace linalg
 } // namespace __p1673_version_0
-} // namespace experimental
-} // namespace std
+} // end namespace stdblas

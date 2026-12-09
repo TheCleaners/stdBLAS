@@ -21,8 +21,7 @@
 #include <complex>
 #include <type_traits>
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
@@ -247,8 +246,7 @@ namespace impl {
 
 } // namespace impl
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_A,
+template<class ElementType_A,
          class IndexType_A, ::std::size_t numRows_A,
          ::std::size_t numCols_A,
          class Layout_A,
@@ -260,9 +258,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          class ElementType_y,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
-         class Accessor_y,
-         /* requires */ (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A> >::is_always_unique())
-)
+         class Accessor_y>
+  requires (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A> >::is_always_unique())
 void matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
@@ -274,15 +271,14 @@ void matrix_vector_product(
       std::common_type_t<IndexType_A, IndexType_x>,
       IndexType_y>>;
   for (size_type i = 0; i < A.extent(0); ++i) {
-    y(i) = ElementType_y{};
+    y[i] = ElementType_y{};
     for (size_type j = 0; j < A.extent(1); ++j) {
-      y(i) += A(i,j) * x(j);
+      y[i] += A[i,j] * x[j];
     }
   }
 }
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ExecutionPolicy,
+template<class ExecutionPolicy,
          class ElementType_A,
          class IndexType_A, ::std::size_t numRows_A,
          ::std::size_t numCols_A,
@@ -295,10 +291,9 @@ MDSPAN_TEMPLATE_REQUIRES(
          class ElementType_y,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
-         class Accessor_y,
-	 /* requires */ (! impl::is_mdspan_v<std::remove_cv_t<std::remove_reference_t<ExecutionPolicy>>> &&
+         class Accessor_y>
+  requires (! impl::is_mdspan_v<std::remove_cv_t<std::remove_reference_t<ExecutionPolicy>>> &&
 			 Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A> >::is_always_unique())
-)
 void matrix_vector_product(
   ExecutionPolicy&& exec,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
@@ -357,8 +352,7 @@ namespace impl {
 // Updating general matrix-vector product: z := y + A * x
 
 // FIXME (mfh 2022/06/19) Some work-around here for GCC 9 and/or macro insufficiencies.
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_A,
+template<class ElementType_A,
          /* class IndexType_A,
 	 size_t numRows_A,
 	 size_t numCols_A,
@@ -377,9 +371,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          class ElementType_z,
          class IndexType_z, size_t ext_z,
          class Layout_z,
-         class Accessor_z,
-         /* requires */ (impl::always_unique_mapping_v<Layout_A, Extents_A /* IndexType_A, numRows_A, numCols_A */> && Extents_A::rank() == 2)
-)
+         class Accessor_z>
+  requires (impl::always_unique_mapping_v<Layout_A, Extents_A /* IndexType_A, numRows_A, numCols_A */> && Extents_A::rank() == 2)
 void matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */, Layout_A, Accessor_A> A,
@@ -393,16 +386,15 @@ void matrix_vector_product(
       IndexType_y>,
     IndexType_z>;
   for (size_type i = 0; i < A.extent(0); ++i) {
-    z(i) = y(i);
+    z[i] = y[i];
     for (size_type j = 0; j < A.extent(1); ++j) {
-      z(i) += A(i,j) * x(j);
+      z[i] += A[i,j] * x[j];
     }
   }
 }
 
 // FIXME (mfh 2022/06/19) Some work-around here for GCC 9 and/or macro insufficiencies.
-MDSPAN_TEMPLATE_REQUIRES(
-         class ExecutionPolicy,
+template<class ExecutionPolicy,
          class ElementType_A,
 	 class Extents_A,
          /* class IndexType_A, ::std::size_t numRows_A, ::std::size_t numCols_A, */
@@ -420,11 +412,10 @@ MDSPAN_TEMPLATE_REQUIRES(
 	 class Extents_z,
          /* class IndexType_z, ::std::size_t ext_z, */
          class Layout_z,
-         class Accessor_z,
-	 /* requires */ (! impl::is_mdspan_v<std::remove_cv_t<std::remove_reference_t<ExecutionPolicy>>> &&
+         class Accessor_z>
+  requires (! impl::is_mdspan_v<std::remove_cv_t<std::remove_reference_t<ExecutionPolicy>>> &&
 			 Layout_A::template mapping<Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ >::is_always_unique() &&
 			 Extents_A::rank() == 2 && Extents_z::rank() == 1)
-)
 void matrix_vector_product(
   ExecutionPolicy&& exec,
   mdspan<ElementType_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ , Layout_A, Accessor_A> A,
@@ -444,8 +435,7 @@ void matrix_vector_product(
 }
 
 // FIXME (mfh 2022/06/19) Some work-around here for GCC 9 and/or macro insufficiencies.
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_A,
+template<class ElementType_A,
 	 class Extents_A,
 	 /* class IndexType_A,
 	 ::std::size_t numRows_A,
@@ -463,9 +453,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          class ElementType_z,
          class IndexType_z, ::std::size_t ext_z,
          class Layout_z,
-         class Accessor_z,
-         /* requires */ (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2)
-)
+         class Accessor_z>
+  requires (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2)
 void matrix_vector_product(
   mdspan<ElementType_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */, Layout_A, Accessor_A> A,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
@@ -478,8 +467,7 @@ void matrix_vector_product(
 
 // Overwriting symmetric matrix-vector product: y := A * x
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_A,
+template<class ElementType_A,
          class IndexType_A, ::std::size_t numRows_A,
          ::std::size_t numCols_A,
          class Layout_A,
@@ -492,9 +480,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          class ElementType_y,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
-         class Accessor_y,
-         /* requires */ (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
-)
+         class Accessor_y>
+  requires (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
 void symmetric_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
@@ -507,27 +494,27 @@ void symmetric_matrix_vector_product(
     IndexType_y>;
 
   for (size_type i = 0; i < A.extent(0); ++i) {
-    y(i) = ElementType_y{};
+    y[i] = ElementType_y{};
   }
 
   if constexpr (std::is_same_v<Triangle, lower_triangle_t>) {
     for (size_type j = 0; j < A.extent(1); ++j) {
-      y(j) += A(j,j) * x(j);
+      y[j] += A[j,j] * x[j];
       for (size_type i = j + size_type(1); i < A.extent(0); ++i) {
-        const auto A_ij = A(i,j);
-        y(i) += A_ij * x(j);
-        y(j) += A_ij * x(i);
+        const auto A_ij = A[i,j];
+        y[i] += A_ij * x[j];
+        y[j] += A_ij * x[i];
       }
     }
   }
   else {
     for (size_type j = 0; j < A.extent(1); ++j) {
       for (size_type i = 0; i < j; ++i) {
-        const auto A_ij = A(i,j);
-        y(i) += A_ij * x(j);
-        y(j) += A_ij * x(i);
+        const auto A_ij = A[i,j];
+        y[i] += A_ij * x[j];
+        y[j] += A_ij * x[i];
       }
-      y(j) += A(j,j) * x(j);
+      y[j] += A[j,j] * x[j];
     }
   }
 }
@@ -564,8 +551,7 @@ void symmetric_matrix_vector_product(
   }
 }
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_A,
+template<class ElementType_A,
          class IndexType_A, ::std::size_t numRows_A,
          ::std::size_t numCols_A,
          class Layout_A,
@@ -578,9 +564,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          class ElementType_y,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
-         class Accessor_y,
-         /* requires */ (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
-)
+         class Accessor_y>
+  requires (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
 void symmetric_matrix_vector_product(
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
   Triangle t,
@@ -594,8 +579,7 @@ void symmetric_matrix_vector_product(
 // Updating symmetric matrix-vector product: z := y + A * x
 
 // FIXME (mfh 2022/06/19) Some work-around here for GCC 9 and/or macro insufficiencies.
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_A,
+template<class ElementType_A,
 	 class Extents_A,
          class Layout_A,
          class Accessor_A,
@@ -612,9 +596,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          /* class IndexType_z, ::std::size_t ext_z, */
 	 class Extents_z,
          class Layout_z,
-         class Accessor_z,
-         /* requires */ (impl::always_unique_mapping_v<Layout_A, Extents_A> && Extents_A::rank() == 2 && Extents_z::rank() == 1)
-)
+         class Accessor_z>
+  requires (impl::always_unique_mapping_v<Layout_A, Extents_A> && Extents_A::rank() == 2 && Extents_z::rank() == 1)
 void symmetric_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
@@ -630,27 +613,27 @@ void symmetric_matrix_vector_product(
     typename Extents_z::size_type>;
 
   for (size_type i = 0; i < A.extent(0); ++i) {
-    z(i) = y(i);
+    z[i] = y[i];
   }
 
   if constexpr (std::is_same_v<Triangle, lower_triangle_t>) {
     for (size_type j = 0; j < A.extent(1); ++j) {
-      z(j) += A(j,j) * x(j);
+      z[j] += A[j,j] * x[j];
       for (size_type i = j + size_type(1); i < A.extent(0); ++i) {
-        const auto A_ij = A(i,j);
-        z(i) += A_ij * x(j);
-        z(j) += A_ij * x(i);
+        const auto A_ij = A[i,j];
+        z[i] += A_ij * x[j];
+        z[j] += A_ij * x[i];
       }
     }
   }
   else {
     for (size_type j = 0; j < A.extent(1); ++j) {
       for (size_type i = 0; i < j; ++i) {
-        const auto A_ij = A(i,j);
-        z(i) += A_ij * x(j);
-        z(j) += A_ij * x(i);
+        const auto A_ij = A[i,j];
+        z[i] += A_ij * x[j];
+        z[j] += A_ij * x[i];
       }
-      z(j) += A(j,j) * x(j);
+      z[j] += A[j,j] * x[j];
     }
   }
 }
@@ -692,8 +675,7 @@ auto symmetric_matrix_vector_product(
   }
 }
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_A,
+template<class ElementType_A,
 	 class Extents_A,
 	 /*
          class IndexType_A, ::std::size_t numRows_A,
@@ -714,9 +696,8 @@ MDSPAN_TEMPLATE_REQUIRES(
 	 class Extents_z,
          /* class IndexType_z, ::std::size_t ext_z, */
          class Layout_z,
-         class Accessor_z,
-         /* requires */ (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2 && Extents_z::rank() == 1)
-)
+         class Accessor_z>
+  requires (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2 && Extents_z::rank() == 1)
 void symmetric_matrix_vector_product(
   mdspan<ElementType_A,  Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ , Layout_A, Accessor_A> A,
   Triangle t,
@@ -731,8 +712,7 @@ void symmetric_matrix_vector_product(
 
 // Overwriting Hermitian matrix-vector product: y := A * x
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_A,
+template<class ElementType_A,
          class IndexType_A, ::std::size_t numRows_A,
          ::std::size_t numCols_A,
          class Layout_A,
@@ -745,9 +725,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          class ElementType_y,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
-         class Accessor_y,
-         /* requires */ (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
-)
+         class Accessor_y>
+  requires (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
 void hermitian_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
@@ -760,33 +739,32 @@ void hermitian_matrix_vector_product(
     IndexType_y>;
 
   for (size_type i = 0; i < A.extent(0); ++i) {
-    y(i) = ElementType_y{};
+    y[i] = ElementType_y{};
   }
 
   if constexpr (std::is_same_v<Triangle, lower_triangle_t>) {
     for (size_type j = 0; j < A.extent(1); ++j) {
-      y(j) += impl::real_if_needed(A(j,j)) * x(j);
+      y[j] += impl::real_if_needed(A[j,j]) * x[j];
       for (size_type i = j + size_type(1); i < A.extent(0); ++i) {
-        const auto A_ij = A(i,j);
-        y(i) += A_ij * x(j);
-        y(j) += impl::conj_if_needed(A_ij) * x(i);
+        const auto A_ij = A[i,j];
+        y[i] += A_ij * x[j];
+        y[j] += impl::conj_if_needed(A_ij) * x[i];
       }
     }
   }
   else {
     for (size_type j = 0; j < A.extent(1); ++j) {
       for (size_type i = 0; i < j; ++i) {
-        const auto A_ij = A(i,j);
-        y(i) += A_ij * x(j);
-        y(j) += impl::conj_if_needed(A_ij) * x(i);
+        const auto A_ij = A[i,j];
+        y[i] += A_ij * x[j];
+        y[j] += impl::conj_if_needed(A_ij) * x[i];
       }
-      y(j) += impl::real_if_needed(A(j,j)) * x(j);
+      y[j] += impl::real_if_needed(A[j,j]) * x[j];
     }
   }
 }
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ExecutionPolicy,
+template<class ExecutionPolicy,
          class ElementType_A,
          class IndexType_A, ::std::size_t numRows_A,
          ::std::size_t numCols_A,
@@ -800,9 +778,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          class ElementType_y,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
-         class Accessor_y,
-         /* requires */ (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
-)
+         class Accessor_y>
+  requires (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
 void hermitian_matrix_vector_product(
   ExecutionPolicy&& exec,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
@@ -820,8 +797,7 @@ void hermitian_matrix_vector_product(
   }
 }
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_A,
+template<class ElementType_A,
          class IndexType_A, ::std::size_t numRows_A,
          ::std::size_t numCols_A,
          class Layout_A,
@@ -834,9 +810,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          class ElementType_y,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
-         class Accessor_y,
-         /* requires */ (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
-)
+         class Accessor_y>
+  requires (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
 void hermitian_matrix_vector_product(
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
   Triangle t,
@@ -850,8 +825,7 @@ void hermitian_matrix_vector_product(
 // Updating Hermitian matrix-vector product: z := y + A * x
 
 // FIXME (mfh 2022/06/19) Some work-around here for GCC 9 and/or macro insufficiencies.
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_A,
+template<class ElementType_A,
 	 class Extents_A,
 	 /*
          class IndexType_A, ::std::size_t numRows_A,
@@ -872,9 +846,8 @@ MDSPAN_TEMPLATE_REQUIRES(
 	 class Extents_z,
 	 /* class IndexType_z, ::std::size_t ext_z, */
          class Layout_z,
-         class Accessor_z,
-         /* requires */ (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2 && Extents_z::rank() == 1)
-)
+         class Accessor_z>
+  requires (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2 && Extents_z::rank() == 1)
 void hermitian_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ , Layout_A, Accessor_A> A,
@@ -890,27 +863,27 @@ void hermitian_matrix_vector_product(
     typename Extents_z::size_type /* IndexType_z */ >;
 
   for (size_type i = 0; i < A.extent(0); ++i) {
-    z(i) = y(i);
+    z[i] = y[i];
   }
 
   if constexpr (std::is_same_v<Triangle, lower_triangle_t>) {
     for (size_type j = 0; j < A.extent(1); ++j) {
-      z(j) += impl::real_if_needed(A(j,j)) * x(j);
+      z[j] += impl::real_if_needed(A[j,j]) * x[j];
       for (size_type i = j + size_type(1); i < A.extent(0); ++i) {
-        const auto A_ij = A(i,j);
-        z(i) += A_ij * x(j);
-        z(j) += impl::conj_if_needed(A_ij) * x(i);
+        const auto A_ij = A[i,j];
+        z[i] += A_ij * x[j];
+        z[j] += impl::conj_if_needed(A_ij) * x[i];
       }
     }
   }
   else {
     for (size_type j = 0; j < A.extent(1); ++j) {
       for (size_type i = 0; i < j; ++i) {
-        const auto A_ij = A(i,j);
-        z(i) += A_ij * x(j);
-        z(j) += impl::conj_if_needed(A_ij) * x(i);
+        const auto A_ij = A[i,j];
+        z[i] += A_ij * x[j];
+        z[j] += impl::conj_if_needed(A_ij) * x[i];
       }
-      z(j) += impl::real_if_needed(A(j,j)) * x(j);
+      z[j] += impl::real_if_needed(A[j,j]) * x[j];
     }
   }
 }
@@ -953,8 +926,7 @@ auto hermitian_matrix_vector_product(
 }
 
 // FIXME (mfh 2022/06/19) Some work-around here for GCC 9 and/or macro insufficiencies.
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_A,
+template<class ElementType_A,
 	 class Extents_A,
 	 /* class IndexType_A,
 	 ::std::size_t numRows_A,
@@ -975,9 +947,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          /* class IndexType_z,
          ::std::size_t ext_z, */
          class Layout_z,
-         class Accessor_z,
-         /* requires */ (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2)
-)
+         class Accessor_z>
+  requires (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2)
 void hermitian_matrix_vector_product(
   mdspan<ElementType_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ , Layout_A, Accessor_A> A,
   Triangle t,
@@ -991,8 +962,7 @@ void hermitian_matrix_vector_product(
 
 // Overwriting triangular matrix-vector product: y := A * x
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_A,
+template<class ElementType_A,
          class IndexType_A, ::std::size_t numRows_A,
          ::std::size_t numCols_A,
          class Layout_A,
@@ -1006,9 +976,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          class ElementType_y,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
-         class Accessor_y,
-         /* requires */ (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
-)
+         class Accessor_y>
+  requires (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
 void triangular_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
@@ -1022,7 +991,7 @@ void triangular_matrix_vector_product(
     IndexType_y>;
 
   for (size_type i = 0; i < A.extent(0); ++i) {
-    y(i) = ElementType_y{};
+    y[i] = ElementType_y{};
   }
   constexpr bool explicitDiagonal =
     std::is_same_v<DiagonalStorage, explicit_diagonal_t>;
@@ -1031,10 +1000,10 @@ void triangular_matrix_vector_product(
     for (size_type j = 0; j < A.extent(1); ++j) {
       const size_type i_lower = explicitDiagonal ? j : j + size_type(1);
       for (size_type i = i_lower; i < A.extent(0); ++i) {
-        y(i) += A(i,j) * x(j);
+        y[i] += A[i,j] * x[j];
       }
       if constexpr (! explicitDiagonal) {
-        y(j) = y(j) + /* 1 times */ x(j);
+        y[j] = y[j] + /* 1 times */ x[j];
       }
     }
   }
@@ -1042,10 +1011,10 @@ void triangular_matrix_vector_product(
     for (size_type j = 0; j < A.extent(1); ++j) {
       const size_type i_upper = explicitDiagonal ? j + size_type(1) : j;
       for (size_type i = 0; i < i_upper; ++i) {
-        y(i) += A(i,j) * x(j);
+        y[i] += A[i,j] * x[j];
       }
       if constexpr (! explicitDiagonal) {
-        y(j) = y(j) + /* 1 times */ x(j);
+        y[j] = y[j] + /* 1 times */ x[j];
       }
     }
   }
@@ -1090,8 +1059,7 @@ void triangular_matrix_vector_product(
   }
 }
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_A,
+template<class ElementType_A,
          class IndexType_A, ::std::size_t numRows_A,
          ::std::size_t numCols_A,
          class Layout_A,
@@ -1105,9 +1073,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          class ElementType_y,
          class IndexType_y, ::std::size_t ext_y,
          class Layout_y,
-         class Accessor_y,
-         /* requires */ (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
-)
+         class Accessor_y>
+  requires (Layout_A::template mapping<extents<IndexType_A, numRows_A, numCols_A>>::is_always_unique())
 void triangular_matrix_vector_product(
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
   Triangle t,
@@ -1121,8 +1088,7 @@ void triangular_matrix_vector_product(
 
 // Updating triangular matrix-vector product: z := y + A * x
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_A,
+template<class ElementType_A,
 	 class Extents_A,
 	 /* class IndexType_A,
 	 ::std::size_t numRows_A,
@@ -1146,9 +1112,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          /* class IndexType_z,
          ::std::size_t ext_z, */
          class Layout_z,
-         class Accessor_z,
-         /* requires */ (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2)
-)
+         class Accessor_z>
+  requires (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2)
 void triangular_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ , Layout_A, Accessor_A> A,
@@ -1167,7 +1132,7 @@ void triangular_matrix_vector_product(
     typename Extents_z::size_type /* IndexType_z */ >;
 
   for (size_type i = 0; i < A.extent(0); ++i) {
-    z(i) = y(i);
+    z[i] = y[i];
   }
   constexpr bool explicitDiagonal =
     std::is_same_v<DiagonalStorage, explicit_diagonal_t>;
@@ -1176,10 +1141,10 @@ void triangular_matrix_vector_product(
     for (size_type j = 0; j < A.extent(1); ++j) {
       const size_type i_lower = explicitDiagonal ? j : j + size_type(1);
       for (size_type i = i_lower; i < A.extent(0); ++i) {
-        z(i) += A(i,j) * x(j);
+        z[i] += A[i,j] * x[j];
       }
       if constexpr (! explicitDiagonal) {
-        z(j) = z(j) + /* 1 times */ x(j);
+        z[j] = z[j] + /* 1 times */ x[j];
       }
     }
   }
@@ -1187,10 +1152,10 @@ void triangular_matrix_vector_product(
     for (size_type j = 0; j < A.extent(1); ++j) {
       const size_type i_upper = explicitDiagonal ? j + size_type(1) : j;
       for (size_type i = 0; i < i_upper; ++i) {
-        z(i) += A(i,j) * x(j);
+        z[i] += A[i,j] * x[j];
       }
       if constexpr (! explicitDiagonal) {
-        z(j) = z(j) + /* 1 times */ x(j);
+        z[j] = z[j] + /* 1 times */ x[j];
       }
     }
   }
@@ -1237,8 +1202,7 @@ auto triangular_matrix_vector_product(
   }
 }
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_A,
+template<class ElementType_A,
 	 class Extents_A,
 	 /* class IndexType_A,
 	 ::std::size_t numRows_A,
@@ -1262,9 +1226,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          /* class IndexType_z,
          ::std::size_t ext_z, */
          class Layout_z,
-         class Accessor_z,
-         /* requires */ (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2)
-)
+         class Accessor_z>
+  requires (impl::always_unique_mapping_v<Layout_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ > && Extents_A::rank() == 2)
 void triangular_matrix_vector_product(
   mdspan<ElementType_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ , Layout_A, Accessor_A> A,
   Triangle t,
@@ -1278,8 +1241,7 @@ void triangular_matrix_vector_product(
 
 // In-place triangular matrix-vector product: y := A * y
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_A,
+template<class ElementType_A,
 	     class IndexType_A,
 	     ::std::size_t numRows_A,
          ::std::size_t numCols_A,
@@ -1291,9 +1253,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          class IndexType_y,
          ::std::size_t ext_y,
          class Layout_y,
-         class Accessor_y,
-         /* requires */ (impl::always_unique_mapping_v<Layout_A, extents<IndexType_A, numRows_A, numCols_A>>)
-)
+         class Accessor_y>
+  requires (impl::always_unique_mapping_v<Layout_A, extents<IndexType_A, numRows_A, numCols_A>>)
 void triangular_matrix_vector_product(
   linalg::impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A> , Layout_A, Accessor_A> A,
@@ -1308,23 +1269,23 @@ void triangular_matrix_vector_product(
   if constexpr (std::is_same_v<Triangle, lower_triangle_t>) {
     for (size_type k = 0; k < A.extent(1); ++k) {
       size_type j = A.extent(1) - (k + size_type(1));
-      ElementType_y tmp = y(j);
+      ElementType_y tmp = y[j];
       for (size_type i = j + size_type(1); i < A.extent(0); ++i) {
-        y(i) += A(i,j) * tmp;
+        y[i] += A[i,j] * tmp;
       }
       if constexpr (explicitDiagonal) {
-        y(j) = y(j) * A(j,j);
+        y[j] = y[j] * A[j,j];
       }
     }
   }
   else {
     for (size_type j = 0; j < A.extent(1); ++j) {
-      ElementType_y tmp = y(j);
+      ElementType_y tmp = y[j];
       for (size_type i = 0; i < j; ++i) {
-        y(i) += A(i,j) * tmp;
+        y[i] += A[i,j] * tmp;
       }
       if constexpr (explicitDiagonal) {
-        y(j) = y(j) * A(j,j);
+        y[j] = y[j] * A[j,j];
       }
     }
   }
@@ -1362,8 +1323,7 @@ void triangular_matrix_vector_product(
   }
 }
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_A,
+template<class ElementType_A,
     	 class IndexType_A,
     	 ::std::size_t numRows_A,
          ::std::size_t numCols_A,
@@ -1375,9 +1335,8 @@ MDSPAN_TEMPLATE_REQUIRES(
          class IndexType_y,
          ::std::size_t ext_y,
          class Layout_y,
-         class Accessor_y,
-         /* requires */ (impl::always_unique_mapping_v<Layout_A, extents<IndexType_A, numRows_A, numCols_A>>)
-)
+         class Accessor_y>
+  requires (impl::always_unique_mapping_v<Layout_A, extents<IndexType_A, numRows_A, numCols_A>>)
 void triangular_matrix_vector_product(
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
   Triangle t,
@@ -1389,7 +1348,6 @@ void triangular_matrix_vector_product(
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS2_MATRIX_VECTOR_PRODUCT_HPP_

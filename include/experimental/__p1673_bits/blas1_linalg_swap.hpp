@@ -20,8 +20,7 @@
 
 #include <utility>
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
@@ -49,7 +48,7 @@ void swap_rank_1(
   using size_type = std::common_type_t<IndexType_x, IndexType_y>;
 
   for (size_type i = 0; i < y.extent(0); ++i) {
-    swap(x(i), y(i));
+    swap(x[i], y[i]);
   }
 }
 
@@ -81,7 +80,7 @@ void swap_rank_2(
 
   for (size_type j = 0; j < y.extent(1); ++j) {
     for (size_type i = 0; i < y.extent(0); ++i) {
-      swap(x(i,j), y(i,j));
+      swap(x[i,j], y[i,j]);
     }
   }
 }
@@ -106,8 +105,7 @@ struct is_custom_vector_swap_elements_avail<
 
 } // namespace impl
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_x,
+template<class ElementType_x,
 	 class IndexType_x,
          ::std::size_t ... ext_x,
          class Layout_x,
@@ -116,9 +114,8 @@ MDSPAN_TEMPLATE_REQUIRES(
 	 class IndexType_y,
          ::std::size_t ... ext_y,
          class Layout_y,
-         class Accessor_y,
-         /* requires */ (sizeof...(ext_x) == sizeof...(ext_y))
-)
+         class Accessor_y>
+  requires (sizeof...(ext_x) == sizeof...(ext_y))
 void swap_elements(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_x, extents<IndexType_x, ext_x ...>, Layout_x, Accessor_x> x,
@@ -134,8 +131,7 @@ void swap_elements(
   }
 }
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ExecutionPolicy,
+template<class ExecutionPolicy,
          class ElementType_x,
 	 class IndexType_x,
          ::std::size_t ... ext_x,
@@ -145,9 +141,8 @@ MDSPAN_TEMPLATE_REQUIRES(
 	 class IndexType_y,
          ::std::size_t ... ext_y,
          class Layout_y,
-         class Accessor_y,
-         /* requires */ (sizeof...(ext_x) == sizeof...(ext_y))
-)
+         class Accessor_y>
+  requires (sizeof...(ext_x) == sizeof...(ext_y))
 void swap_elements(
   ExecutionPolicy&& exec,
   mdspan<ElementType_x, extents<IndexType_x, ext_x ...>, Layout_x, Accessor_x> x,
@@ -165,8 +160,7 @@ void swap_elements(
   }
 }
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_x,
+template<class ElementType_x,
 	 class IndexType_x,
          ::std::size_t ... ext_x,
          class Layout_x,
@@ -175,9 +169,8 @@ MDSPAN_TEMPLATE_REQUIRES(
 	 class IndexType_y,
          ::std::size_t ... ext_y,
          class Layout_y,
-         class Accessor_y,
-         /* requires */ (sizeof...(ext_x) == sizeof...(ext_y))
-)
+         class Accessor_y>
+  requires (sizeof...(ext_x) == sizeof...(ext_y))
 void swap_elements(
   mdspan<ElementType_x, extents<IndexType_x, ext_x ...>, Layout_x, Accessor_x> x,
   mdspan<ElementType_y, extents<IndexType_y, ext_y ...>, Layout_y, Accessor_y> y)
@@ -187,7 +180,6 @@ void swap_elements(
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS1_LINALG_SWAP_HPP_

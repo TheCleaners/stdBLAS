@@ -15,13 +15,6 @@
 // ************************************************************************
 //@HEADER
 
-// Examples currently use parentheses (e.g., A(i,j))
-// for the array access operator,
-// instead of square brackets (e.g., A[i,j]).
-// This must be defined before including any mdspan headers.
-#define MDSPAN_USE_PAREN_OPERATOR 1
-
-#include <mdspan/mdspan.hpp>
 #include <experimental/linalg>
 #include <iostream>
 #include <vector>
@@ -30,17 +23,12 @@
 #  include <execution>
 #endif
 
-namespace MdSpan = MDSPAN_IMPL_STANDARD_NAMESPACE;
-namespace LinearAlgebra = MDSPAN_IMPL_STANDARD_NAMESPACE :: MDSPAN_IMPL_PROPOSED_NAMESPACE :: linalg;
+namespace MdSpan = stdblas;
+namespace LinearAlgebra = ::stdblas::linalg;
 
 using MdSpan::mdspan;
 using MdSpan::extents;
-#if defined(__cpp_lib_span)
-#include <span>
-  using std::dynamic_extent;
-#else
-  using MdSpan::dynamic_extent;
-#endif
+using MdSpan::dynamic_extent;
 
 int main(int argc, char* argv[]) {
   std::cout << "Matrix Vector Product Basic" << std::endl;
@@ -58,14 +46,14 @@ int main(int argc, char* argv[]) {
     mdspan<double, extents<int, dynamic_extent>> y(y_vec.data(), N);
     for (int i = 0; i < A.extent(0); ++i) {
       for (int j = 0; j < A.extent(1); ++j) {
-        A(i,j) = 100.0 * i + j;
+        A[i,j] = 100.0 * i + j;
       }
     }
     for (int i = 0; i < x.extent(0); ++i) {
-      x(i) = 1.0 * i;
+      x[i] = 1.0 * i;
     }
     for (int i = 0; i < y.extent(0); ++i) {
-      y(i) = -1.0 * i;
+      y[i] = -1.0 * i;
     }
 
     // y = A * x
@@ -82,7 +70,7 @@ int main(int argc, char* argv[]) {
       LinearAlgebra::scaled(0.5, y), y);
 #endif
     for (int i = 0; i < y.extent(0); i += 5) {
-      std::cout << i << " " << y(i) << std::endl;
+      std::cout << i << " " << y[i] << std::endl;
     }
   }
 }

@@ -18,20 +18,17 @@
 #ifndef LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_TRANSPOSED_HPP_
 #define LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_TRANSPOSED_HPP_
 
-#include <mdspan/mdspan.hpp>
+#include "mdspan_backend.hpp"
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
 namespace impl {
   // This struct helps us impose the rank constraint
   // on the type alias itself.
-  MDSPAN_TEMPLATE_REQUIRES(
-    class Extents,
-    /* requires */ (Extents::rank() == 2)
-  )
+  template<class Extents>
+    requires (Extents::rank() == 2)
   struct transpose_extents_t_impl
   {
     using type = extents<typename Extents::index_type, Extents::static_extent(1), Extents::static_extent(0)>;
@@ -40,10 +37,8 @@ namespace impl {
   template<class Extents>
   using transpose_extents_t = typename transpose_extents_t_impl<Extents>::type;
 
-  MDSPAN_TEMPLATE_REQUIRES(
-    class Extents,
-    /* requires */ (Extents::rank() == 2)
-  )
+  template<class Extents>
+    requires (Extents::rank() == 2)
   transpose_extents_t<Extents> transpose_extents(const Extents& e)
   {
     static_assert(std::is_same_v<
@@ -105,14 +100,12 @@ public:
       return nested_mapping_.required_span_size();
     }
 
-    MDSPAN_TEMPLATE_REQUIRES(
-      class IndexType0,
-      class IndexType1,
-      /* requires */ (
+    template<class IndexType0,
+      class IndexType1>
+      requires (
         std::is_convertible_v<IndexType0, index_type> &&
         std::is_convertible_v<IndexType1, index_type>
       )
-    )
     index_type operator() (IndexType0 i, IndexType1 j) const
     {
       return nested_mapping_(j, i);
@@ -251,6 +244,7 @@ namespace impl {
     }
   };
 
+#if LINALG_HAS_PADDED_LAYOUTS
   template<size_t PaddingValue>
   struct transposed_layout<layout_left_padded<PaddingValue>> {
     using layout_type = layout_right_padded<PaddingValue>;
@@ -292,6 +286,7 @@ namespace impl {
       };
     }
   };
+#endif // LINALG_HAS_PADDED_LAYOUTS
   
   template<class StorageOrder>
   using opposite_storage_t = std::conditional_t<
@@ -340,7 +335,6 @@ auto transposed(mdspan<ElementType, Extents, Layout, Accessor> a)
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_TRANSPOSED_HPP_

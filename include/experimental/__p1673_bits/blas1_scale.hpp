@@ -18,8 +18,7 @@
 #ifndef LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS1_SCALE_HPP_
 #define LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS1_SCALE_HPP_
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
@@ -36,7 +35,7 @@ void linalg_scale_rank_1(
   mdspan<ElementType, extents<IndexType, ext0>, Layout, Accessor> x)
 {
   for (IndexType i = 0; i < x.extent(0); ++i) {
-    x(i) *= alpha;
+    x[i] *= alpha;
   }
 }
 
@@ -53,7 +52,7 @@ void linalg_scale_rank_2(
 {
   for (IndexType j = 0; j < A.extent(1); ++j) {
     for (IndexType i = 0; i < A.extent(0); ++i) {
-      A(i,j) *= alpha;
+      A[i,j] *= alpha;
     }
   }
 }
@@ -137,7 +136,6 @@ void scale(const Scalar alpha,
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS1_SCALE_HPP_

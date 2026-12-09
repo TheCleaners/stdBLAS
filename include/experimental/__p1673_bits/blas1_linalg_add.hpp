@@ -18,8 +18,7 @@
 #ifndef LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS1_LINALG_ADD_HPP_
 #define LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS1_LINALG_ADD_HPP_
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
@@ -57,7 +56,7 @@ void add_rank_1(
 
   using size_type = std::common_type_t<IndexType_x, IndexType_y, IndexType_z>;
   for (size_type i = 0; i < z.extent(0); ++i) {
-    z(i) = x(i) + y(i);
+    z[i] = x[i] + y[i];
   }
 }
 
@@ -107,7 +106,7 @@ void add_rank_2(
   using size_type = std::common_type_t<IndexType_x, IndexType_y, IndexType_z>;
   for (size_type j = 0; j < x.extent(1); ++j) {
     for (size_type i = 0; i < x.extent(0); ++i) {
-      z(i,j) = x(i,j) + y(i,j);
+      z[i,j] = x[i,j] + y[i,j];
     }
   }
 }
@@ -136,8 +135,7 @@ struct is_custom_add_avail<
 } // end anonymous namespace
 
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_x,
+template<class ElementType_x,
 	 class IndexType_x,
          ::std::size_t ... ext_x,
          class Layout_x,
@@ -151,9 +149,8 @@ MDSPAN_TEMPLATE_REQUIRES(
 	 class IndexType_z,
          ::std::size_t ... ext_z,
          class Layout_z,
-         class Accessor_z,
-         /* requires */ (sizeof...(ext_x) == sizeof...(ext_y) && sizeof...(ext_x) == sizeof...(ext_z))
-)
+         class Accessor_z>
+  requires (sizeof...(ext_x) == sizeof...(ext_y) && sizeof...(ext_x) == sizeof...(ext_z))
 void add(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_x, extents<IndexType_x, ext_x ...>, Layout_x, Accessor_x> x,
@@ -172,8 +169,7 @@ void add(
   }
 }
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ExecutionPolicy,
+template<class ExecutionPolicy,
          class ElementType_x,
 	 class IndexType_x,
          ::std::size_t ... ext_x,
@@ -188,9 +184,8 @@ MDSPAN_TEMPLATE_REQUIRES(
 	 class IndexType_z,
          ::std::size_t ... ext_z,
          class Layout_z,
-         class Accessor_z,
-         /* requires */ (sizeof...(ext_x) == sizeof...(ext_y) && sizeof...(ext_x) == sizeof...(ext_z))
-)
+         class Accessor_z>
+  requires (sizeof...(ext_x) == sizeof...(ext_y) && sizeof...(ext_x) == sizeof...(ext_z))
 void add(
   ExecutionPolicy&& exec,
   mdspan<ElementType_x, extents<IndexType_x, ext_x ...>, Layout_x, Accessor_x> x,
@@ -211,8 +206,7 @@ void add(
   }
 }
 
-MDSPAN_TEMPLATE_REQUIRES(
-         class ElementType_x,
+template<class ElementType_x,
 	 class IndexType_x,
          ::std::size_t ... ext_x,
          class Layout_x,
@@ -226,9 +220,8 @@ MDSPAN_TEMPLATE_REQUIRES(
 	 class IndexType_z,
          ::std::size_t ... ext_z,
          class Layout_z,
-         class Accessor_z,
-         /* requires */ (sizeof...(ext_x) == sizeof...(ext_y) && sizeof...(ext_x) == sizeof...(ext_z))
-)
+         class Accessor_z>
+  requires (sizeof...(ext_x) == sizeof...(ext_y) && sizeof...(ext_x) == sizeof...(ext_z))
 void add(
   mdspan<ElementType_x, extents<IndexType_x, ext_x ...>, Layout_x, Accessor_x> x,
   mdspan<ElementType_y, extents<IndexType_y, ext_y ...>, Layout_y, Accessor_y> y,
@@ -239,7 +232,6 @@ void add(
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS1_LINALG_ADD_HPP_

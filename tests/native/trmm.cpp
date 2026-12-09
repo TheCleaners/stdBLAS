@@ -35,86 +35,86 @@ namespace {
     // Fill A
     if(std::is_same_v<Triangle, decltype(lower_triangle)>) {
       if(std::is_same_v<Diagonal, decltype(explicit_diagonal)>) {
-        A(0,0) = 3.5;
-        A(1,1) = 1.2;
-        A(2,2) = -1.0;
+        A[0,0] = 3.5;
+        A[1,1] = 1.2;
+        A[2,2] = -1.0;
       }
 
-      A(1,0) = -2.0;
-      A(2,0) = -0.1;
-      A(2,1) = 4.5;
+      A[1,0] = -2.0;
+      A[2,0] = -0.1;
+      A[2,1] = 4.5;
     }
     else {
       if(std::is_same_v<Diagonal, decltype(explicit_diagonal)>) {
-        A(0,0) = 3.5;
-        A(1,1) = 1.2;
-        A(2,2) = -1.0;
+        A[0,0] = 3.5;
+        A[1,1] = 1.2;
+        A[2,2] = -1.0;
       }
 
-      A(0,1) = -2.0;
-      A(0,2) = -0.1;
-      A(1,2) = 4.5;
+      A[0,1] = -2.0;
+      A[0,2] = -0.1;
+      A[1,2] = 4.5;
     }
 
     // Fill B
     if(isLeft) {
-      B(0,0) = -4.4;
-      B(0,1) = 1.8;
-      B(1,0) = -1.4;
-      B(1,1) = 3.4;
-      B(2,0) = 1.8;
-      B(2,1) = 1.6;
+      B[0,0] = -4.4;
+      B[0,1] = 1.8;
+      B[1,0] = -1.4;
+      B[1,1] = 3.4;
+      B[2,0] = 1.8;
+      B[2,1] = 1.6;
     }
     else {
-      B(0,0) = -4.4;
-      B(1,0) = 1.8;
-      B(0,1) = -1.4;
-      B(1,1) = 3.4;
-      B(0,2) = 1.8;
-      B(1,2) = 1.6;
+      B[0,0] = -4.4;
+      B[1,0] = 1.8;
+      B[0,1] = -1.4;
+      B[1,1] = 3.4;
+      B[0,2] = 1.8;
+      B[1,2] = 1.6;
     }
 
     for (ptrdiff_t j = 0; j < (isLeft?n:m); ++j) {
       for (ptrdiff_t i = 0; i < (isLeft?m:n); ++i) {
-        E(i,j) = B(i,j);
+        E[i,j] = B[i,j];
       }
     }
 
     // Fill GS
     if(std::is_same_v<Diagonal, decltype(explicit_diagonal)>) {
         if(std::is_same_v<Triangle, decltype(lower_triangle)> == isLeft) {
-          gs(0,0) = -15.4;
-          gs(0,1) = 6.3;
-          gs(1,0) = 7.12;
-          gs(1,1) = 0.48;
-          gs(2,0) = -7.66;
-          gs(2,1) = 13.52;
+          gs[0,0] = -15.4;
+          gs[0,1] = 6.3;
+          gs[1,0] = 7.12;
+          gs[1,1] = 0.48;
+          gs[2,0] = -7.66;
+          gs[2,1] = 13.52;
         }
         else {
-          gs(0,0) = -12.78;
-          gs(0,1) = -0.66;
-          gs(1,0) = 6.42;
-          gs(1,1) = 11.28;
-          gs(2,0) = -1.8;
-          gs(2,1) = -1.6;
+          gs[0,0] = -12.78;
+          gs[0,1] = -0.66;
+          gs[1,0] = 6.42;
+          gs[1,1] = 11.28;
+          gs[2,0] = -1.8;
+          gs[2,1] = -1.6;
         }
     }
     else {
         if(std::is_same_v<Triangle, decltype(lower_triangle)> == isLeft) {
-          gs(0,0) = -4.4;
-          gs(0,1) = 1.8; 
-          gs(1,0) = 7.4; 
-          gs(1,1) = -0.2;
-          gs(2,0) = -4.06;
-          gs(2,1) = 16.72;
+          gs[0,0] = -4.4;
+          gs[0,1] = 1.8; 
+          gs[1,0] = 7.4; 
+          gs[1,1] = -0.2;
+          gs[2,0] = -4.06;
+          gs[2,1] = 16.72;
         }
         else {
-          gs(0,0) = -1.78;
-          gs(0,1) = -5.16;
-          gs(1,0) = 6.7;
-          gs(1,1) = 10.6;
-          gs(2,0) = 1.8;
-          gs(2,1) = 1.6;
+          gs[0,0] = -1.78;
+          gs[0,1] = -5.16;
+          gs[1,0] = 6.7;
+          gs[1,1] = 10.6;
+          gs[2,0] = 1.8;
+          gs[2,1] = 1.6;
         }
     }
 
@@ -130,12 +130,12 @@ namespace {
       for (ptrdiff_t i = 0; i < (isLeft?m:n); ++i) {
         constexpr double tol = 1e-9;
         if(isLeft) {
-          EXPECT_NEAR(gs(i,j)+E(i,j), C(i,j), tol)
+          EXPECT_NEAR((gs[i,j]+E[i,j]), (C[i,j]), tol)
             << "Matrices differ at index ("
             << i << "," << j << ")\n";
         }
         else {
-          EXPECT_NEAR(gs(j,i)+E(i,j), C(i,j), tol)
+          EXPECT_NEAR((gs[j,i]+E[i,j]), (C[i,j]), tol)
             << "Matrices differ at index ("
             << i << "," << j << ")\n";
         }
@@ -154,12 +154,12 @@ namespace {
       for (ptrdiff_t i = 0; i < (isLeft?m:n); ++i) {
         constexpr double tol = 1e-9;
         if(isLeft) {
-          EXPECT_NEAR(gs(i,j), C(i,j), tol)
+          EXPECT_NEAR((gs[i,j]), (C[i,j]), tol)
             << "Matrices differ at index ("
             << i << "," << j << ")\n";
         }
         else {
-          EXPECT_NEAR(gs(j,i), C(i,j), tol)
+          EXPECT_NEAR((gs[j,i]), (C[i,j]), tol)
             << "Matrices differ at index ("
             << i << "," << j << ")\n";
         }
@@ -178,12 +178,12 @@ namespace {
       for (ptrdiff_t i = 0; i < (isLeft?m:n); ++i) {
         constexpr double tol = 1e-9;
         if(isLeft) {
-          EXPECT_NEAR(gs(i,j), B(i,j), tol)
+          EXPECT_NEAR((gs[i,j]), (B[i,j]), tol)
             << "Matrices differ at index ("
             << i << "," << j << ")\n";
         }
         else {
-          EXPECT_NEAR(gs(j,i), B(i,j), tol)
+          EXPECT_NEAR((gs[j,i]), (B[i,j]), tol)
             << "Matrices differ at index ("
             << i << "," << j << ")\n";
         }

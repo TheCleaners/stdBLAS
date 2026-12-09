@@ -18,10 +18,9 @@
 #ifndef LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_MAYBE_STATIC_SIZE_HPP_
 #define LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_MAYBE_STATIC_SIZE_HPP_
 
-#include <mdspan/mdspan.hpp>
+#include "mdspan_backend.hpp"
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 namespace impl {
@@ -29,22 +28,21 @@ namespace impl {
 template <class T, T Value, T DynSentinel>
 struct __maybe_static_value {
 
-  MDSPAN_INLINE_FUNCTION constexpr
+  inline constexpr
   __maybe_static_value(T) noexcept { }
-  MDSPAN_INLINE_FUNCTION MDSPAN_IMPL_CONSTEXPR_14
+  inline constexpr
   __maybe_static_value& operator=(T) noexcept { }
 
-  MDSPAN_INLINE_FUNCTION_DEFAULTED constexpr
+  constexpr
   __maybe_static_value() noexcept = default;
-  MDSPAN_INLINE_FUNCTION_DEFAULTED constexpr
+  constexpr
   __maybe_static_value(__maybe_static_value const&) noexcept = default;
-  MDSPAN_INLINE_FUNCTION_DEFAULTED constexpr
+  constexpr
   __maybe_static_value(__maybe_static_value&&) noexcept = default;
-  MDSPAN_INLINE_FUNCTION_DEFAULTED MDSPAN_IMPL_CONSTEXPR_14_DEFAULTED
+  constexpr
   __maybe_static_value& operator=(__maybe_static_value const&) noexcept = default;
-  MDSPAN_INLINE_FUNCTION_DEFAULTED MDSPAN_IMPL_CONSTEXPR_14_DEFAULTED
+  constexpr
   __maybe_static_value& operator=(__maybe_static_value&&) noexcept = default;
-  MDSPAN_INLINE_FUNCTION_DEFAULTED
   ~__maybe_static_value() = default;
 
   static constexpr auto value = Value;
@@ -65,7 +63,6 @@ using __maybe_static_extent = __maybe_static_value<::std::size_t, StaticSize, Se
 } // end namespace impl
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_MAYBE_STATIC_SIZE_HPP_

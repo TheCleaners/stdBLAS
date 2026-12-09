@@ -10,7 +10,7 @@ jobs:
 
     strategy:
       matrix:
-        std: [17, 20]
+        std: [23, 26]
 
     env:
       COVERAGE_ROOT: ${{ github.workspace }}/.coverage

@@ -18,10 +18,9 @@
 #ifndef LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_SCALED_HPP_
 #define LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_SCALED_HPP_
 
-#include <mdspan/mdspan.hpp>
+#include "mdspan_backend.hpp"
 
-namespace MDSPAN_IMPL_STANDARD_NAMESPACE {
-namespace MDSPAN_IMPL_PROPOSED_NAMESPACE {
+namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
@@ -37,14 +36,12 @@ public:
 
   constexpr scaled_accessor() = default;
 
-  MDSPAN_TEMPLATE_REQUIRES(
-    class OtherScalingFactor,
-    class OtherNestedAccessor,
-    /* requires */ (
+  template<class OtherScalingFactor,
+    class OtherNestedAccessor>
+    requires (
       std::is_constructible_v<NestedAccessor, const OtherNestedAccessor&> &&
       std::is_constructible_v<ScalingFactor, OtherScalingFactor>
     )
-  )
 #if defined(__cpp_conditional_explicit)
   explicit(!std::is_convertible_v<OtherNestedAccessor, NestedAccessor>)
 #endif
@@ -107,7 +104,6 @@ scaled(ScalingFactor scaling_factor,
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
-} // end namespace MDSPAN_IMPL_PROPOSED_NAMESPACE
-} // end namespace MDSPAN_IMPL_STANDARD_NAMESPACE
+} // end namespace stdblas
 
 #endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_SCALED_HPP_

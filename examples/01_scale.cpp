@@ -15,14 +15,6 @@
 // ************************************************************************
 //@HEADER
 
-// Examples currently use parentheses (e.g., A(i,j))
-// for the array access operator,
-// instead of square brackets (e.g., A[i,j]).
-// This must be defined before including any mdspan headers.
-#define MDSPAN_USE_PAREN_OPERATOR 1
-
-#include <mdspan/mdspan.hpp>
-#include "experimental/__p2630_bits/submdspan.hpp"
 #include <experimental/linalg>
 #include <iostream>
 #include <vector>
@@ -31,17 +23,12 @@
 #  include <execution>
 #endif
 
-namespace MdSpan = MDSPAN_IMPL_STANDARD_NAMESPACE;
-namespace LinearAlgebra = MDSPAN_IMPL_STANDARD_NAMESPACE :: MDSPAN_IMPL_PROPOSED_NAMESPACE :: linalg;
+namespace MdSpan = stdblas;
+namespace LinearAlgebra = ::stdblas::linalg;
 
 using MdSpan::mdspan;
 using MdSpan::extents;
-#if defined(__cpp_lib_span)
-#include <span>
-  using std::dynamic_extent;
-#else
-  using MdSpan::dynamic_extent;
-#endif
+using MdSpan::dynamic_extent;
 
 int main(int argc, char* argv[]) {
   std::cout << "Scale" << std::endl;
@@ -58,7 +45,7 @@ int main(int argc, char* argv[]) {
     // mdspan x(x_vec.data(), N);
     mdspan<double, extents<int, dynamic_extent>> x(x_vec.data(), N);
     for (int i = 0; i < x.extent(0); ++i) {
-      x(i) = i;
+      x[i] = i;
     }
 
     // Call linalg::scale x = 2.0*x;
@@ -70,7 +57,7 @@ int main(int argc, char* argv[]) {
 #endif
 
     for (int i = 0; i < x.extent(0); i += 5) {
-      std::cout << i << " " << x(i) << std::endl;
+      std::cout << i << " " << x[i] << std::endl;
     }
   }
 }
