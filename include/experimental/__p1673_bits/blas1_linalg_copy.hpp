@@ -77,13 +77,11 @@ void copy_rank_2(
   }
 }
 
-template <class Exec, class x_t, class y_t, class = void>
+template <class Exec, class x_t, class y_t>
 struct is_custom_copy_avail : std::false_type {};
 
 template <class Exec, class x_t, class y_t>
-struct is_custom_copy_avail<
-  Exec, x_t, y_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(copy
 	       (std::declval<Exec>(),
@@ -93,8 +91,10 @@ struct is_custom_copy_avail<
 	       )
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_copy_avail<
+  Exec, x_t, y_t
+>
   : std::true_type{};
 
 } // end anonymous namespace

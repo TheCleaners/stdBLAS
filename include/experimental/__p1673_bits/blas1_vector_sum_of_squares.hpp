@@ -36,24 +36,24 @@ struct sum_of_squares_result {
 
 namespace
 {
-template <class Exec, class x_t, class Scalar, class = void>
+template <class Exec, class x_t, class Scalar>
 struct is_custom_vector_sum_of_squares_avail : std::false_type {};
 
 template <class Exec, class x_t, class Scalar>
-struct is_custom_vector_sum_of_squares_avail<
-  Exec, x_t, Scalar,
-  std::enable_if_t<
-    std::is_same<
+  requires (
+    std::is_same_v<
       decltype(vector_sum_of_squares(std::declval<Exec>(),
 				     std::declval<x_t>(),
 				     std::declval<sum_of_squares_result<Scalar>>()
 				     )
 	       ),
       sum_of_squares_result<Scalar>
-      >::value
+      >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_vector_sum_of_squares_avail<
+  Exec, x_t, Scalar
+>
   : std::bool_constant<
       std::is_floating_point_v<typename x_t::value_type> &&
       std::is_floating_point_v<Scalar>

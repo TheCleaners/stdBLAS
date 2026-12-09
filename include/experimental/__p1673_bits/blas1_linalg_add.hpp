@@ -111,13 +111,11 @@ void add_rank_2(
   }
 }
 
-template <class Exec, class x_t, class y_t, class z_t, class = void>
+template <class Exec, class x_t, class y_t, class z_t>
 struct is_custom_add_avail : std::false_type {};
 
 template <class Exec, class x_t, class y_t, class z_t>
-struct is_custom_add_avail<
-  Exec, x_t, y_t, z_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(add
 	       (std::declval<Exec>(),
@@ -128,8 +126,10 @@ struct is_custom_add_avail<
 	       )
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_add_avail<
+  Exec, x_t, y_t, z_t
+>
   : std::true_type{};
 
 } // end anonymous namespace

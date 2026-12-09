@@ -16,7 +16,7 @@
 //@HEADER
 
 #include <experimental/linalg>
-#include <iostream>
+#include <print>
 #include <vector>
 
 #ifdef LINALG_HAS_EXECUTION
@@ -31,7 +31,7 @@ using MdSpan::extents;
 using MdSpan::dynamic_extent;
 
 int main(int argc, char* argv[]) {
-  std::cout << "Matrix Vector Product Basic" << std::endl;
+  std::println("Matrix Vector Product Basic");
   int N = 40, M = 20;
   {
     // Create Data
@@ -70,7 +70,7 @@ int main(int argc, char* argv[]) {
       LinearAlgebra::scaled(0.5, y), y);
 #endif
     for (int i = 0; i < y.extent(0); i += 5) {
-      std::cout << i << " " << y[i] << std::endl;
+      std::println("{} {:g}", i, y[i]);
     }
   }
 }

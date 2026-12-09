@@ -34,35 +34,21 @@ template<> struct is_complex<std::complex<long double>> : std::true_type{};
 
 template<class T> inline constexpr bool is_complex_v = is_complex<T>::value;
 
-template<class T, class = void>
-struct has_conj : std::false_type {};
-
-// If I can find unqualified conj via overload resolution,
-// then assume that conj(t) returns the conjugate of t.
+// True if unqualified conj(t) is found, by overload resolution (typically
+// ADL), for t of type T; conj(t) is then assumed to return the conjugate of t.
 template<class T>
-struct has_conj<T, decltype(conj(std::declval<T>()), void())> : std::true_type {};
+struct has_conj : std::bool_constant<requires { conj(std::declval<T>()); }> {};
 
-template<class T>
-T conj_if_needed_impl(const T& t, std::false_type)
+inline constexpr auto conj_if_needed = []<class T>(const T& t)
 {
-  return t;
-}
-
-template<class T>
-auto conj_if_needed_impl(const T& t, std::true_type)
-{
-  if constexpr (std::is_arithmetic_v<T>) {
+  // If conj(t) can't be found, T is taken to be a noncomplex number type,
+  // its own conjugate; so is an arithmetic T (std::conj of a real number
+  // would return a complex number).
+  if constexpr (std::is_arithmetic_v<T> || ! has_conj<const T&>::value) {
     return t;
   } else {
     return conj(t);
   }
-}
-
-// Inline static variables require C++17.
-constexpr inline auto conj_if_needed = [](const auto& t)
-{
-  using T = std::remove_const_t<decltype(t)>;
-  return conj_if_needed_impl(t, has_conj<T>{});
 };
 
 } // end namespace impl

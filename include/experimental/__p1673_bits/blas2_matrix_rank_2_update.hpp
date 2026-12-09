@@ -25,14 +25,12 @@ namespace linalg {
 namespace {
 
 // For the overwriting case, use E_t = void.
-template <class Exec, class x_t, class y_t, class E_t, class A_t, class Tr_t, class = void>
+template <class Exec, class x_t, class y_t, class E_t, class A_t, class Tr_t>
 struct is_custom_symmetric_matrix_rank_2_update_avail : std::false_type {};
 
 // Overwriting, ExecutionPolicy != inline_exec_t
 template <class Exec, class x_t, class y_t, class A_t, class Tr_t>
-struct is_custom_symmetric_matrix_rank_2_update_avail<
-  Exec, x_t, y_t, /* E_t = */ void, A_t, Tr_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(symmetric_matrix_rank_2_update
 	       (std::declval<Exec>(),
@@ -44,15 +42,15 @@ struct is_custom_symmetric_matrix_rank_2_update_avail<
 	       )
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_symmetric_matrix_rank_2_update_avail<
+  Exec, x_t, y_t, /* E_t = */ void, A_t, Tr_t
+>
   : std::true_type{};
 
 // Updating, ExecutionPolicy != inline_exec_t
 template <class Exec, class x_t, class y_t, class E_t, class A_t, class Tr_t>
-struct is_custom_symmetric_matrix_rank_2_update_avail<
-  Exec, x_t, y_t, E_t, A_t, Tr_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(symmetric_matrix_rank_2_update
 	       (std::declval<Exec>(),
@@ -65,19 +63,19 @@ struct is_custom_symmetric_matrix_rank_2_update_avail<
 	       )
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_symmetric_matrix_rank_2_update_avail<
+  Exec, x_t, y_t, E_t, A_t, Tr_t
+>
   : std::true_type{};
 
 // For the overwriting case, use E_t = void.
-template <class Exec, class x_t, class y_t, class E_t, class A_t, class Tr_t, class = void>
+template <class Exec, class x_t, class y_t, class E_t, class A_t, class Tr_t>
 struct is_custom_hermitian_matrix_rank_2_update_avail : std::false_type {};
 
 // Overwriting, ExecutionPolicy != inline_exec_t
 template <class Exec, class x_t, class y_t, class A_t, class Tr_t>
-struct is_custom_hermitian_matrix_rank_2_update_avail<
-  Exec, x_t, y_t, /* E_t = */ void, A_t, Tr_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(hermitian_matrix_rank_2_update
 	       (std::declval<Exec>(),
@@ -89,14 +87,14 @@ struct is_custom_hermitian_matrix_rank_2_update_avail<
 	       )
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_hermitian_matrix_rank_2_update_avail<
+  Exec, x_t, y_t, /* E_t = */ void, A_t, Tr_t
+>
   : std::true_type{};
 
 template <class Exec, class x_t, class y_t, class E_t, class A_t, class Tr_t>
-struct is_custom_hermitian_matrix_rank_2_update_avail<
-  Exec, x_t, y_t, E_t, A_t, Tr_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(hermitian_matrix_rank_2_update
 	       (std::declval<Exec>(),
@@ -109,8 +107,10 @@ struct is_custom_hermitian_matrix_rank_2_update_avail<
 	       )
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_hermitian_matrix_rank_2_update_avail<
+  Exec, x_t, y_t, E_t, A_t, Tr_t
+>
   : std::true_type{};
 
 } // end anonymous namespace

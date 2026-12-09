@@ -27,14 +27,12 @@ namespace linalg {
 // begin anonymous namespace
 namespace {
 
-template <class Exec, class v1_t, class v2_t, class Scalar, class = void>
+template <class Exec, class v1_t, class v2_t, class Scalar>
 struct is_custom_dot_avail : std::false_type {};
 
 template <class Exec, class v1_t, class v2_t, class Scalar>
-struct is_custom_dot_avail<
-  Exec, v1_t, v2_t, Scalar,
-  std::enable_if_t<
-    std::is_same<
+  requires (
+    std::is_same_v<
       decltype(dot
 	       (std::declval<Exec>(),
 		std::declval<v1_t>(),
@@ -43,10 +41,12 @@ struct is_custom_dot_avail<
 		)
 	       ),
       Scalar
-      >::value
+      >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_dot_avail<
+  Exec, v1_t, v2_t, Scalar
+>
   : std::true_type {};
 
 } // end anonymous namespace

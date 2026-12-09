@@ -25,21 +25,21 @@ namespace linalg {
 // begin anonymous namespace
 namespace {
 
-template <class Exec, class v_t, class = void>
+template <class Exec, class v_t>
 struct is_custom_vector_idx_abs_max_avail : std::false_type {};
 
 template <class Exec, class v_t>
-struct is_custom_vector_idx_abs_max_avail<
-  Exec, v_t,
-  std::enable_if_t<
+  requires (
     //FRizzi: maybe should use is_convertible?
-    std::is_same<
+    std::is_same_v<
       decltype(vector_idx_abs_max(std::declval<Exec>(), std::declval<v_t>())),
       typename v_t::extents_type::size_type
-      >::value
+      >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_vector_idx_abs_max_avail<
+  Exec, v_t
+>
   : std::true_type{};
 
 template<class ElementType,

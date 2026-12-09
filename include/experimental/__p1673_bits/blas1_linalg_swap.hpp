@@ -85,13 +85,11 @@ void swap_rank_2(
   }
 }
 
-template <class Exec, class x_t, class y_t, class = void>
+template <class Exec, class x_t, class y_t>
 struct is_custom_vector_swap_elements_avail : std::false_type {};
 
 template <class Exec, class x_t, class y_t>
-struct is_custom_vector_swap_elements_avail<
-  Exec, x_t, y_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(swap_elements(std::declval<Exec>(),
 			     std::declval<x_t>(),
@@ -99,8 +97,10 @@ struct is_custom_vector_swap_elements_avail<
 	       )
       >
     && ! is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_vector_swap_elements_avail<
+  Exec, x_t, y_t
+>
   : std::true_type{};
 
 } // namespace impl

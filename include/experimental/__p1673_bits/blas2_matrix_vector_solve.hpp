@@ -43,7 +43,7 @@ template<class ElementType_A,
          class BinaryDivideOp>
 void trsv_upper_triangular_left_side(
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
-  DiagonalStorage d,
+  DiagonalStorage /* d */,
   mdspan<ElementType_B, extents<IndexType_B, ext_B>, Layout_B, Accessor_B> B,
   mdspan<ElementType_X, extents<IndexType_X, ext_X>, Layout_X, Accessor_X> X,
   BinaryDivideOp divide)
@@ -118,7 +118,7 @@ template<class ElementType_A,
          class BinaryDivideOp>
 void trsv_lower_triangular_left_side(
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
-  DiagonalStorage d,
+  DiagonalStorage /* d */,
   mdspan<ElementType_B, extents<IndexType_B, ext_B>, Layout_B, Accessor_B> B,
   mdspan<ElementType_X, extents<IndexType_X, ext_X>, Layout_X, Accessor_X> X,
   BinaryDivideOp divide)
@@ -173,13 +173,11 @@ void trsv_lower_triangular_left_side(
   trsv_lower_triangular_left_side(A, d, B, X, divide);
 }
 
-template <class Exec, class A_t, class Tri_t, class D_t, class B_t, class X_t, class = void>
+template <class Exec, class A_t, class Tri_t, class D_t, class B_t, class X_t>
 struct is_custom_tri_mat_vec_solve_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tri_t, class D_t, class B_t, class X_t>
-struct is_custom_tri_mat_vec_solve_avail<
-  Exec, A_t, Tri_t, D_t, B_t, X_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(triangular_matrix_vector_solve
 	       (std::declval<Exec>(),
@@ -192,8 +190,10 @@ struct is_custom_tri_mat_vec_solve_avail<
 	       )
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_tri_mat_vec_solve_avail<
+  Exec, A_t, Tri_t, D_t, B_t, X_t
+>
   : std::true_type{};
 
 } // end anonymous namespace
@@ -219,7 +219,7 @@ template<class ElementType_A,
 void triangular_matrix_vector_solve(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
-  Triangle t,
+  Triangle /* t */,
   DiagonalStorage d,
   mdspan<ElementType_B, extents<IndexType_B, ext_B>, Layout_B, Accessor_B> b,
   mdspan<ElementType_X, extents<IndexType_X, ext_X>, Layout_X, Accessor_X> x,

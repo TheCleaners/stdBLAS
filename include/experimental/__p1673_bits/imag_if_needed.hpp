@@ -26,39 +26,21 @@ inline namespace __p1673_version_0 {
 namespace linalg {
 namespace impl{
 
-template<class T, class = void>
-struct has_imag : std::false_type {};
-
-// If I can find unqualified imag via overload resolution,
-// then assume that imag(t) returns the imag part of t.
+// True if unqualified imag(t) is found, by overload resolution (typically
+// ADL), for t of type T; imag(t) is then assumed to return the imag part of t.
 template<class T>
-struct has_imag<T, decltype(imag(std::declval<T>()), void())> : std::true_type {};
+struct has_imag : std::bool_constant<requires { imag(std::declval<T>()); }> {};
 
-template<class T>
-T imag_if_needed_impl(const T& t, std::false_type)
+inline constexpr auto imag_if_needed = []<class T>(const T& t)
 {
-  // If imag(t) can't be ADL-found, then assume
-  // that T represents a noncomplex number type.
-  return T{};
-}
-
-template<class T>
-auto imag_if_needed_impl(const T& t, std::true_type)
-{
-  if constexpr (std::is_arithmetic_v<T>) {
-    // Overloads for integers have a return type of double.
-    // We want to preserve the input type T.
+  // If imag(t) can't be found, T is taken to be a noncomplex number type,
+  // whose imaginary part is zero. For arithmetic T, std::imag's overloads for
+  // integers would return double; T is preserved instead.
+  if constexpr (std::is_arithmetic_v<T> || ! has_imag<const T&>::value) {
     return T{};
   } else {
     return imag(t);
   }
-}
-
-// Inline static variables require C++17.
-constexpr inline auto imag_if_needed = [](const auto& t)
-{
-  using T = std::remove_const_t<decltype(t)>;
-  return imag_if_needed_impl(t, has_imag<T>{});
 };
 
 } // end namespace impl

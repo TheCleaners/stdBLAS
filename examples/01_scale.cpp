@@ -16,7 +16,7 @@
 //@HEADER
 
 #include <experimental/linalg>
-#include <iostream>
+#include <print>
 #include <vector>
 
 #ifdef LINALG_HAS_EXECUTION
@@ -31,7 +31,7 @@ using MdSpan::extents;
 using MdSpan::dynamic_extent;
 
 int main(int argc, char* argv[]) {
-  std::cout << "Scale" << std::endl;
+  std::println("Scale");
   int N = 40;
   {
     // Create Data
@@ -57,7 +57,7 @@ int main(int argc, char* argv[]) {
 #endif
 
     for (int i = 0; i < x.extent(0); i += 5) {
-      std::cout << i << " " << x[i] << std::endl;
+      std::println("{} {:g}", i, x[i]);
     }
   }
 }

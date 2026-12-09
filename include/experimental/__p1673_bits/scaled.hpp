@@ -42,9 +42,7 @@ public:
       std::is_constructible_v<NestedAccessor, const OtherNestedAccessor&> &&
       std::is_constructible_v<ScalingFactor, OtherScalingFactor>
     )
-#if defined(__cpp_conditional_explicit)
   explicit(!std::is_convertible_v<OtherNestedAccessor, NestedAccessor>)
-#endif
   constexpr scaled_accessor(const scaled_accessor<OtherScalingFactor, OtherNestedAccessor>& other) :
     scaling_factor_(other.scaling_factor()),
     nested_accessor_(other.nested_accessor())

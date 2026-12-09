@@ -85,7 +85,7 @@ public:
 
   // Case 1: rhs is a subclass of proxy_reference of a possibly different type.    
 #define P1673_PROXY_REFERENCE_ARITHMETIC_OPERATOR_CASE1( SYMBOL ) \
-  template<class Rhs, std::enable_if_t<std::is_base_of_v<proxy_reference_base, Rhs>, bool> = true> \
+  template<class Rhs> requires (std::is_base_of_v<proxy_reference_base, Rhs>) \
   friend auto \
   operator SYMBOL (derived_type lhs, Rhs rhs) \
   { \
@@ -100,7 +100,7 @@ public:
   // an mdspan "atomic," and for that function to use something other
   // than atomic_ref if the value_type is complex<R>.
 #define P1673_PROXY_REFERENCE_ARITHMETIC_OPERATOR_CASE2( SYMBOL ) \
-  template<class Rhs, std::enable_if_t<! std::is_base_of_v<proxy_reference_base, Rhs>, bool> = true> \
+  template<class Rhs> requires (!std::is_base_of_v<proxy_reference_base, Rhs>) \
   friend auto				   \
   operator SYMBOL (derived_type lhs, Rhs rhs) \
   { \
@@ -113,7 +113,7 @@ public:
 
   // Case 3: lhs is not a subclass of proxy_reference, rhs is derived_type.
 #define P1673_PROXY_REFERENCE_ARITHMETIC_OPERATOR_CASE3( SYMBOL ) \
-  template<class Lhs, std::enable_if_t<! std::is_base_of_v<proxy_reference_base, Lhs>, bool> = true> \
+  template<class Lhs> requires (!std::is_base_of_v<proxy_reference_base, Lhs>) \
   friend auto				   \
   operator SYMBOL (Lhs lhs, derived_type rhs) \
   { \

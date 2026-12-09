@@ -17,7 +17,7 @@
 
 #include <experimental/linalg>
 #include <array>
-#include <iostream>
+#include <print>
 #include <vector>
 
 namespace MdSpan = stdblas;
@@ -28,7 +28,7 @@ using MdSpan::extents;
 using MdSpan::dynamic_extent;
 
 int main(int argc, char* argv[]) {
-  std::cout << "Matrix Vector Product MixedPrec" << std::endl;
+  std::println("Matrix Vector Product MixedPrec");
   int M = 40;
   {
     // Create Data
@@ -78,7 +78,7 @@ int main(int argc, char* argv[]) {
     }
 
     for (int i = 0; i < y.extent(0); i += 5) {
-      std::cout << i << " " << y[i,1] << std::endl;
+      std::println("{} {:g}", i, y[i,1]);
     }
   }
 }

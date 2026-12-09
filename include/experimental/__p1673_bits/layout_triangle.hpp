@@ -33,48 +33,6 @@ template <class, class, class, class, class, class>
 struct __lower_triangle_layout_impl;
 
 // FIXME work-around for #4.
-#if 0
-
-// lower triangular offsets are triangular numbers (n*(n+1)/2)
-template <
-  ptrdiff_t ExtLast, ptrdiff_t... Exts, class BaseMap, class LastTwoMap,
-  size_t... ExtIdxs, size_t... ExtMinus2Idxs
->
-struct __lower_triangle_layout_impl<
-  extents<Exts..., ExtLast, ExtLast>,
-  BaseMap, LastTwoMap,
-  std::integer_sequence<size_t, ExtIdxs...>,
-  std::integer_sequence<size_t, ExtMinus2Idxs...>
-> {
-
-private:
-
-  static constexpr auto __rank = sizeof...(Exts) + 2;
-
-  _MDSPAN_NO_UNIQUE_ADDRESS LastTwoMap _trimap;
-  _MDSPAN_NO_UNIQUE_ADDRESS BaseMap _base_map;
-
-public:
-
-
-  template <class... Integral>
-  inline
-  constexpr ptrdiff_t operator()(Integral... idxs) const noexcept {
-    auto base_val = _base_map(
-      [&](size_t N) {
-        _MDSPAN_FOLD_PLUS_RIGHT(((ExtIdxs == N) ? idx : 0), /* + ... + */ 0)
-      }(ExtMinus2Idxs)...
-    );
-    auto triang_val = _trimap(
-      _MDSPAN_FOLD_PLUS_RIGHT(((ExtIdxs == __rank - 2) ? idx : 0), /* + ... + */ 0),
-      _MDSPAN_FOLD_PLUS_RIGHT(((ExtIdxs == __rank - 1) ? idx : 0), /* + ... + */ 0)
-    );
-    return base_val * triang_val;
-  }
-
-};
-
-#endif // 0  
 
 } // end namespace __triangular_layouts_impl
 

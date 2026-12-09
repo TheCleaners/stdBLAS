@@ -27,23 +27,23 @@ namespace linalg {
 
 namespace
 {
-template <class Exec, class v_t, class Scalar, class = void>
+template <class Exec, class v_t, class Scalar>
 struct is_custom_vector_abs_sum_avail : std::false_type {};
 
 template <class Exec, class v_t, class Scalar>
-struct is_custom_vector_abs_sum_avail<
-  Exec, v_t, Scalar,
-  std::enable_if_t<
-    std::is_same<
+  requires (
+    std::is_same_v<
       decltype(vector_abs_sum(std::declval<Exec>(),
 			      std::declval<v_t>(),
 			      std::declval<Scalar>())
 	       ),
       Scalar
-      >::value
+      >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_vector_abs_sum_avail<
+  Exec, v_t, Scalar
+>
   : std::true_type{};
 
 } // end anonymous namespace

@@ -28,13 +28,11 @@ namespace linalg {
 namespace {
 
 // Overwriting general matrix-vector product: y := A * x
-template <class Exec, class A_t, class X_t, class Y_t, class = void>
+template <class Exec, class A_t, class X_t, class Y_t>
 struct is_custom_mat_vec_product_avail : std::false_type {};
 
 template <class Exec, class A_t, class X_t, class Y_t>
-struct is_custom_mat_vec_product_avail<
-  Exec, A_t, X_t, Y_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(
 	       matrix_vector_product
@@ -44,18 +42,18 @@ struct is_custom_mat_vec_product_avail<
 		std::declval<Y_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_mat_vec_product_avail<
+  Exec, A_t, X_t, Y_t
+>
   : std::true_type{};
 
 // Overwriting general matrix-vector product with update: z := y + A * x
-template <class Exec, class A_t, class X_t, class Y_t, class Z_t, class = void>
+template <class Exec, class A_t, class X_t, class Y_t, class Z_t>
 struct is_custom_mat_vec_product_with_update_avail : std::false_type {};
 
 template <class Exec, class A_t, class X_t, class Y_t, class Z_t>
-struct is_custom_mat_vec_product_with_update_avail<
-  Exec, A_t, X_t, Y_t, Z_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(matrix_vector_product(std::declval<Exec>(),
 				     std::declval<A_t>(),
@@ -64,18 +62,18 @@ struct is_custom_mat_vec_product_with_update_avail<
 				     std::declval<Z_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_mat_vec_product_with_update_avail<
+  Exec, A_t, X_t, Y_t, Z_t
+>
   : std::true_type{};
 
 // Overwriting symmetric matrix-vector product
-template <class Exec, class A_t, class Triangle, class X_t, class Y_t, class = void>
+template <class Exec, class A_t, class Triangle, class X_t, class Y_t>
 struct is_custom_sym_mat_vec_product_avail : std::false_type {};
 
 template <class Exec, class A_t, class Triangle, class X_t, class Y_t>
-struct is_custom_sym_mat_vec_product_avail<
-  Exec, A_t, Triangle, X_t, Y_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(symmetric_matrix_vector_product(std::declval<Exec>(),
 					       std::declval<A_t>(),
@@ -84,18 +82,18 @@ struct is_custom_sym_mat_vec_product_avail<
 					       std::declval<Y_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_sym_mat_vec_product_avail<
+  Exec, A_t, Triangle, X_t, Y_t
+>
   : std::true_type{};
 
 // Overwriting symmetric matrix-vector product with update
-template <class Exec, class A_t, class Triangle, class X_t, class Y_t, class Z_t, class = void>
+template <class Exec, class A_t, class Triangle, class X_t, class Y_t, class Z_t>
 struct is_custom_sym_mat_vec_product_with_update_avail : std::false_type {};
 
 template <class Exec, class A_t, class Triangle, class X_t, class Y_t, class Z_t>
-struct is_custom_sym_mat_vec_product_with_update_avail<
-  Exec, A_t, Triangle, X_t, Y_t, Z_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(symmetric_matrix_vector_product(std::declval<Exec>(),
 					       std::declval<A_t>(),
@@ -105,18 +103,18 @@ struct is_custom_sym_mat_vec_product_with_update_avail<
 					       std::declval<Z_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_sym_mat_vec_product_with_update_avail<
+  Exec, A_t, Triangle, X_t, Y_t, Z_t
+>
   : std::true_type{};
 
 // Overwriting hermitian matrix-vector product
-template <class Exec, class A_t, class Triangle, class X_t, class Y_t, class = void>
+template <class Exec, class A_t, class Triangle, class X_t, class Y_t>
 struct is_custom_hermitian_mat_vec_product_avail : std::false_type {};
 
 template <class Exec, class A_t, class Triangle, class X_t, class Y_t>
-struct is_custom_hermitian_mat_vec_product_avail<
-  Exec, A_t, Triangle, X_t, Y_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(hermitian_matrix_vector_product(std::declval<Exec>(),
 					       std::declval<A_t>(),
@@ -125,18 +123,18 @@ struct is_custom_hermitian_mat_vec_product_avail<
 					       std::declval<Y_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_hermitian_mat_vec_product_avail<
+  Exec, A_t, Triangle, X_t, Y_t
+>
   : std::true_type{};
 
 // Overwriting hermitian matrix-vector product with update
-template <class Exec, class A_t, class Triangle, class X_t, class Y_t, class Z_t, class = void>
+template <class Exec, class A_t, class Triangle, class X_t, class Y_t, class Z_t>
 struct is_custom_hermitian_mat_vec_product_with_update_avail : std::false_type {};
 
 template <class Exec, class A_t, class Triangle, class X_t, class Y_t, class Z_t>
-struct is_custom_hermitian_mat_vec_product_with_update_avail<
-  Exec, A_t, Triangle, X_t, Y_t, Z_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(hermitian_matrix_vector_product(std::declval<Exec>(),
 					       std::declval<A_t>(),
@@ -146,18 +144,18 @@ struct is_custom_hermitian_mat_vec_product_with_update_avail<
 					       std::declval<Z_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_hermitian_mat_vec_product_with_update_avail<
+  Exec, A_t, Triangle, X_t, Y_t, Z_t
+>
   : std::true_type{};
 
 // Overwriting triangular matrix-vector product: y := A * x
-template <class Exec, class A_t, class Tri_t, class D_t, class X_t, class Y_t, class = void>
+template <class Exec, class A_t, class Tri_t, class D_t, class X_t, class Y_t>
 struct is_custom_tri_mat_vec_product_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tri_t, class D_t, class X_t, class Y_t>
-struct is_custom_tri_mat_vec_product_avail<
-  Exec, A_t, Tri_t, D_t, X_t, Y_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(triangular_matrix_vector_product
 	       (std::declval<Exec>(),
@@ -170,18 +168,18 @@ struct is_custom_tri_mat_vec_product_avail<
 	       )
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_tri_mat_vec_product_avail<
+  Exec, A_t, Tri_t, D_t, X_t, Y_t
+>
   : std::true_type{};
 
 // Overwriting triangular matrix-vector product with update
-template <class Exec, class A_t, class Tri_t, class D_t, class X_t, class Y_t, class Z_t, class = void>
+template <class Exec, class A_t, class Tri_t, class D_t, class X_t, class Y_t, class Z_t>
 struct is_custom_tri_mat_vec_product_with_update_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tri_t, class D_t, class X_t, class Y_t, class Z_t>
-struct is_custom_tri_mat_vec_product_with_update_avail<
-  Exec, A_t, Tri_t, D_t, X_t, Y_t, Z_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(triangular_matrix_vector_product
 	       (std::declval<Exec>(),
@@ -195,18 +193,18 @@ struct is_custom_tri_mat_vec_product_with_update_avail<
 	       )
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_tri_mat_vec_product_with_update_avail<
+  Exec, A_t, Tri_t, D_t, X_t, Y_t, Z_t
+>
   : std::true_type{};
 
 // In-place triangular matrix-vector product with update
-template <class Exec, class A_t, class Tri_t, class D_t, class Y_t, class = void>
+template <class Exec, class A_t, class Tri_t, class D_t, class Y_t>
 struct is_custom_tri_mat_vec_product_with_inplace_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tri_t, class D_t, class Y_t>
-struct is_custom_tri_mat_vec_product_with_inplace_avail<
-  Exec, A_t, Tri_t, D_t, Y_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(triangular_matrix_vector_product
 	       (std::declval<Exec>(),
@@ -218,8 +216,10 @@ struct is_custom_tri_mat_vec_product_with_inplace_avail<
 	       )
       >
     && !linalg::impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_tri_mat_vec_product_with_inplace_avail<
+  Exec, A_t, Tri_t, D_t, Y_t
+>
   : std::true_type{};
 
 } // end anonymous namespace
@@ -382,7 +382,7 @@ void matrix_vector_product(
 {
   using size_type = std::common_type_t<
     std::common_type_t<
-      std::common_type_t<typename Extents_A::size_type /* IndexType_A */, IndexType_x>,
+      std::common_type_t<typename Extents_A::index_type /* IndexType_A */, IndexType_x>,
       IndexType_y>,
     IndexType_z>;
   for (size_type i = 0; i < A.extent(0); ++i) {
@@ -485,7 +485,7 @@ template<class ElementType_A,
 void symmetric_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
-  Triangle t,
+  Triangle /* t */,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
   mdspan<ElementType_y, extents<IndexType_y, ext_y>, Layout_y, Accessor_y> y)
 {
@@ -601,16 +601,16 @@ template<class ElementType_A,
 void symmetric_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, Extents_A, Layout_A, Accessor_A> A,
-  Triangle t,
+  Triangle /* t */,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
   mdspan<ElementType_y, extents<IndexType_y, ext_y>, Layout_y, Accessor_y> y,
   mdspan<ElementType_z, Extents_z, Layout_z, Accessor_z> z)
 {
   using size_type = std::common_type_t<
     std::common_type_t<
-      std::common_type_t<typename Extents_A::size_type, IndexType_x>,
+      std::common_type_t<typename Extents_A::index_type, IndexType_x>,
       IndexType_y>,
-    typename Extents_z::size_type>;
+    typename Extents_z::index_type>;
 
   for (size_type i = 0; i < A.extent(0); ++i) {
     z[i] = y[i];
@@ -657,13 +657,14 @@ template<class ExecutionPolicy,
          class IndexType_z, ::std::size_t ext_z,
          class Layout_z,
          class Accessor_z>
-auto symmetric_matrix_vector_product(
+void symmetric_matrix_vector_product(
   ExecutionPolicy&& exec,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
   Triangle t,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
   mdspan<ElementType_y, extents<IndexType_y, ext_y>, Layout_y, Accessor_y> y,
-  mdspan<ElementType_z, extents<IndexType_z, ext_z>, Layout_z, Accessor_z> z) -> std::enable_if_t<!std::is_same_v<ExecutionPolicy, impl::inline_exec_t>>
+  mdspan<ElementType_z, extents<IndexType_z, ext_z>, Layout_z, Accessor_z> z)
+  requires (!std::is_same_v<ExecutionPolicy, impl::inline_exec_t>)
 {
   constexpr bool use_custom = is_custom_sym_mat_vec_product_with_update_avail<
     decltype(impl::map_execpolicy_with_check(exec)), decltype(A), Triangle, decltype(x), decltype(y), decltype(z)>::value;
@@ -730,7 +731,7 @@ template<class ElementType_A,
 void hermitian_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
-  Triangle t,
+  Triangle /* t */,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
   mdspan<ElementType_y, extents<IndexType_y, ext_y>, Layout_y, Accessor_y> y)
 {
@@ -851,16 +852,16 @@ template<class ElementType_A,
 void hermitian_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ , Layout_A, Accessor_A> A,
-  Triangle t,
+  Triangle /* t */,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
   mdspan<ElementType_y, extents<IndexType_y, ext_y>, Layout_y, Accessor_y> y,
   mdspan<ElementType_z, Extents_z /* extents<IndexType_z, ext_z> */ , Layout_z, Accessor_z> z)
 {
   using size_type = std::common_type_t<
     std::common_type_t<
-      std::common_type_t<typename Extents_A::size_type /* IndexType_A */ , IndexType_x>,
+      std::common_type_t<typename Extents_A::index_type /* IndexType_A */ , IndexType_x>,
       IndexType_y>,
-    typename Extents_z::size_type /* IndexType_z */ >;
+    typename Extents_z::index_type /* IndexType_z */ >;
 
   for (size_type i = 0; i < A.extent(0); ++i) {
     z[i] = y[i];
@@ -907,13 +908,14 @@ template<class ExecutionPolicy,
          class IndexType_z, ::std::size_t ext_z,
          class Layout_z,
          class Accessor_z>
-auto hermitian_matrix_vector_product(
+void hermitian_matrix_vector_product(
   ExecutionPolicy&& exec,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
   Triangle t,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
   mdspan<ElementType_y, extents<IndexType_y, ext_y>, Layout_y, Accessor_y> y,
-  mdspan<ElementType_z, extents<IndexType_z, ext_z>, Layout_z, Accessor_z> z) -> std::enable_if_t<!std::is_same_v<ExecutionPolicy, impl::inline_exec_t>>
+  mdspan<ElementType_z, extents<IndexType_z, ext_z>, Layout_z, Accessor_z> z)
+  requires (!std::is_same_v<ExecutionPolicy, impl::inline_exec_t>)
 {
   constexpr bool use_custom = is_custom_hermitian_mat_vec_product_with_update_avail<
     decltype(impl::map_execpolicy_with_check(exec)), decltype(A), Triangle, decltype(x), decltype(y), decltype(z)>::value;
@@ -981,8 +983,8 @@ template<class ElementType_A,
 void triangular_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
-  Triangle t,
-  DiagonalStorage d,
+  Triangle /* t */,
+  DiagonalStorage /* d */,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
   mdspan<ElementType_y, extents<IndexType_y, ext_y>, Layout_y, Accessor_y> y)
 {
@@ -1117,8 +1119,8 @@ template<class ElementType_A,
 void triangular_matrix_vector_product(
   impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, Extents_A /* extents<IndexType_A, numRows_A, numCols_A> */ , Layout_A, Accessor_A> A,
-  Triangle t,
-  DiagonalStorage d,
+  Triangle /* t */,
+  DiagonalStorage /* d */,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
   mdspan<ElementType_y, Extents_y /* extents<IndexType_y, ext_y> */ , Layout_y, Accessor_y> y,
   mdspan<ElementType_z, Extents_z /* extents<IndexType_z, ext_z> */ , Layout_z, Accessor_z> z)
@@ -1126,10 +1128,10 @@ void triangular_matrix_vector_product(
   using size_type = std::common_type_t<
     std::common_type_t<
       std::common_type_t<
-	typename Extents_A::size_type /* IndexType_A */ ,
+	typename Extents_A::index_type /* IndexType_A */ ,
 	IndexType_x>,
-      typename Extents_y::size_type /* IndexType_y */ >,
-    typename Extents_z::size_type /* IndexType_z */ >;
+      typename Extents_y::index_type /* IndexType_y */ >,
+    typename Extents_z::index_type /* IndexType_z */ >;
 
   for (size_type i = 0; i < A.extent(0); ++i) {
     z[i] = y[i];
@@ -1181,14 +1183,15 @@ template<class ExecutionPolicy,
          class IndexType_z, ::std::size_t ext_z,
          class Layout_z,
          class Accessor_z>
-auto triangular_matrix_vector_product(
+void triangular_matrix_vector_product(
   ExecutionPolicy&& exec,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A>, Layout_A, Accessor_A> A,
   Triangle t,
   DiagonalStorage d,
   mdspan<ElementType_x, extents<IndexType_x, ext_x>, Layout_x, Accessor_x> x,
   mdspan<ElementType_y, extents<IndexType_y, ext_y>, Layout_y, Accessor_y> y,
-  mdspan<ElementType_z, extents<IndexType_z, ext_z>, Layout_z, Accessor_z> z) -> std::enable_if_t<!std::is_same_v<ExecutionPolicy, impl::inline_exec_t>>
+  mdspan<ElementType_z, extents<IndexType_z, ext_z>, Layout_z, Accessor_z> z)
+  requires (!std::is_same_v<ExecutionPolicy, impl::inline_exec_t>)
 {
   constexpr bool use_custom = is_custom_tri_mat_vec_product_with_update_avail<
     decltype(impl::map_execpolicy_with_check(exec)),
@@ -1258,8 +1261,8 @@ template<class ElementType_A,
 void triangular_matrix_vector_product(
   linalg::impl::inline_exec_t&& /* exec */,
   mdspan<ElementType_A, extents<IndexType_A, numRows_A, numCols_A> , Layout_A, Accessor_A> A,
-  Triangle t,
-  DiagonalStorage d,
+  Triangle /* t */,
+  DiagonalStorage /* d */,
   mdspan<ElementType_y, extents<IndexType_y, ext_y>, Layout_y, Accessor_y> y)
 {
   using size_type = std::common_type_t<IndexType_A, IndexType_y>;

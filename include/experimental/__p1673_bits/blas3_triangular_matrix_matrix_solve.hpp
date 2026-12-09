@@ -32,7 +32,7 @@ template<
 >
 void trsm_upper_triangular_left_side(
   P1673_MATRIX_PARAMETER( A ),
-  DiagonalStorage d,
+  DiagonalStorage /* d */,
   P1673_MATRIX_PARAMETER( B ),
   P1673_MATRIX_PARAMETER( X ))
 {
@@ -75,7 +75,7 @@ template<
 >
 void trsm_lower_triangular_left_side(
   P1673_MATRIX_PARAMETER( A ),
-  DiagonalStorage d,
+  DiagonalStorage /* d */,
   P1673_MATRIX_PARAMETER( B ),
   P1673_MATRIX_PARAMETER( X ))
 {
@@ -113,7 +113,7 @@ template<
 >
 void trsm_upper_triangular_right_side(
   P1673_MATRIX_PARAMETER( A ),
-  DiagonalStorage d,
+  DiagonalStorage /* d */,
   P1673_MATRIX_PARAMETER( B ),
   P1673_MATRIX_PARAMETER( X ))
 {
@@ -149,7 +149,7 @@ template<
 >
 void trsm_lower_triangular_right_side(
   P1673_MATRIX_PARAMETER( A ),
-  DiagonalStorage d,
+  DiagonalStorage /* d */,
   P1673_MATRIX_PARAMETER( B ),
   P1673_MATRIX_PARAMETER( X ))
 {
@@ -179,13 +179,11 @@ void trsm_lower_triangular_right_side(
   }
 }
 
-template <class Exec, class A_t, class Tri_t, class D_t, class B_t, class X_t, class = void>
+template <class Exec, class A_t, class Tri_t, class D_t, class B_t, class X_t>
 struct is_custom_tri_matrix_matrix_left_solve_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tri_t, class D_t, class B_t, class X_t>
-struct is_custom_tri_matrix_matrix_left_solve_avail<
-  Exec, A_t, Tri_t, D_t, B_t, X_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(triangular_matrix_matrix_left_solve
 	       (std::declval<Exec>(),
@@ -198,17 +196,17 @@ struct is_custom_tri_matrix_matrix_left_solve_avail<
 	       )
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_tri_matrix_matrix_left_solve_avail<
+  Exec, A_t, Tri_t, D_t, B_t, X_t
+>
   : std::true_type{};
 
-template <class Exec, class A_t, class Tri_t, class D_t, class B_t, class X_t, class = void>
+template <class Exec, class A_t, class Tri_t, class D_t, class B_t, class X_t>
 struct is_custom_tri_matrix_matrix_right_solve_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tri_t, class D_t, class B_t, class X_t>
-struct is_custom_tri_matrix_matrix_right_solve_avail<
-  Exec, A_t, Tri_t, D_t, B_t, X_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(triangular_matrix_matrix_right_solve
 	       (std::declval<Exec>(),
@@ -221,17 +219,17 @@ struct is_custom_tri_matrix_matrix_right_solve_avail<
 	       )
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_tri_matrix_matrix_right_solve_avail<
+  Exec, A_t, Tri_t, D_t, B_t, X_t
+>
   : std::true_type{};
 
-template <class Exec, class A_t, class Tri_t, class D_t, class Side_t, class B_t, class X_t, class = void>
+template <class Exec, class A_t, class Tri_t, class D_t, class Side_t, class B_t, class X_t>
 struct is_custom_tri_matrix_matrix_solve_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tri_t, class D_t, class Side_t, class B_t, class X_t>
-struct is_custom_tri_matrix_matrix_solve_avail<
-  Exec, A_t, Tri_t, D_t, Side_t, B_t, X_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(triangular_matrix_matrix_right_solve
 	       (std::declval<Exec>(),
@@ -245,8 +243,10 @@ struct is_custom_tri_matrix_matrix_solve_avail<
 	       )
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_tri_matrix_matrix_solve_avail<
+  Exec, A_t, Tri_t, D_t, Side_t, B_t, X_t
+>
   : std::true_type{};
 
 } // end anonymous namespace

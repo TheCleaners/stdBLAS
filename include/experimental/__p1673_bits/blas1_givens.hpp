@@ -60,13 +60,11 @@ namespace linalg {
 
 // begin anonymous namespace
 namespace {
-template <class Exec, class x_t, class y_t, class c_t, class s_t, class = void>
+template <class Exec, class x_t, class y_t, class c_t, class s_t>
 struct is_custom_apply_givens_rotation_avail : std::false_type {};
 
 template <class Exec, class x_t, class y_t, class c_t, class s_t>
-struct is_custom_apply_givens_rotation_avail<
-  Exec, x_t, y_t, c_t, s_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(apply_givens_rotation
 	       (std::declval<Exec>(),
@@ -78,8 +76,10 @@ struct is_custom_apply_givens_rotation_avail<
 	       )
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_apply_givens_rotation_avail<
+  Exec, x_t, y_t, c_t, s_t
+>
   : std::true_type{};
 } // end anonymous namespace
 

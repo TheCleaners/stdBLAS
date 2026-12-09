@@ -37,8 +37,7 @@ namespace impl {
 //   overload resolution does not return the absolute value of its
 //   input, the program is ill-formed, no diagnostic required.
 
-// Inline static variables require C++17.
-constexpr inline auto abs_if_needed = [](auto t)
+inline constexpr auto abs_if_needed = [](auto t)
 {
   using T = std::remove_const_t<std::remove_reference_t<decltype(t)>>;
   if constexpr (std::is_arithmetic_v<T>) {

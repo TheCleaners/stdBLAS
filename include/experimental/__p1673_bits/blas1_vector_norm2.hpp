@@ -29,24 +29,24 @@ namespace linalg {
 
 namespace
 {
-template <class Exec, class x_t, class Scalar, class = void>
+template <class Exec, class x_t, class Scalar>
 struct is_custom_vector_two_norm_avail : std::false_type {};
 
 template <class Exec, class x_t, class Scalar>
-struct is_custom_vector_two_norm_avail<
-  Exec, x_t, Scalar,
-  std::enable_if_t<
-    std::is_same<
+  requires (
+    std::is_same_v<
       decltype(
 	       vector_two_norm(std::declval<Exec>(),
 			    std::declval<x_t>(),
 			    std::declval<Scalar>())
 	       ),
       Scalar
-      >::value
+      >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_vector_two_norm_avail<
+  Exec, x_t, Scalar
+>
   : std::true_type{};
 } // end anonymous namespace
 

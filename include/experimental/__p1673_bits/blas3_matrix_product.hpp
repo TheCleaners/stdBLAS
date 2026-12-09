@@ -337,16 +337,14 @@ constexpr bool extractConj(in_matrix_t A)
 #endif // LINALG_ENABLE_BLAS
 #endif // 0
 
-template <class Exec, class A_t, class B_t, class C_t, class = void>
+template <class Exec, class A_t, class B_t, class C_t>
 struct is_custom_matrix_product_avail : std::false_type {};
 
-template <class Exec, class A_t, class B_t, class E_t, class C_t, class = void>
+template <class Exec, class A_t, class B_t, class E_t, class C_t>
 struct is_custom_matrix_product_with_update_avail : std::false_type {};
 
 template <class Exec, class A_t, class B_t, class E_t, class C_t>
-struct is_custom_matrix_product_with_update_avail<
-  Exec, A_t, B_t, E_t, C_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(
 	       matrix_product
@@ -357,18 +355,18 @@ struct is_custom_matrix_product_with_update_avail<
 		std::declval<C_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_matrix_product_with_update_avail<
+  Exec, A_t, B_t, E_t, C_t
+>
   : std::true_type{};
 
 
-template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class C_t, class = void>
+template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class C_t>
 struct is_custom_triang_mat_left_product_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class C_t>
-struct is_custom_triang_mat_left_product_avail<
-  Exec, A_t, Tr_t, DiagSt_t, B_t, C_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(
 	       triangular_matrix_product
@@ -380,17 +378,17 @@ struct is_custom_triang_mat_left_product_avail<
 		std::declval<C_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_triang_mat_left_product_avail<
+  Exec, A_t, Tr_t, DiagSt_t, B_t, C_t
+>
   : std::true_type{};
 
-template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class C_t, class = void>
+template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class C_t>
 struct is_custom_triang_mat_right_product_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class C_t>
-struct is_custom_triang_mat_right_product_avail<
-  Exec, A_t, Tr_t, DiagSt_t, B_t, C_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(
 	       triangular_matrix_product
@@ -402,17 +400,17 @@ struct is_custom_triang_mat_right_product_avail<
 		std::declval<C_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_triang_mat_right_product_avail<
+  Exec, A_t, Tr_t, DiagSt_t, B_t, C_t
+>
   : std::true_type{};
 
-template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class E_t, class C_t, class = void>
+template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class E_t, class C_t>
 struct is_custom_triang_mat_left_product_with_update_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class E_t, class C_t>
-struct is_custom_triang_mat_left_product_with_update_avail<
-  Exec, A_t, Tr_t, DiagSt_t, B_t, E_t, C_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(
 	       triangular_matrix_product
@@ -425,17 +423,17 @@ struct is_custom_triang_mat_left_product_with_update_avail<
 		std::declval<C_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_triang_mat_left_product_with_update_avail<
+  Exec, A_t, Tr_t, DiagSt_t, B_t, E_t, C_t
+>
   : std::true_type{};
 
-template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class E_t, class C_t, class = void>
+template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class E_t, class C_t>
 struct is_custom_triang_mat_right_product_with_update_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class E_t, class C_t>
-struct is_custom_triang_mat_right_product_with_update_avail<
-  Exec, A_t, Tr_t, DiagSt_t, B_t, E_t, C_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(
 	       triangular_matrix_product
@@ -448,17 +446,17 @@ struct is_custom_triang_mat_right_product_with_update_avail<
 		std::declval<C_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_triang_mat_right_product_with_update_avail<
+  Exec, A_t, Tr_t, DiagSt_t, B_t, E_t, C_t
+>
   : std::true_type{};
 
-template <class Exec, class A_t, class Tr_t, class DiagSt_t, class C_t, class = void>
+template <class Exec, class A_t, class Tr_t, class DiagSt_t, class C_t>
 struct is_custom_triang_mat_left_product_inplace_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class C_t>
-struct is_custom_triang_mat_left_product_inplace_avail<
-  Exec, A_t, Tr_t, DiagSt_t, C_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(
 	       triangular_matrix_left_product
@@ -469,17 +467,17 @@ struct is_custom_triang_mat_left_product_inplace_avail<
 		std::declval<C_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_triang_mat_left_product_inplace_avail<
+  Exec, A_t, Tr_t, DiagSt_t, C_t
+>
   : std::true_type{};
 
-template <class Exec, class A_t, class Tr_t, class DiagSt_t, class C_t, class = void>
+template <class Exec, class A_t, class Tr_t, class DiagSt_t, class C_t>
 struct is_custom_triang_mat_right_product_inplace_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class C_t>
-struct is_custom_triang_mat_right_product_inplace_avail<
-  Exec, A_t, Tr_t, DiagSt_t, C_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(
 	       triangular_matrix_right_product
@@ -490,17 +488,17 @@ struct is_custom_triang_mat_right_product_inplace_avail<
 		std::declval<C_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_triang_mat_right_product_inplace_avail<
+  Exec, A_t, Tr_t, DiagSt_t, C_t
+>
   : std::true_type{};
 
-template <class Exec, class A_t, class Tr_t, class B_t, class C_t, class = void>
+template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
 struct is_custom_sym_matrix_left_product_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
-struct is_custom_sym_matrix_left_product_avail<
-  Exec, A_t, Tr_t, B_t, C_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(
 	       symmetric_matrix_product
@@ -511,18 +509,18 @@ struct is_custom_sym_matrix_left_product_avail<
 		std::declval<C_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_sym_matrix_left_product_avail<
+  Exec, A_t, Tr_t, B_t, C_t
+>
   : std::true_type{};
 
 
-template <class Exec, class A_t, class Tr_t, class B_t, class C_t, class = void>
+template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
 struct is_custom_sym_matrix_right_product_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
-struct is_custom_sym_matrix_right_product_avail<
-  Exec, A_t, Tr_t, B_t, C_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(
 	       symmetric_matrix_product
@@ -533,17 +531,17 @@ struct is_custom_sym_matrix_right_product_avail<
 		std::declval<C_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_sym_matrix_right_product_avail<
+  Exec, A_t, Tr_t, B_t, C_t
+>
   : std::true_type{};
 
-template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t, class = void>
+template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
 struct is_custom_sym_matrix_left_product_with_update_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
-struct is_custom_sym_matrix_left_product_with_update_avail<
-  Exec, A_t, Tr_t, B_t, E_t, C_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(
 	       symmetric_matrix_product
@@ -555,17 +553,17 @@ struct is_custom_sym_matrix_left_product_with_update_avail<
 		std::declval<C_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_sym_matrix_left_product_with_update_avail<
+  Exec, A_t, Tr_t, B_t, E_t, C_t
+>
   : std::true_type{};
 
-template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t, class = void>
+template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
 struct is_custom_sym_matrix_right_product_with_update_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
-struct is_custom_sym_matrix_right_product_with_update_avail<
-  Exec, A_t, Tr_t, B_t, E_t, C_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(
 	       symmetric_matrix_product
@@ -577,18 +575,18 @@ struct is_custom_sym_matrix_right_product_with_update_avail<
 		std::declval<C_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_sym_matrix_right_product_with_update_avail<
+  Exec, A_t, Tr_t, B_t, E_t, C_t
+>
   : std::true_type{};
 
 
-template <class Exec, class A_t, class Tr_t, class B_t, class C_t, class = void>
+template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
 struct is_custom_herm_matrix_left_product_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
-struct is_custom_herm_matrix_left_product_avail<
-  Exec, A_t, Tr_t, B_t, C_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(
 	       hermitian_matrix_product
@@ -599,17 +597,17 @@ struct is_custom_herm_matrix_left_product_avail<
 		std::declval<C_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_herm_matrix_left_product_avail<
+  Exec, A_t, Tr_t, B_t, C_t
+>
   : std::true_type{};
 
-template <class Exec, class A_t, class Tr_t, class B_t, class C_t, class = void>
+template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
 struct is_custom_herm_matrix_right_product_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
-struct is_custom_herm_matrix_right_product_avail<
-  Exec, A_t, Tr_t, B_t, C_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(
 	       hermitian_matrix_product
@@ -620,18 +618,18 @@ struct is_custom_herm_matrix_right_product_avail<
 		std::declval<C_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_herm_matrix_right_product_avail<
+  Exec, A_t, Tr_t, B_t, C_t
+>
   : std::true_type{};
 
 
-template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t, class = void>
+template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
 struct is_custom_herm_matrix_left_product_with_update_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
-struct is_custom_herm_matrix_left_product_with_update_avail<
-  Exec, A_t, Tr_t, B_t, E_t, C_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(
 	       hermitian_matrix_product
@@ -643,17 +641,17 @@ struct is_custom_herm_matrix_left_product_with_update_avail<
 		std::declval<C_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_herm_matrix_left_product_with_update_avail<
+  Exec, A_t, Tr_t, B_t, E_t, C_t
+>
   : std::true_type{};
 
-template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t, class = void>
+template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
 struct is_custom_herm_matrix_right_product_with_update_avail : std::false_type {};
 
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
-struct is_custom_herm_matrix_right_product_with_update_avail<
-  Exec, A_t, Tr_t, B_t, E_t, C_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(
 	       hermitian_matrix_product
@@ -665,8 +663,10 @@ struct is_custom_herm_matrix_right_product_with_update_avail<
 		std::declval<C_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_herm_matrix_right_product_with_update_avail<
+  Exec, A_t, Tr_t, B_t, E_t, C_t
+>
   : std::true_type{};
 
 
@@ -2489,9 +2489,7 @@ void hermitian_matrix_product(
 }
 
 template <class Exec, class A_t, class B_t, class C_t>
-struct is_custom_matrix_product_avail<
-  Exec, A_t, B_t, C_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(
         matrix_product(
@@ -2515,8 +2513,10 @@ struct is_custom_matrix_product_avail<
           std::declval<C_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_matrix_product_avail<
+  Exec, A_t, B_t, C_t
+>
   : std::true_type{};
 
 } // end namespace linalg

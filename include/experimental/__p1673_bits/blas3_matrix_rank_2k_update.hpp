@@ -24,13 +24,11 @@ namespace linalg {
 
 namespace{
 
-template <class Exec, class A_t, class B_t, class E_t, class C_t, class Tr_t, class = void>
+template <class Exec, class A_t, class B_t, class E_t, class C_t, class Tr_t>
 struct is_custom_sym_mat_rank_2k_update_avail : std::false_type {};
 
 template <class Exec, class A_t, class B_t, class C_t, class Tr_t>
-struct is_custom_sym_mat_rank_2k_update_avail<
-  Exec, A_t, B_t, void, C_t, Tr_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(symmetric_matrix_rank_2k_update(std::declval<Exec>(),
 					       std::declval<A_t>(),
@@ -39,14 +37,14 @@ struct is_custom_sym_mat_rank_2k_update_avail<
 					       std::declval<Tr_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_sym_mat_rank_2k_update_avail<
+  Exec, A_t, B_t, void, C_t, Tr_t
+>
   : std::true_type{};
 
 template <class Exec, class A_t, class B_t, class E_t, class C_t, class Tr_t>
-struct is_custom_sym_mat_rank_2k_update_avail<
-  Exec, A_t, B_t, E_t, C_t, Tr_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(symmetric_matrix_rank_2k_update(std::declval<Exec>(),
 					       std::declval<A_t>(),
@@ -56,17 +54,17 @@ struct is_custom_sym_mat_rank_2k_update_avail<
 					       std::declval<Tr_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_sym_mat_rank_2k_update_avail<
+  Exec, A_t, B_t, E_t, C_t, Tr_t
+>
   : std::true_type{};
 
-template <class Exec, class A_t, class B_t, class E_t, class C_t, class Tr_t, class = void>
+template <class Exec, class A_t, class B_t, class E_t, class C_t, class Tr_t>
 struct is_custom_herm_mat_rank_2k_update_avail : std::false_type {};
 
 template <class Exec, class A_t, class B_t, class C_t, class Tr_t>
-struct is_custom_herm_mat_rank_2k_update_avail<
-  Exec, A_t, B_t, void, C_t, Tr_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(hermitian_matrix_rank_2k_update(std::declval<Exec>(),
 					       std::declval<A_t>(),
@@ -75,14 +73,14 @@ struct is_custom_herm_mat_rank_2k_update_avail<
 					       std::declval<Tr_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_herm_mat_rank_2k_update_avail<
+  Exec, A_t, B_t, void, C_t, Tr_t
+>
   : std::true_type{};
 
 template <class Exec, class A_t, class B_t, class E_t, class C_t, class Tr_t>
-struct is_custom_herm_mat_rank_2k_update_avail<
-  Exec, A_t, B_t, E_t, C_t, Tr_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(hermitian_matrix_rank_2k_update(std::declval<Exec>(),
 					       std::declval<A_t>(),
@@ -92,8 +90,10 @@ struct is_custom_herm_mat_rank_2k_update_avail<
 					       std::declval<Tr_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_herm_mat_rank_2k_update_avail<
+  Exec, A_t, B_t, E_t, C_t, Tr_t
+>
   : std::true_type{};
 
 } // end anonym namespace

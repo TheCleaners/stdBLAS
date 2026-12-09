@@ -57,21 +57,21 @@ void linalg_scale_rank_2(
   }
 }
 
-template <typename Exec, typename Scalar, typename x_t, typename = void>
+template <typename Exec, typename Scalar, typename x_t>
 struct is_custom_scale_avail : std::false_type {};
 
 template <typename Exec, typename Scalar, typename x_t>
-struct is_custom_scale_avail<
-  Exec, Scalar, x_t,
-  std::enable_if_t<
+  requires (
     std::is_void_v<
       decltype(scale(std::declval<Exec>(),
 		     std::declval<Scalar>(),
 		     std::declval<x_t>()))
       >
     && ! impl::is_inline_exec_v<Exec>
-    >
-  >
+  )
+struct is_custom_scale_avail<
+  Exec, Scalar, x_t
+>
   : std::true_type{};
 
 } // end anonymous namespace
