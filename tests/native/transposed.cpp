@@ -360,7 +360,11 @@ namespace {
       }
     }
 
-#if LINALG_HAS_SUBMDSPAN && LINALG_HAS_PADDED_LAYOUTS
+// MSVC 19.52 crashes (C1001, internal compiler error) compiling the Kokkos
+// implementation's submdspan for this call (a fold expression in a static
+// data member, mdspan/impl/submdspan_mapping.hpp), so it is left out there.
+#if LINALG_HAS_SUBMDSPAN && LINALG_HAS_PADDED_LAYOUTS \
+    && !(defined(_MSC_VER) && !defined(__clang__) && !LINALG_MDSPAN_IS_STD)
     constexpr std::size_t subdim = 4;
     const std::pair<std::size_t, std::size_t> sub(0, subdim);
     auto A_sub = submdspan(A, sub, sub);
