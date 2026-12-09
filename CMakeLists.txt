@@ -81,30 +81,6 @@ else()
   endif()
 endif()
 
-find_package(BLAS)
-option(LINALG_ENABLE_BLAS
-  "Assume that we are linking with a BLAS library."
-  ${BLAS_FOUND})
-
-find_package(TBB)
-option(LINALG_ENABLE_TBB
-  "Enable TBB. Default: autodetect TBB installation."
-  ${TBB_FOUND})
-if(LINALG_ENABLE_TBB)
-  find_package(TBB REQUIRED)
-endif()
-
-# The Kokkos Kernels backend (tpl-implementations/) has not been ported to
-# C++23 and namespace stdblas yet: it still targets std::experimental::linalg
-# and mdspan's removed compatibility macros, so it would not compile.
-option(LINALG_ENABLE_KOKKOS
-  "Enable the Kokkos Kernels backend (not yet ported to this C++23 version)." Off)
-if(LINALG_ENABLE_KOKKOS)
-  message(FATAL_ERROR
-    "LINALG_ENABLE_KOKKOS: the Kokkos Kernels backend (tpl-implementations/) "
-    "has not been ported to C++23 and namespace stdblas yet.")
-endif()
-
 ################################################################################
 
 CONFIGURE_FILE(include/experimental/__p1673_bits/linalg_config.h.in
@@ -121,18 +97,6 @@ if(LINALG_MDSPAN_TARGET)
 endif()
 if(LINALG_USE_KOKKOS_MDSPAN)
   target_compile_definitions(linalg INTERFACE LINALG_USE_KOKKOS_MDSPAN)
-endif()
-
-if(LINALG_ENABLE_TBB)
-  target_link_libraries(linalg INTERFACE TBB::tbb)
-endif()
-
-if(LINALG_ENABLE_KOKKOS)
-  target_link_libraries(linalg INTERFACE Kokkos::kokkos)
-  target_link_libraries(linalg INTERFACE Kokkos::kokkoskernels)
-  target_include_directories(linalg INTERFACE
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/tpl-implementations/include>
-  )
 endif()
 
 target_include_directories(linalg INTERFACE

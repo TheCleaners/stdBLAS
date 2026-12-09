@@ -18,6 +18,3 @@ endif()
 
 add_subdirectory(native)
 
-if(LINALG_ENABLE_KOKKOS)
-  add_subdirectory(kokkos-based)
-endif()

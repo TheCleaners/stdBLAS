@@ -47,9 +47,9 @@ The Kokkos implementation has both. The macros `LINALG_HAS_SUBMDSPAN` and
   - GCC 16 and Clang 23 with the Kokkos mdspan implementation
     (`-DLINALG_USE_KOKKOS_MDSPAN=ON`)
 
-Not yet ported: the Kokkos Kernels backend (`tpl-implementations/`,
-`LINALG_ENABLE_KOKKOS`) still targets `std::experimental::linalg` and the
-removed mdspan macros; CMake refuses to enable it until it is ported.
+The library is the C++26 `std::linalg` interface on its own: algorithms
+called with an execution policy accept it, and run the same sequential code
+(an implementation may parallelize them; this one does not).
 
 ## Brief build instructions
 
@@ -65,13 +65,6 @@ removed mdspan macros; CMake refuses to enable it until it is ported.
    - To use the Kokkos mdspan even where `std::mdspan` exists,
      set LINALG_USE_KOKKOS_MDSPAN=ON
    - C++23 is the default; set CMAKE_CXX_STANDARD=26 for C++26.
-   - If you have a BLAS installation, set LINALG_ENABLE_BLAS=ON.
-     BLAS support is currently experimental.
-   - If you have a TBB (Threading Building Blocks) installation
-     and want to use TBB, set LINALG_ENABLE_TBB=ON (and optionally
-     set TBB_DIR to the lib/cmake/TBB subdirectory of your TBB installation,
-     or wherever the TBBConfig.cmake file happens to live).
-     TBB support is currently experimental.
 4. Build and install as usual. Installed, the library is the CMake target
    `stdblas::linalg` (`find_package(LinAlg)`).
 5. If you enabled tests, use "ctest" to run them

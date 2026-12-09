@@ -84,9 +84,6 @@ inline constexpr bool is_linalg_execution_policy_other_than_inline_v =
 } // inline namespace __p1673_version_0
 } // end namespace stdblas
 
-#if defined(LINALG_ENABLE_KOKKOS)
-#include <experimental/__p1673_bits/kokkos-kernels/exec_policy_wrapper_kk.hpp>
-#endif
 
 
 namespace stdblas {

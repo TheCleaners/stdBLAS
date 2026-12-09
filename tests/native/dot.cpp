@@ -1,21 +1,5 @@
 #include "./gtest_fixtures.hpp"
 
-// FIXME (mfh 2022/06/17) Temporarily disable calling the BLAS,
-// to get PR testing workflow running with mdspan tag.
-#if 0
-#ifdef LINALG_ENABLE_BLAS
-extern "C" double ddot_(const int* pN, const double* DX2,
-                        const int* pINCX, const double* DY2,
-                        const int* pINCY);
-
-double ddot_wrapper (const int N, const double* DX,
-                     const int INCX, const double* DY,
-                     const int INCY)
-{
-  return ddot_ (&N, DX, &INCX, DY, &INCY);
-}
-#endif // LINALG_ENABLE_BLAS
-#endif // 0
 
 namespace {
   using LinearAlgebra::dot;
@@ -54,15 +38,6 @@ namespace {
     static_assert( std::is_same_v<std::remove_const_t<decltype(dotResultTwoArg)>, scalar_t> );
     EXPECT_EQ( dotResultTwoArg, expectedDotResult );
 
-// FIXME (mfh 2022/06/17) Temporarily disable calling the BLAS,
-// to get PR testing workflow running with mdspan tag.
-#if 0
-#ifdef LINALG_ENABLE_BLAS
-    const scalar_t blasResult =
-      ddot_wrapper(x.extent(0), x.data(), 1, y.data(), 1);
-    EXPECT_EQ( dotResult, blasResult );
-#endif // LINALG_ENABLE_BLAS
-#endif // 0
 
     const scalar_t conjDotResult = dotc(x, y, scalar_t{});
     EXPECT_EQ( conjDotResult, expectedDotResult );
