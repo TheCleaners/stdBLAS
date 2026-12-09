@@ -21,6 +21,8 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
+namespace impl {
+
 
 namespace {
 
@@ -616,6 +618,8 @@ void triangular_matrix_matrix_right_solve(
 {
   triangular_matrix_matrix_right_solve(A, t, d, B, B);
 }
+
+} // namespace impl
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

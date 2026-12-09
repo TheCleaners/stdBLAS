@@ -24,6 +24,8 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
+namespace impl {
+
 
 namespace detail {
 
@@ -143,6 +145,8 @@ sum_of_squares_result<Scalar> vector_sum_of_squares(
 }
 
 } // end namespace detail
+
+} // namespace impl
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

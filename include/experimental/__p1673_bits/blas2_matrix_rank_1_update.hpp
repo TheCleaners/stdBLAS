@@ -21,6 +21,8 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
+namespace impl {
+
 
 namespace { // (anonymous)
 
@@ -1505,6 +1507,8 @@ void hermitian_matrix_rank_1_update(
 {
   hermitian_matrix_rank_1_update(impl::default_exec_t{}, x, E, A, t);
 }
+
+} // namespace impl
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

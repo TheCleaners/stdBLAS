@@ -21,6 +21,8 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
+namespace impl {
+
 
 namespace {
 
@@ -133,6 +135,8 @@ void scale(const Scalar alpha,
 {
   scale(impl::default_exec_t{}, alpha, x);
 }
+
+} // namespace impl
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

@@ -21,6 +21,7 @@
 #include "mdspan_backend.hpp"
 #include "layout_tags.hpp"
 #include "layout_triangle.hpp"
+#include "linalg_concepts.hpp"
 
 #include <array>
 #include <concepts>
@@ -137,11 +138,6 @@ struct transposed_layout<layout_blas_packed<Triangle, StorageOrder>> {
 };
 template<class NestedLayout>
 struct transposed_layout<layout_transpose<NestedLayout>> { using type = NestedLayout; };
-
-template<class Layout>
-inline constexpr bool is_layout_blas_packed_v = false;
-template<class Triangle, class StorageOrder>
-inline constexpr bool is_layout_blas_packed_v<layout_blas_packed<Triangle, StorageOrder>> = true;
 
 template<class Layout>
 inline constexpr bool is_layout_transpose_v = false;

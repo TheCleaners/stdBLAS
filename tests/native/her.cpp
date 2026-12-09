@@ -143,7 +143,7 @@ namespace {
       mdspan A_plus_x_xH = problem.A_plus_x_xH_view();
       const char what[] = " triangle of A = A + x x^H (upper)";
 
-      hermitian_matrix_rank_1_update(x, A, A, upper_triangle);
+      hermitian_matrix_rank_1_update(1.0, x, A, A, upper_triangle);
 
       for (int row = 0; row < A.extent(0); ++row) {
         // Lower triangle is unchanged.
@@ -274,7 +274,7 @@ namespace {
       mdspan A_plus_x_xH = problem.A_plus_x_xH_view();
       const char what[] = " triangle of A = A + x x^H (lower)";
 
-      hermitian_matrix_rank_1_update(x, A, A, lower_triangle);
+      hermitian_matrix_rank_1_update(1.0, x, A, A, lower_triangle);
 
       for (int row = 0; row < A.extent(0); ++row) {
         // Lower triangle is changed.
@@ -300,7 +300,7 @@ namespace {
       mdspan x_xH = problem.x_xH_view();
       const char what[] = " triangle of A = x x^H (lower)";
 
-      hermitian_matrix_rank_1_update(x, A, lower_triangle);
+      hermitian_matrix_rank_1_update(1.0, x, A, lower_triangle);
       for (int row = 0; row < A.extent(0); ++row) {
         // Lower triangle is changed.
         for (int col = 0; col <= row; ++col) {

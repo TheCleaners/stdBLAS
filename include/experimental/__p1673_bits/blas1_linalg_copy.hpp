@@ -21,6 +21,8 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
+namespace impl {
+
 
 namespace {
 
@@ -170,6 +172,8 @@ void copy(
 {
   copy(impl::default_exec_t(), x, y);
 }
+
+} // namespace impl
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

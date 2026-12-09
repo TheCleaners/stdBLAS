@@ -24,6 +24,8 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
+namespace impl {
+
 
 // For the mathematical description of setup_givens_rotation, see BLAS
 // Standard, Section 2.8.3 ("Generate Transformations"), GEN_GROT.  In
@@ -83,7 +85,7 @@ struct is_custom_apply_givens_rotation_avail<
   : std::true_type{};
 } // end anonymous namespace
 
-namespace impl {
+// (was: namespace impl {)
 
 // The LAPACK xLARTG algorithms, writing c, s and r through references;
 // setup_givens_rotation below returns them as setup_givens_rotation_result.
@@ -395,6 +397,8 @@ setup_givens_rotation(std::complex<Real> a, std::complex<Real> b) noexcept
   return result;
 }
 
+namespace impl {
+
 template<class ElementType1,
 	 class IndexType1,
          ::std::size_t ext1,
@@ -569,6 +573,8 @@ void apply_givens_rotation(
 {
   apply_givens_rotation(impl::default_exec_t{}, x, y, c, s);
 }
+
+} // namespace impl
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

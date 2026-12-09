@@ -26,6 +26,8 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
+namespace impl {
+
 
 namespace
 {
@@ -158,6 +160,8 @@ auto vector_two_norm(
   using return_t = decltype(vector_two_norm_detail::vector_two_norm_return_type_deducer(x));
   return vector_two_norm(exec, x, return_t{});
 }
+
+} // namespace impl
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

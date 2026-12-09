@@ -25,6 +25,8 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
+namespace impl {
+
 
 // begin anonymous namespace
 namespace {
@@ -205,6 +207,8 @@ auto matrix_frob_norm(
   using return_t = decltype(matrix_frob_norm_detail::matrix_frob_norm_return_type_deducer(A));
   return matrix_frob_norm(exec, A, return_t{});
 }
+
+} // namespace impl
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

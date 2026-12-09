@@ -21,6 +21,8 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
+namespace impl {
+
 
 namespace {
 
@@ -229,6 +231,8 @@ void add(
 {
   add(impl::default_exec_t{}, x, y, z);
 }
+
+} // namespace impl
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

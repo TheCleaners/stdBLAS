@@ -23,6 +23,8 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
+namespace impl {
+
 
 // begin anonymous namespace
 namespace {
@@ -274,6 +276,8 @@ auto dotc(
   using return_t = decltype(dot_detail::dot_return_type_deducer(conjugated(v1), v2));
   return dotc(exec, v1, v2, return_t{});
 }
+
+} // namespace impl
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

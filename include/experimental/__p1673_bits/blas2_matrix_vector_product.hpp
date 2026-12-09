@@ -24,6 +24,8 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
+namespace impl {
+
 
 namespace {
 
@@ -224,27 +226,6 @@ struct is_custom_tri_mat_vec_product_with_inplace_avail<
 
 } // end anonymous namespace
 
-namespace impl {
-
-  template<class T>
-  struct is_mdspan {
-    static constexpr bool value = false;
-  };
-
-  template<class ElementType, class Extents, class Layout, class Accessor>
-  struct is_mdspan<mdspan<ElementType, Extents, Layout, Accessor>> {
-    // FIXME (mfh 2022/06/19) not quite enough -- the template
-    // parameters also need to meet mdspan's requirements -- but this
-    // is enough to resolve ambiguity between the overwriting +
-    // ExecutionPolicy matrix_vector_product, and the non-overwriting
-    // + no-ExecutionPolicy matrix_vector_product.
-    static constexpr bool value = true;
-  };
-
-  template<class T>
-  constexpr bool is_mdspan_v = is_mdspan<T>::value;
-
-} // namespace impl
 
 template<class ElementType_A,
          class IndexType_A, ::std::size_t numRows_A,
@@ -1319,6 +1300,8 @@ void triangular_matrix_vector_product(
 {
   triangular_matrix_vector_product(linalg::impl::default_exec_t(), A, t, d, y);
 }
+
+} // namespace impl
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

@@ -151,7 +151,7 @@ namespace {
       mdspan A_plus_x_xT = problem.A_plus_x_xT_view();
       const char what[] = " triangle of A = A + x x^T (upper)";
 
-      symmetric_matrix_rank_1_update(x, A, A, upper_triangle);
+      symmetric_matrix_rank_1_update(1.0, x, A, A, upper_triangle);
 
       for (int row = 0; row < A.extent(0); ++row) {
         // Lower triangle is unchanged.
@@ -282,7 +282,7 @@ namespace {
       mdspan A_plus_x_xT = problem.A_plus_x_xT_view();
       const char what[] = " triangle of A = A + x x^T (lower)";
 
-      symmetric_matrix_rank_1_update(x, A, A, lower_triangle);
+      symmetric_matrix_rank_1_update(1.0, x, A, A, lower_triangle);
 
       for (int row = 0; row < A.extent(0); ++row) {
         // Lower triangle is changed.
@@ -308,7 +308,7 @@ namespace {
       mdspan x_xT = problem.x_xT_view();
       const char what[] = " triangle of A = x x^T (lower)";
 
-      symmetric_matrix_rank_1_update(x, A, lower_triangle);
+      symmetric_matrix_rank_1_update(1.0, x, A, lower_triangle);
       for (int row = 0; row < A.extent(0); ++row) {
         // Lower triangle is changed.
         for (int col = 0; col <= row; ++col) {

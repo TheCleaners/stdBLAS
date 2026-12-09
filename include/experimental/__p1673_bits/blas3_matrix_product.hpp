@@ -24,19 +24,21 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
-
-
 namespace impl {
+
+
+
+// (was: namespace impl {)
 template <class Exec, class A_t, class B_t, class C_t>
 struct is_custom_matrix_product_avail : std::false_type {};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class B_t, class E_t, class C_t>
 struct is_custom_matrix_product_with_update_avail : std::false_type {};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class B_t, class E_t, class C_t>
   requires (
     std::is_void_v<
@@ -54,15 +56,15 @@ struct is_custom_matrix_product_with_update_avail<
   Exec, A_t, B_t, E_t, C_t
 >
   : std::true_type{};
-} // namespace impl
+// (was: end of namespace impl)
 
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class C_t>
 struct is_custom_triang_mat_left_product_avail : std::false_type {};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class C_t>
   requires (
     std::is_void_v<
@@ -81,14 +83,14 @@ struct is_custom_triang_mat_left_product_avail<
   Exec, A_t, Tr_t, DiagSt_t, B_t, C_t
 >
   : std::true_type{};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class C_t>
 struct is_custom_triang_mat_right_product_avail : std::false_type {};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class C_t>
   requires (
     std::is_void_v<
@@ -107,14 +109,14 @@ struct is_custom_triang_mat_right_product_avail<
   Exec, A_t, Tr_t, DiagSt_t, B_t, C_t
 >
   : std::true_type{};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class E_t, class C_t>
 struct is_custom_triang_mat_left_product_with_update_avail : std::false_type {};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class E_t, class C_t>
   requires (
     std::is_void_v<
@@ -134,14 +136,14 @@ struct is_custom_triang_mat_left_product_with_update_avail<
   Exec, A_t, Tr_t, DiagSt_t, B_t, E_t, C_t
 >
   : std::true_type{};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class E_t, class C_t>
 struct is_custom_triang_mat_right_product_with_update_avail : std::false_type {};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class B_t, class E_t, class C_t>
   requires (
     std::is_void_v<
@@ -161,14 +163,14 @@ struct is_custom_triang_mat_right_product_with_update_avail<
   Exec, A_t, Tr_t, DiagSt_t, B_t, E_t, C_t
 >
   : std::true_type{};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class C_t>
 struct is_custom_triang_mat_left_product_inplace_avail : std::false_type {};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class C_t>
   requires (
     std::is_void_v<
@@ -186,14 +188,14 @@ struct is_custom_triang_mat_left_product_inplace_avail<
   Exec, A_t, Tr_t, DiagSt_t, C_t
 >
   : std::true_type{};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class C_t>
 struct is_custom_triang_mat_right_product_inplace_avail : std::false_type {};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class DiagSt_t, class C_t>
   requires (
     std::is_void_v<
@@ -211,14 +213,14 @@ struct is_custom_triang_mat_right_product_inplace_avail<
   Exec, A_t, Tr_t, DiagSt_t, C_t
 >
   : std::true_type{};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
 struct is_custom_sym_matrix_left_product_avail : std::false_type {};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
   requires (
     std::is_void_v<
@@ -236,15 +238,15 @@ struct is_custom_sym_matrix_left_product_avail<
   Exec, A_t, Tr_t, B_t, C_t
 >
   : std::true_type{};
-} // namespace impl
+// (was: end of namespace impl)
 
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
 struct is_custom_sym_matrix_right_product_avail : std::false_type {};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
   requires (
     std::is_void_v<
@@ -262,14 +264,14 @@ struct is_custom_sym_matrix_right_product_avail<
   Exec, A_t, Tr_t, B_t, C_t
 >
   : std::true_type{};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
 struct is_custom_sym_matrix_left_product_with_update_avail : std::false_type {};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
   requires (
     std::is_void_v<
@@ -288,14 +290,14 @@ struct is_custom_sym_matrix_left_product_with_update_avail<
   Exec, A_t, Tr_t, B_t, E_t, C_t
 >
   : std::true_type{};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
 struct is_custom_sym_matrix_right_product_with_update_avail : std::false_type {};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
   requires (
     std::is_void_v<
@@ -314,15 +316,15 @@ struct is_custom_sym_matrix_right_product_with_update_avail<
   Exec, A_t, Tr_t, B_t, E_t, C_t
 >
   : std::true_type{};
-} // namespace impl
+// (was: end of namespace impl)
 
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
 struct is_custom_herm_matrix_left_product_avail : std::false_type {};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
   requires (
     std::is_void_v<
@@ -340,14 +342,14 @@ struct is_custom_herm_matrix_left_product_avail<
   Exec, A_t, Tr_t, B_t, C_t
 >
   : std::true_type{};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
 struct is_custom_herm_matrix_right_product_avail : std::false_type {};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class B_t, class C_t>
   requires (
     std::is_void_v<
@@ -365,15 +367,15 @@ struct is_custom_herm_matrix_right_product_avail<
   Exec, A_t, Tr_t, B_t, C_t
 >
   : std::true_type{};
-} // namespace impl
+// (was: end of namespace impl)
 
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
 struct is_custom_herm_matrix_left_product_with_update_avail : std::false_type {};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
   requires (
     std::is_void_v<
@@ -392,14 +394,14 @@ struct is_custom_herm_matrix_left_product_with_update_avail<
   Exec, A_t, Tr_t, B_t, E_t, C_t
 >
   : std::true_type{};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
 struct is_custom_herm_matrix_right_product_with_update_avail : std::false_type {};
-} // namespace impl
+// (was: end of namespace impl)
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class Tr_t, class B_t, class E_t, class C_t>
   requires (
     std::is_void_v<
@@ -418,7 +420,7 @@ struct is_custom_herm_matrix_right_product_with_update_avail<
   Exec, A_t, Tr_t, B_t, E_t, C_t
 >
   : std::true_type{};
-} // namespace impl
+// (was: end of namespace impl)
 
 
 // Overwriting general matrix-matrix product
@@ -2192,7 +2194,7 @@ void hermitian_matrix_product(
   hermitian_matrix_product(impl::default_exec_t{}, B, A, t, E, C);
 }
 
-namespace impl {
+// (was: namespace impl {)
 template <class Exec, class A_t, class B_t, class C_t>
   requires (
     std::is_void_v<
@@ -2205,7 +2207,7 @@ template <class Exec, class A_t, class B_t, class C_t>
       >
     && ! std::is_same_v< // see #218
       decltype(
-        ::stdblas::linalg::matrix_product(
+        ::stdblas::linalg::impl::matrix_product(
           std::declval<Exec>(),
           std::declval<A_t>(),
           std::declval<B_t>(),
@@ -2223,6 +2225,8 @@ struct is_custom_matrix_product_avail<
   Exec, A_t, B_t, C_t
 >
   : std::true_type{};
+// (was: end of namespace impl)
+
 } // namespace impl
 
 } // end namespace linalg

@@ -23,8 +23,10 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
-
 namespace impl {
+
+
+// (was: namespace impl {)
 
 template<class ElementType_x,
 	 class IndexType_x,
@@ -103,7 +105,7 @@ struct is_custom_vector_swap_elements_avail<
 >
   : std::true_type{};
 
-} // namespace impl
+// (was: end of namespace impl)
 
 template<class ElementType_x,
 	 class IndexType_x,
@@ -177,6 +179,8 @@ void swap_elements(
 {
   swap_elements(impl::default_exec_t{}, x, y);
 }
+
+} // namespace impl
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

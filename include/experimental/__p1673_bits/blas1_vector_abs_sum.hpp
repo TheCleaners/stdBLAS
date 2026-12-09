@@ -24,6 +24,8 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
+namespace impl {
+
 
 namespace
 {
@@ -141,6 +143,8 @@ auto vector_abs_sum(
   using T = typename decltype(x)::value_type;
   return vector_abs_sum(std::forward<ExecutionPolicy>(exec), x, T{});
 }
+
+} // namespace impl
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

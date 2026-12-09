@@ -21,6 +21,8 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
+namespace impl {
+
 
 // begin anonymous namespace
 namespace {
@@ -137,6 +139,8 @@ std::make_unsigned_t<IndexType> vector_idx_abs_max(
 {
   return vector_idx_abs_max(impl::default_exec_t{}, v);
 }
+
+} // namespace impl
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

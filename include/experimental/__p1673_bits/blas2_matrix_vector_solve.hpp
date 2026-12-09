@@ -23,6 +23,8 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
+namespace impl {
+
 
 namespace {
 
@@ -453,6 +455,8 @@ void triangular_matrix_vector_solve(
 {
   triangular_matrix_vector_solve(A, t, d, b, b);
 }
+
+} // namespace impl
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0

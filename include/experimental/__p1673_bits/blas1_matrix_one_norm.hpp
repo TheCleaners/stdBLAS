@@ -24,6 +24,8 @@
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
+namespace impl {
+
 
 // begin anonymous namespace
 namespace {
@@ -178,6 +180,8 @@ auto matrix_one_norm(
   using return_t = decltype(matrix_one_norm_detail::matrix_one_norm_return_type_deducer(A));
   return matrix_one_norm(exec, A, return_t{});
 }
+
+} // namespace impl
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
