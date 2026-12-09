@@ -20,88 +20,77 @@
 
 #include "mdspan_backend.hpp"
 
+#include <concepts>
+#include <cstddef>
+#include <type_traits>
+#include <utility>
+
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
+// [linalg.scaled.scaledaccessor]
 template<class ScalingFactor, class NestedAccessor>
 class scaled_accessor {
 public:
   using element_type =
-    std::add_const_t<decltype(std::declval<ScalingFactor>() * std::declval<typename NestedAccessor::element_type>())>;
+    const decltype(std::declval<ScalingFactor>() *
+                   std::declval<typename NestedAccessor::element_type>());
   using reference = std::remove_const_t<element_type>;
   using data_handle_type = typename NestedAccessor::data_handle_type;
   using offset_policy =
     scaled_accessor<ScalingFactor, typename NestedAccessor::offset_policy>;
 
+private:
+  static_assert(std::is_copy_constructible_v<reference>);
+  static_assert(! std::is_reference_v<element_type>);
+  static_assert(std::semiregular<ScalingFactor>);
+
+public:
   constexpr scaled_accessor() = default;
 
-  template<class OtherScalingFactor,
-    class OtherNestedAccessor>
-    requires (
-      std::is_constructible_v<NestedAccessor, const OtherNestedAccessor&> &&
-      std::is_constructible_v<ScalingFactor, OtherScalingFactor>
-    )
-  explicit(!std::is_convertible_v<OtherNestedAccessor, NestedAccessor>)
-  constexpr scaled_accessor(const scaled_accessor<OtherScalingFactor, OtherNestedAccessor>& other) :
-    scaling_factor_(other.scaling_factor()),
-    nested_accessor_(other.nested_accessor())
+  template<class OtherNestedAccessor>
+    requires (std::is_constructible_v<NestedAccessor, const OtherNestedAccessor&>)
+  constexpr explicit(! std::is_convertible_v<OtherNestedAccessor, NestedAccessor>)
+    scaled_accessor(const scaled_accessor<ScalingFactor, OtherNestedAccessor>& other)
+    : scaling_factor_(other.scaling_factor()),
+      nested_accessor_(other.nested_accessor())
   {}
 
-  constexpr scaled_accessor(const ScalingFactor& s, const NestedAccessor& a) :
-    scaling_factor_(s),
-    nested_accessor_(a)
+  constexpr scaled_accessor(const ScalingFactor& s, const NestedAccessor& a)
+    : scaling_factor_(s), nested_accessor_(a)
   {}
 
-  constexpr reference access(data_handle_type p, ::std::size_t i) const {
-    return scaling_factor_ * typename NestedAccessor::element_type(nested_accessor_.access(p, i));
+  constexpr reference access(data_handle_type p, std::size_t i) const {
+    return scaling_factor_ *
+      typename NestedAccessor::element_type(nested_accessor_.access(p, i));
   }
 
-  typename offset_policy::data_handle_type
-  constexpr offset(data_handle_type p, ::std::size_t i) const {
+  constexpr typename offset_policy::data_handle_type
+  offset(data_handle_type p, std::size_t i) const {
     return nested_accessor_.offset(p, i);
   }
 
-  constexpr NestedAccessor nested_accessor() const noexcept {
-    return nested_accessor_;
-  }
-
-  constexpr ScalingFactor scaling_factor() const noexcept {
-    return scaling_factor_;
-  }
+  constexpr const ScalingFactor& scaling_factor() const noexcept { return scaling_factor_; }
+  constexpr const NestedAccessor& nested_accessor() const noexcept { return nested_accessor_; }
 
 private:
-  ScalingFactor scaling_factor_;
-  NestedAccessor nested_accessor_;
+  ScalingFactor scaling_factor_{};
+  NestedAccessor nested_accessor_{};
 };
 
-namespace impl {
-
+// [linalg.scaled.scaled]
 template<class ScalingFactor,
-         class NestedAccessor>
-using scaled_element_type =
-  std::add_const_t<typename scaled_accessor<ScalingFactor, NestedAccessor>::element_type>;
-
-} // namespace impl
-
-template<class ScalingFactor,
-         class ElementType,
-         class Extents,
-         class Layout,
-         class Accessor>
-mdspan<impl::scaled_element_type<ScalingFactor, Accessor>,
-       Extents,
-       Layout,
-       scaled_accessor<ScalingFactor, Accessor>>
-scaled(ScalingFactor scaling_factor,
-       mdspan<ElementType, Extents, Layout, Accessor> x)
+         class ElementType, class Extents, class Layout, class Accessor>
+constexpr auto scaled(ScalingFactor alpha, mdspan<ElementType, Extents, Layout, Accessor> x)
 {
-  using acc_type = scaled_accessor<ScalingFactor, Accessor>;
-  return {x.data_handle(), x.mapping(), acc_type{scaling_factor, x.accessor()}};
+  using SA = scaled_accessor<ScalingFactor, Accessor>;
+  return mdspan<typename SA::element_type, Extents, Layout, SA>(
+    x.data_handle(), x.mapping(), SA(alpha, x.accessor()));
 }
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
 } // end namespace stdblas
 
-#endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_SCALED_HPP_
+#endif // LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_SCALED_HPP_

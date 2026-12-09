@@ -25,8 +25,9 @@ namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
+// [linalg.conjtransposed]
 template<class ElementType, class Extents, class Layout, class Accessor>
-auto conjugate_transposed(mdspan<ElementType, Extents, Layout, Accessor> a)
+constexpr auto conjugate_transposed(mdspan<ElementType, Extents, Layout, Accessor> a)
 {
   return conjugated(transposed(a));
 }
@@ -35,4 +36,4 @@ auto conjugate_transposed(mdspan<ElementType, Extents, Layout, Accessor> a)
 } // end inline namespace __p1673_version_0
 } // end namespace stdblas
 
-#endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_CONJUGATE_TRANSPOSED_HPP_
+#endif // LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_CONJUGATE_TRANSPOSED_HPP_

@@ -19,86 +19,90 @@
 #define LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_CONJUGATED_HPP_
 
 #include "mdspan_backend.hpp"
+#include "conj_if_needed.hpp"
+
+#include <cstddef>
+#include <type_traits>
+#include <utility>
 
 namespace stdblas {
 inline namespace __p1673_version_0 {
 namespace linalg {
 
+// [linalg.conj.conjugatedaccessor]
 template<class NestedAccessor>
 class conjugated_accessor {
-private:
-  using nested_element_type = typename NestedAccessor::element_type;
-  using nc_result_type = decltype(impl::conj_if_needed(std::declval<nested_element_type>()));
 public:
-  using element_type = std::add_const_t<nc_result_type>;
+  using element_type =
+    const decltype(impl::conj_if_needed(std::declval<typename NestedAccessor::element_type>()));
   using reference = std::remove_const_t<element_type>;
   using data_handle_type = typename NestedAccessor::data_handle_type;
-  using offset_policy =
-    conjugated_accessor<typename NestedAccessor::offset_policy>;
+  using offset_policy = conjugated_accessor<typename NestedAccessor::offset_policy>;
 
+private:
+  static_assert(std::is_copy_constructible_v<reference>);
+  static_assert(! std::is_reference_v<element_type>);
+
+public:
   constexpr conjugated_accessor() = default;
-  constexpr conjugated_accessor(const NestedAccessor& acc) : nested_accessor_(acc) {}
+
+  constexpr conjugated_accessor(const NestedAccessor& acc)
+    : nested_accessor_(acc)
+  {}
 
   template<class OtherNestedAccessor>
-    requires (std::is_convertible_v<NestedAccessor, const OtherNestedAccessor&>)
-  explicit(!std::is_convertible_v<OtherNestedAccessor, NestedAccessor>)
-  constexpr conjugated_accessor(const conjugated_accessor<OtherNestedAccessor>& other)
+    requires (std::is_constructible_v<NestedAccessor, const OtherNestedAccessor&>)
+  constexpr explicit(! std::is_convertible_v<OtherNestedAccessor, NestedAccessor>)
+    conjugated_accessor(const conjugated_accessor<OtherNestedAccessor>& other)
     : nested_accessor_(other.nested_accessor())
   {}
 
-  constexpr reference
-    access(data_handle_type p, ::std::size_t i) const noexcept
-  {
-    return impl::conj_if_needed(nested_element_type(nested_accessor_.access(p, i)));
+  constexpr reference access(data_handle_type p, std::size_t i) const {
+    return impl::conj_if_needed(
+      typename NestedAccessor::element_type(nested_accessor_.access(p, i)));
   }
 
   constexpr typename offset_policy::data_handle_type
-    offset(data_handle_type p, ::std::size_t i) const noexcept
-  {
+  offset(data_handle_type p, std::size_t i) const {
     return nested_accessor_.offset(p, i);
   }
 
-  const NestedAccessor& nested_accessor() const noexcept { return nested_accessor_; }
+  constexpr const NestedAccessor& nested_accessor() const noexcept { return nested_accessor_; }
 
 private:
-  NestedAccessor nested_accessor_;
+  NestedAccessor nested_accessor_{};
 };
 
-template<class ElementType, class Extents, class Layout, class Accessor>
-auto conjugated(mdspan<ElementType, Extents, Layout, Accessor> a)
-{
-  using value_type = typename decltype(a)::value_type;
+namespace impl {
+template<class T>
+inline constexpr bool is_conjugated_accessor_v = false;
+template<class NestedAccessor>
+inline constexpr bool is_conjugated_accessor_v<conjugated_accessor<NestedAccessor>> = true;
+} // namespace impl
 
-  if constexpr (std::is_arithmetic_v<value_type>) {
-    return mdspan<ElementType, Extents, Layout, Accessor>
-      (a.data_handle(), a.mapping(), a.accessor());
+// [linalg.conj.conjugated]
+template<class ElementType, class Extents, class Layout, class Accessor>
+constexpr auto conjugated(mdspan<ElementType, Extents, Layout, Accessor> a)
+{
+  using value_type = std::remove_cvref_t<ElementType>;
+  if constexpr (impl::is_conjugated_accessor_v<Accessor>) {
+    // Conjugating twice gives back the nested accessor.
+    using A = std::remove_cvref_t<decltype(a.accessor().nested_accessor())>;
+    return mdspan<typename A::element_type, Extents, Layout, A>(
+      a.data_handle(), a.mapping(), a.accessor().nested_accessor());
   }
-  else if constexpr (! impl::has_conj<value_type>::value) {
-    return mdspan<ElementType, Extents, Layout, Accessor>
-      (a.data_handle(), a.mapping(), a.accessor());
+  else if constexpr (std::is_arithmetic_v<value_type> || ! impl::has_conj<value_type>::value) {
+    return a;
   }
   else {
-    using return_element_type =
-      typename conjugated_accessor<Accessor>::element_type;
-    using return_accessor_type = conjugated_accessor<Accessor>;
-    return mdspan<return_element_type, Extents, Layout, return_accessor_type>
-      (a.data_handle(), a.mapping(), return_accessor_type(a.accessor()));
+    using A = conjugated_accessor<Accessor>;
+    return mdspan<typename A::element_type, Extents, Layout, A>(
+      a.data_handle(), a.mapping(), A(a.accessor()));
   }
-}
-
-// Conjugation is self-annihilating
-template<class ElementType, class Extents, class Layout, class NestedAccessor>
-auto conjugated(
-  mdspan<ElementType, Extents, Layout, conjugated_accessor<NestedAccessor>> a)
-{
-  using return_element_type = typename NestedAccessor::element_type;
-  using return_accessor_type = NestedAccessor;
-  return mdspan<return_element_type, Extents, Layout, return_accessor_type>
-    (a.data_handle(), a.mapping(), a.accessor().nested_accessor());
 }
 
 } // end namespace linalg
 } // end inline namespace __p1673_version_0
 } // end namespace stdblas
 
-#endif //LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_CONJUGATED_HPP_
+#endif // LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_CONJUGATED_HPP_
