@@ -66,44 +66,18 @@ Scalar matrix_frob_norm(
   mdspan<ElementType, extents<IndexType, numRows, numCols>, Layout, Accessor> A,
   Scalar init)
 {
-  // [linalg.algs.blas1.matfrobnorm]: the square root of |init|^2 plus the
-  // squares of the absolute values of the elements of A.
-  using std::sqrt;
-  using size_type = IndexType;
-  using value_type = typename decltype(A)::value_type;
-
-  if constexpr (std::is_floating_point_v<Scalar> && std::is_floating_point_v<value_type>) {
-    // Rescaling, as in LAPACK's xLASSQ, avoids unwarranted overflow or
-    // underflow: the sum of squares is scale^2 * ssq.
-    Scalar scale = impl::abs_if_needed(init);
-    Scalar ssq = init == Scalar{} ? Scalar{} : Scalar(1.0);
-    for (size_type i = 0; i < A.extent(0); ++i) {
-      for (size_type j = 0; j < A.extent(1); ++j) {
-        const Scalar absaij = impl::abs_if_needed(A[i,j]);
-        if (absaij != Scalar{}) {
-          if (scale < absaij) {
-            const Scalar quotient = scale / absaij;
-            ssq = Scalar(1.0) + ssq * quotient * quotient;
-            scale = absaij;
-          }
-          else {
-            const Scalar quotient = absaij / scale;
-            ssq = ssq + quotient * quotient;
-          }
+  // [linalg.algs.blas1.matfrobnorm]: the square root of the sum of the
+  // square of init and the squares of the absolute values of the
+  // elements of A.
+  using M = decltype(A);
+  return impl::square_sum_norm<Scalar, typename M::value_type, typename M::reference>(
+    init, [&](auto&& f) {
+      for (IndexType i = 0; i < A.extent(0); ++i) {
+        for (IndexType j = 0; j < A.extent(1); ++j) {
+          f(A[i,j]);
         }
       }
-    }
-    return scale * sqrt(ssq);
-  }
-  else {
-    Scalar result = impl::abs_if_needed(init) * impl::abs_if_needed(init);
-    for (size_type i = 0; i < A.extent(0); ++i) {
-      for (size_type j = 0; j < A.extent(1); ++j) {
-        result += impl::abs_if_needed(A[i,j]) * impl::abs_if_needed(A[i,j]);
-      }
-    }
-    return sqrt(result);
-  }
+    });
 }
 
 template<class ExecutionPolicy,
@@ -165,7 +139,8 @@ namespace matrix_frob_norm_detail {
       extents<IndexType, numRows, numCols>,
       Layout,
       Accessor
-    > A) -> decltype( abs(A[0,0]) * abs(A[0,0]) );
+    > A) -> decltype(std::declval<impl::abs_t<typename decltype(A)::value_type>>() *
+                     std::declval<impl::abs_t<typename decltype(A)::value_type>>());
 
 } // namespace matrix_frob_norm_detail
 

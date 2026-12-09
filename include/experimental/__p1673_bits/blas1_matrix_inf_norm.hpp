@@ -66,28 +66,32 @@ Scalar matrix_inf_norm(
   mdspan<ElementType, extents<IndexType, numRows, numCols>, Layout, Accessor> A,
   Scalar init)
 {
-  using std::abs;
-  using std::max;
+  // [linalg.algs.blas1.matinfnorm]: init if there is no row, else the
+  // sum of init and the infinity norm. The norm is formed in the type of
+  // the magnitudes (Scalar may be complex); then init is added.
   using size_type = IndexType;
-
-  // Handle special cases.
-  auto result = init;
+  using V = typename decltype(A)::value_type;
   if (A.extent(0) == 0 || A.extent(1) == 0) {
-    return result;
+    return init;
   }
-  else if(A.extent(0) == size_type(1) && A.extent(1) == size_type(1)) {
-    result += abs(A[0, 0]);
-    return result;
-  }
-
-  for (size_type i = 0; i < A.extent(0); ++i) {
-    auto row_sum = init;
-    for (size_type j = 0; j < A.extent(1); ++j) {
-      row_sum += abs(A[i,j]);
+  auto magnitude = [&](size_type i, size_type j) {
+    return impl::magnitude<Scalar, V>(A[i,j]);
+  };
+  auto row_sum = [&](size_type i) {
+    auto sum = magnitude(i, 0);
+    for (size_type j = 1; j < A.extent(1); ++j) {
+      sum += magnitude(i, j);
     }
-    result = max(row_sum, result);
+    return sum;
+  };
+  auto norm = row_sum(0);
+  for (size_type i = 1; i < A.extent(0); ++i) {
+    auto sum = row_sum(i);
+    if (norm < sum) {
+      norm = std::move(sum);
+    }
   }
-  return result;
+  return static_cast<Scalar>(init + norm);
 }
 
 template<
@@ -145,7 +149,7 @@ namespace matrix_inf_norm_detail {
     class Layout,
     class Accessor>
   auto matrix_inf_norm_return_type_deducer(
-    mdspan<ElementType, extents<IndexType, numRows, numCols>, Layout, Accessor> A) -> decltype(abs(A[0,0]));
+    mdspan<ElementType, extents<IndexType, numRows, numCols>, Layout, Accessor> A) -> impl::abs_t<typename decltype(A)::value_type>;
 
 } // namespace matrix_inf_norm_detail
 

@@ -53,43 +53,35 @@ std::make_unsigned_t<IndexType> vector_idx_abs_max_default_impl(
 {
   using std::abs;
   using value_type = typename decltype(v)::value_type;
-  using magnitude_type =
+  using magnitude_type = std::remove_cvref_t<
     decltype(impl::abs_if_needed(impl::real_if_needed(std::declval<value_type>())) +
-             impl::abs_if_needed(impl::imag_if_needed(std::declval<value_type>())));
+             impl::abs_if_needed(impl::imag_if_needed(std::declval<value_type>())))>;
 
   if (v.extent(0) == 0) {
     return std::numeric_limits<std::make_unsigned_t<IndexType>>::max();
   }
 
-  if constexpr (std::is_arithmetic_v<value_type>) {
-    IndexType maxInd = 0;
-    magnitude_type maxVal = impl::abs_if_needed(v[0]);
-    for (IndexType i = 1; i < v.extent(0); ++i) {
-      if (maxVal < impl::abs_if_needed(v[i])) {
-        maxVal = impl::abs_if_needed(v[i]);
-        maxInd = i;
-      }
+  // Each element is accessed once and its magnitude computed once.
+  auto magnitude = [&](IndexType i) -> magnitude_type {
+    if constexpr (std::is_arithmetic_v<value_type>) {
+      return impl::abs_if_needed(v[i]);
+    } else {
+      auto&& v_i = v[i];
+      using R = decltype(v_i);
+      return impl::abs_if_needed(impl::real_if_needed(static_cast<R&&>(v_i))) +
+             impl::abs_if_needed(impl::imag_if_needed(static_cast<R&&>(v_i)));
     }
-
-    return static_cast<std::make_unsigned_t<IndexType>>(maxInd);
-  }
-  else {
-    IndexType maxInd = 0;
-    magnitude_type maxVal = impl::abs_if_needed(impl::real_if_needed(v[0])) +
-                            impl::abs_if_needed(impl::imag_if_needed(v[0]));
-
-    for (IndexType i = 1; i < v.extent(0); ++i) {
-      magnitude_type val = impl::abs_if_needed(impl::real_if_needed(v[i])) +
-                           impl::abs_if_needed(impl::imag_if_needed(v[i]));
-
-      if (maxVal < val) {
-        maxVal = val;
-        maxInd = i;
-      }
+  };
+  IndexType maxInd = 0;
+  magnitude_type maxVal = magnitude(0);
+  for (IndexType i = 1; i < v.extent(0); ++i) {
+    magnitude_type val = magnitude(i);
+    if (maxVal < val) {
+      maxVal = std::move(val);
+      maxInd = i;
     }
-
-    return static_cast<std::make_unsigned_t<IndexType>>(maxInd);
   }
+  return static_cast<std::make_unsigned_t<IndexType>>(maxInd);
 }
 
 } // end anonymous namespace

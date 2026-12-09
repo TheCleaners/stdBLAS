@@ -51,6 +51,57 @@ The library is the C++26 `std::linalg` interface on its own: algorithms
 called with an execution policy accept it, and run the same sequential code
 (an implementation may parallelize them; this one does not).
 
+## Conformance to C++26 [linalg]
+
+The library follows [linalg] in the C++ working draft
+([cplusplus/draft](https://github.com/cplusplus/draft) as of 2026-12-09,
+which differs from N5050 only in `vector_idx_abs_max` returning `size_type`).
+
+  - The public algorithm declarations, with their constraints and Mandates
+    (as `static_assert`s), are generated from the draft's text:
+    `python3 tools/generate_algorithms.py <draft>/source/numerics.tex >
+    include/experimental/__p1673_bits/linalg_algorithms.hpp`.
+    The generator stops on any clause it cannot translate.
+  - `tests/native/cxx26_conformance.cpp` tests the interface and the
+    semantics the standard specifies (generalized sums, precision of
+    intermediate terms, proxy references, packed layouts, edge cases).
+  - Two independent test suites were also run against it: the [linalg]
+    tests of [libycxx](https://github.com/yrashk/libycxx) (all pass with
+    GCC 16) and of [ccforge](https://github.com/kalcohol/ccforge) (all
+    pass that use only the standard interface and expect only what the
+    standard requires).
+
+Where the draft leaves a choice, or cannot be followed literally:
+
+  - The overloads with a `BinaryDivideOp divide` also require that
+    `BinaryDivideOp` is not an mdspan. Without that, the in-place solve
+    `f(A, t, d, B, divide)` and the out-of-place `f(A, t, d, B, X)` are
+    ambiguous when `X` is a writable mdspan.
+  - `transposed` of a `layout_left_padded` or `layout_right_padded` mdspan
+    with a static `padding_value`: the draft passes the padded stride as
+    the padding argument, which the padded mapping's precondition forbids
+    when they differ. The result has the same stride, built from the
+    extents.
+  - `setup_givens_rotation` for complex arguments returns `r` with the
+    phase of `a` (as LAPACK's xLARTG does). The draft's prose calls `r`
+    the Euclidean norm, which with a real `c` is only possible for a
+    real `a`.
+  - With an execution policy, an exception from element access calls
+    `std::terminate`, as for the parallel algorithms
+    ([algorithms.parallel.exceptions]). With libc++, the standard
+    policies need `-fexperimental-library`; without it the overloads are
+    not declared.
+  - Quality of implementation: each output element is accessed once where
+    the specification evaluates it once (`scale`, `matrix_product`), and
+    the two and Frobenius norms sum the squares in a wider type when one
+    holds them (`long double` on x86), else rescale as LAPACK's xLASSQ.
+
+Removed, as not part of C++26: the Kokkos Kernels and BLAS backends and
+their options, `left_side`/`right_side` and the `Side`-taking
+`triangular_matrix_matrix_solve`, the symmetric and Hermitian rank-1
+and rank-k updates without `alpha`, `conjugated_scalar` and
+`scaled_scalar`, and the customization traits (now internal).
+
 ## Brief build instructions
 
 1. GoogleTest (GTest), to build the tests: an installed one is used if CMake

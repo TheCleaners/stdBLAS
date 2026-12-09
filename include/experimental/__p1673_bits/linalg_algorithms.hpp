@@ -5,12 +5,16 @@
 // exposition-only concepts of [linalg.helpers.concepts], the constraints
 // of [linalg.algs.reqs] and each function's Constraints in the requires
 // clause, and its Mandates as static_assert. Each forwards to the
-// implementation in linalg::impl.
+// implementation in linalg::impl, passing its output mdspans through
+// impl::output_view (element_access.hpp). The overloads with an
+// ExecutionPolicy call it through impl::call_parallel, which is noexcept
+// ([algorithms.parallel.exceptions]).
 
 #ifndef LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_LINALG_ALGORITHMS_HPP_
 #define LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_LINALG_ALGORITHMS_HPP_
 
 #include "linalg_concepts.hpp"
+#include "element_access.hpp"
 
 #include <complex>
 #include <type_traits>
@@ -27,7 +31,7 @@ void apply_givens_rotation(InOutVec1 x, InOutVec2 y, Real c, Real s)
 {
   static_assert(impl::compatible_static_extents<InOutVec1, InOutVec2>(0, 0),
     "[linalg.algs.blas1.givens.rot] Mandates: compatible-static-extents<InOutVec1, InOutVec2>(0, 0) is true");
-  return impl::apply_givens_rotation(x, y, c, s);
+  return impl::apply_givens_rotation(impl::output_view(x), impl::output_view(y), c, s);
 }
 
 template<class ExecutionPolicy, impl::inout_vector InOutVec1, impl::inout_vector InOutVec2, class Real>
@@ -37,7 +41,7 @@ void apply_givens_rotation(ExecutionPolicy&& exec, InOutVec1 x, InOutVec2 y, Rea
 {
   static_assert(impl::compatible_static_extents<InOutVec1, InOutVec2>(0, 0),
     "[linalg.algs.blas1.givens.rot] Mandates: compatible-static-extents<InOutVec1, InOutVec2>(0, 0) is true");
-  return impl::apply_givens_rotation(std::forward<ExecutionPolicy>(exec), x, y, c, s);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::apply_givens_rotation(std::forward<ExecutionPolicy>(exec), impl::output_view(x), impl::output_view(y), c, s); });
 }
 
 template<impl::inout_vector InOutVec1, impl::inout_vector InOutVec2, class Real>
@@ -46,7 +50,7 @@ void apply_givens_rotation(InOutVec1 x, InOutVec2 y, Real c, std::complex<Real> 
 {
   static_assert(impl::compatible_static_extents<InOutVec1, InOutVec2>(0, 0),
     "[linalg.algs.blas1.givens.rot] Mandates: compatible-static-extents<InOutVec1, InOutVec2>(0, 0) is true");
-  return impl::apply_givens_rotation(x, y, c, s);
+  return impl::apply_givens_rotation(impl::output_view(x), impl::output_view(y), c, s);
 }
 
 template<class ExecutionPolicy, impl::inout_vector InOutVec1, impl::inout_vector InOutVec2, class Real>
@@ -56,7 +60,7 @@ void apply_givens_rotation(ExecutionPolicy&& exec, InOutVec1 x, InOutVec2 y, Rea
 {
   static_assert(impl::compatible_static_extents<InOutVec1, InOutVec2>(0, 0),
     "[linalg.algs.blas1.givens.rot] Mandates: compatible-static-extents<InOutVec1, InOutVec2>(0, 0) is true");
-  return impl::apply_givens_rotation(std::forward<ExecutionPolicy>(exec), x, y, c, s);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::apply_givens_rotation(std::forward<ExecutionPolicy>(exec), impl::output_view(x), impl::output_view(y), c, s); });
 }
 
 // [linalg.algs.blas1.swap]
@@ -66,7 +70,7 @@ void swap_elements(InOutObj1 x, InOutObj2 y)
 {
   static_assert(impl::compatible_static_extents_all<InOutObj1, InOutObj2>(),
     "[linalg.algs.blas1.swap] Mandates: For all r in the range [0, x.rank()), compatible-static-extents<InOutObj1, InOutObj2>(r, r) is true");
-  return impl::swap_elements(x, y);
+  return impl::swap_elements(impl::output_view(x), impl::output_view(y));
 }
 
 template<class ExecutionPolicy, impl::inout_object InOutObj1, impl::inout_object InOutObj2>
@@ -76,21 +80,21 @@ void swap_elements(ExecutionPolicy&& exec, InOutObj1 x, InOutObj2 y)
 {
   static_assert(impl::compatible_static_extents_all<InOutObj1, InOutObj2>(),
     "[linalg.algs.blas1.swap] Mandates: For all r in the range [0, x.rank()), compatible-static-extents<InOutObj1, InOutObj2>(r, r) is true");
-  return impl::swap_elements(std::forward<ExecutionPolicy>(exec), x, y);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::swap_elements(std::forward<ExecutionPolicy>(exec), impl::output_view(x), impl::output_view(y)); });
 }
 
 // [linalg.algs.blas1.scal]
 template<impl::scalar Scalar, impl::inout_object InOutObj>
 void scale(Scalar alpha, InOutObj x)
 {
-  return impl::scale(alpha, x);
+  return impl::scale(alpha, impl::output_view(x));
 }
 
 template<class ExecutionPolicy, impl::scalar Scalar, impl::inout_object InOutObj>
   requires impl::is_execution_policy_param_v<ExecutionPolicy>
 void scale(ExecutionPolicy&& exec, Scalar alpha, InOutObj x)
 {
-  return impl::scale(std::forward<ExecutionPolicy>(exec), alpha, x);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::scale(std::forward<ExecutionPolicy>(exec), alpha, impl::output_view(x)); });
 }
 
 // [linalg.algs.blas1.copy]
@@ -100,7 +104,7 @@ void copy(InObj x, OutObj y)
 {
   static_assert(impl::compatible_static_extents_all<InObj, OutObj>(),
     "[linalg.algs.blas1.copy] Mandates: For all r in the range [0, x.rank()), compatible-static-extents<InObj, OutObj>(r, r) is true");
-  return impl::copy(x, y);
+  return impl::copy(x, impl::output_view(y));
 }
 
 template<class ExecutionPolicy, impl::in_object InObj, impl::out_object OutObj>
@@ -110,7 +114,7 @@ void copy(ExecutionPolicy&& exec, InObj x, OutObj y)
 {
   static_assert(impl::compatible_static_extents_all<InObj, OutObj>(),
     "[linalg.algs.blas1.copy] Mandates: For all r in the range [0, x.rank()), compatible-static-extents<InObj, OutObj>(r, r) is true");
-  return impl::copy(std::forward<ExecutionPolicy>(exec), x, y);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::copy(std::forward<ExecutionPolicy>(exec), x, impl::output_view(y)); });
 }
 
 // [linalg.algs.blas1.add]
@@ -120,7 +124,7 @@ void add(InObj1 x, InObj2 y, OutObj z)
 {
   static_assert(impl::possibly_addable<InObj1, InObj2, OutObj>(),
     "[linalg.algs.blas1.add] Mandates: possibly-addable<InObj1, InObj2, OutObj>() is true");
-  return impl::add(x, y, z);
+  return impl::add(x, y, impl::output_view(z));
 }
 
 template<class ExecutionPolicy, impl::in_object InObj1, impl::in_object InObj2, impl::out_object OutObj>
@@ -130,7 +134,7 @@ void add(ExecutionPolicy&& exec, InObj1 x, InObj2 y, OutObj z)
 {
   static_assert(impl::possibly_addable<InObj1, InObj2, OutObj>(),
     "[linalg.algs.blas1.add] Mandates: possibly-addable<InObj1, InObj2, OutObj>() is true");
-  return impl::add(std::forward<ExecutionPolicy>(exec), x, y, z);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::add(std::forward<ExecutionPolicy>(exec), x, y, impl::output_view(z)); });
 }
 
 // [linalg.algs.blas1.dot]
@@ -148,7 +152,7 @@ Scalar dot(ExecutionPolicy&& exec, InVec1 v1, InVec2 v2, Scalar init)
 {
   static_assert(impl::compatible_static_extents<InVec1, InVec2>(0, 0),
     "[linalg.algs.blas1.dot] Mandates: compatible-static-extents<InVec1, InVec2>(0, 0) is true");
-  return impl::dot(std::forward<ExecutionPolicy>(exec), v1, v2, init);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::dot(std::forward<ExecutionPolicy>(exec), v1, v2, init); });
 }
 
 template<impl::in_vector InVec1, impl::in_vector InVec2>
@@ -165,7 +169,7 @@ auto dot(ExecutionPolicy&& exec, InVec1 v1, InVec2 v2)
 {
   static_assert(impl::compatible_static_extents<InVec1, InVec2>(0, 0),
     "[linalg.algs.blas1.dot] Mandates: compatible-static-extents<InVec1, InVec2>(0, 0) is true");
-  return impl::dot(std::forward<ExecutionPolicy>(exec), v1, v2);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::dot(std::forward<ExecutionPolicy>(exec), v1, v2); });
 }
 
 template<impl::in_vector InVec1, impl::in_vector InVec2, impl::scalar Scalar>
@@ -182,7 +186,7 @@ Scalar dotc(ExecutionPolicy&& exec, InVec1 v1, InVec2 v2, Scalar init)
 {
   static_assert(impl::compatible_static_extents<InVec1, InVec2>(0, 0),
     "[linalg.algs.blas1.dot] Mandates: compatible-static-extents<InVec1, InVec2>(0, 0) is true");
-  return impl::dotc(std::forward<ExecutionPolicy>(exec), v1, v2, init);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::dotc(std::forward<ExecutionPolicy>(exec), v1, v2, init); });
 }
 
 template<impl::in_vector InVec1, impl::in_vector InVec2>
@@ -199,7 +203,7 @@ auto dotc(ExecutionPolicy&& exec, InVec1 v1, InVec2 v2)
 {
   static_assert(impl::compatible_static_extents<InVec1, InVec2>(0, 0),
     "[linalg.algs.blas1.dot] Mandates: compatible-static-extents<InVec1, InVec2>(0, 0) is true");
-  return impl::dotc(std::forward<ExecutionPolicy>(exec), v1, v2);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::dotc(std::forward<ExecutionPolicy>(exec), v1, v2); });
 }
 
 // [linalg.algs.blas1.nrm2]
@@ -217,7 +221,7 @@ Scalar vector_two_norm(ExecutionPolicy&& exec, InVec v, Scalar init)
 {
   static_assert(impl::is_floating_point_or_complex_v<typename InVec::value_type> && impl::is_floating_point_or_complex_v<Scalar> && std::is_convertible_v<decltype(impl::abs_if_needed(init) * impl::abs_if_needed(init) + impl::abs_if_needed(std::declval<typename InVec::value_type>()) * impl::abs_if_needed(std::declval<typename InVec::value_type>())), Scalar>,
     "[linalg.algs.blas1.nrm2] Mandates: InVec::value_type and Scalar are either a floating-point type, or a specialization of complex. Let a be abs-if-needed(declval<typename InVec::value_type>()) and let init_abs be abs-if-needed(init). Then, decltype(init_abs * init_abs + a * a) is convertible to Scalar");
-  return impl::vector_two_norm(std::forward<ExecutionPolicy>(exec), v, init);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::vector_two_norm(std::forward<ExecutionPolicy>(exec), v, init); });
 }
 
 template<impl::in_vector InVec>
@@ -230,7 +234,7 @@ template<class ExecutionPolicy, impl::in_vector InVec>
   requires impl::is_execution_policy_param_v<ExecutionPolicy>
 auto vector_two_norm(ExecutionPolicy&& exec, InVec v)
 {
-  return impl::vector_two_norm(std::forward<ExecutionPolicy>(exec), v);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::vector_two_norm(std::forward<ExecutionPolicy>(exec), v); });
 }
 
 // [linalg.algs.blas1.asum]
@@ -248,7 +252,7 @@ Scalar vector_abs_sum(ExecutionPolicy&& exec, InVec v, Scalar init)
 {
   static_assert(std::is_convertible_v<decltype(init + impl::abs_if_needed(impl::real_if_needed(std::declval<typename InVec::value_type>())) + impl::abs_if_needed(impl::imag_if_needed(std::declval<typename InVec::value_type>()))), Scalar>,
     "[linalg.algs.blas1.asum] Mandates: decltype(init + abs-if-needed(real-if-needed(declval<typename InVec::value_type>())) + abs-if-needed(imag-if-needed(declval<typename InVec::value_type>()))) is convertible to Scalar");
-  return impl::vector_abs_sum(std::forward<ExecutionPolicy>(exec), v, init);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::vector_abs_sum(std::forward<ExecutionPolicy>(exec), v, init); });
 }
 
 template<impl::in_vector InVec>
@@ -261,7 +265,7 @@ template<class ExecutionPolicy, impl::in_vector InVec>
   requires impl::is_execution_policy_param_v<ExecutionPolicy>
 auto vector_abs_sum(ExecutionPolicy&& exec, InVec v)
 {
-  return impl::vector_abs_sum(std::forward<ExecutionPolicy>(exec), v);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::vector_abs_sum(std::forward<ExecutionPolicy>(exec), v); });
 }
 
 // [linalg.algs.blas1.iamax]
@@ -279,7 +283,7 @@ typename InVec::size_type vector_idx_abs_max(ExecutionPolicy&& exec, InVec v)
 {
   static_assert(requires { std::declval<decltype(impl::abs_if_needed(impl::real_if_needed(std::declval<typename InVec::value_type>())) + impl::abs_if_needed(impl::imag_if_needed(std::declval<typename InVec::value_type>())))>() < std::declval<decltype(impl::abs_if_needed(impl::real_if_needed(std::declval<typename InVec::value_type>())) + impl::abs_if_needed(impl::imag_if_needed(std::declval<typename InVec::value_type>())))>(); },
     "[linalg.algs.blas1.iamax] Mandates: declval<T>() < declval<T>() is a valid expression");
-  return impl::vector_idx_abs_max(std::forward<ExecutionPolicy>(exec), v);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::vector_idx_abs_max(std::forward<ExecutionPolicy>(exec), v); });
 }
 
 // [linalg.algs.blas1.matfrobnorm]
@@ -297,7 +301,7 @@ Scalar matrix_frob_norm(ExecutionPolicy&& exec, InMat A, Scalar init)
 {
   static_assert(impl::is_floating_point_or_complex_v<typename InMat::value_type> && impl::is_floating_point_or_complex_v<Scalar> && std::is_convertible_v<decltype(impl::abs_if_needed(init) * impl::abs_if_needed(init) + impl::abs_if_needed(std::declval<typename InMat::value_type>()) * impl::abs_if_needed(std::declval<typename InMat::value_type>())), Scalar>,
     "[linalg.algs.blas1.matfrobnorm] Mandates: InMat::value_type and Scalar are either a floating-point type, or a specialization of complex. Let a be abs-if-needed(declval<typename InMat::value_type>()) and let init_abs be abs-if-needed(init). Then, decltype(init_abs * init_abs + a * a) is convertible to Scalar");
-  return impl::matrix_frob_norm(std::forward<ExecutionPolicy>(exec), A, init);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::matrix_frob_norm(std::forward<ExecutionPolicy>(exec), A, init); });
 }
 
 template<impl::in_matrix InMat>
@@ -310,7 +314,7 @@ template<class ExecutionPolicy, impl::in_matrix InMat>
   requires impl::is_execution_policy_param_v<ExecutionPolicy>
 auto matrix_frob_norm(ExecutionPolicy&& exec, InMat A)
 {
-  return impl::matrix_frob_norm(std::forward<ExecutionPolicy>(exec), A);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::matrix_frob_norm(std::forward<ExecutionPolicy>(exec), A); });
 }
 
 // [linalg.algs.blas1.matonenorm]
@@ -328,7 +332,7 @@ Scalar matrix_one_norm(ExecutionPolicy&& exec, InMat A, Scalar init)
 {
   static_assert(std::is_convertible_v<decltype(impl::abs_if_needed(std::declval<typename InMat::value_type>())), Scalar>,
     "[linalg.algs.blas1.matonenorm] Mandates: decltype(abs-if-needed(declval<typename InMat::value_type>())) is convertible to Scalar");
-  return impl::matrix_one_norm(std::forward<ExecutionPolicy>(exec), A, init);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::matrix_one_norm(std::forward<ExecutionPolicy>(exec), A, init); });
 }
 
 template<impl::in_matrix InMat>
@@ -341,7 +345,7 @@ template<class ExecutionPolicy, impl::in_matrix InMat>
   requires impl::is_execution_policy_param_v<ExecutionPolicy>
 auto matrix_one_norm(ExecutionPolicy&& exec, InMat A)
 {
-  return impl::matrix_one_norm(std::forward<ExecutionPolicy>(exec), A);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::matrix_one_norm(std::forward<ExecutionPolicy>(exec), A); });
 }
 
 // [linalg.algs.blas1.matinfnorm]
@@ -359,7 +363,7 @@ Scalar matrix_inf_norm(ExecutionPolicy&& exec, InMat A, Scalar init)
 {
   static_assert(std::is_convertible_v<decltype(impl::abs_if_needed(std::declval<typename InMat::value_type>())), Scalar>,
     "[linalg.algs.blas1.matinfnorm] Mandates: decltype(abs-if-needed(declval<typename InMat::value_type>())) is convertible to Scalar");
-  return impl::matrix_inf_norm(std::forward<ExecutionPolicy>(exec), A, init);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::matrix_inf_norm(std::forward<ExecutionPolicy>(exec), A, init); });
 }
 
 template<impl::in_matrix InMat>
@@ -372,7 +376,7 @@ template<class ExecutionPolicy, impl::in_matrix InMat>
   requires impl::is_execution_policy_param_v<ExecutionPolicy>
 auto matrix_inf_norm(ExecutionPolicy&& exec, InMat A)
 {
-  return impl::matrix_inf_norm(std::forward<ExecutionPolicy>(exec), A);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::matrix_inf_norm(std::forward<ExecutionPolicy>(exec), A); });
 }
 
 // [linalg.algs.blas2.gemv]
@@ -381,7 +385,7 @@ void matrix_vector_product(InMat A, InVec x, OutVec y)
 {
   static_assert(impl::possibly_multipliable<decltype(A), decltype(x), decltype(y)>(),
     "[linalg.algs.blas2.gemv] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
-  return impl::matrix_vector_product(A, x, y);
+  return impl::matrix_vector_product(A, x, impl::output_view(y));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, impl::in_vector InVec, impl::out_vector OutVec>
@@ -390,7 +394,7 @@ void matrix_vector_product(ExecutionPolicy&& exec, InMat A, InVec x, OutVec y)
 {
   static_assert(impl::possibly_multipliable<decltype(A), decltype(x), decltype(y)>(),
     "[linalg.algs.blas2.gemv] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
-  return impl::matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, x, y);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, x, impl::output_view(y)); });
 }
 
 template<impl::in_matrix InMat, impl::in_vector InVec1, impl::in_vector InVec2, impl::out_vector OutVec>
@@ -400,7 +404,7 @@ void matrix_vector_product(InMat A, InVec1 x, InVec2 y, OutVec z)
     "[linalg.algs.blas2.gemv] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
   static_assert(impl::possibly_addable<decltype(y), decltype(y), decltype(z)>(),
     "[linalg.algs.blas2.gemv] Mandates: possibly-addable<decltype(y), decltype(y), decltype(z)>() is true for those overloads that take a z parameter");
-  return impl::matrix_vector_product(A, x, y, z);
+  return impl::matrix_vector_product(A, x, y, impl::output_view(z));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, impl::in_vector InVec1, impl::in_vector InVec2, impl::out_vector OutVec>
@@ -411,7 +415,7 @@ void matrix_vector_product(ExecutionPolicy&& exec, InMat A, InVec1 x, InVec2 y, 
     "[linalg.algs.blas2.gemv] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
   static_assert(impl::possibly_addable<decltype(y), decltype(y), decltype(z)>(),
     "[linalg.algs.blas2.gemv] Mandates: possibly-addable<decltype(y), decltype(y), decltype(z)>() is true for those overloads that take a z parameter");
-  return impl::matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, x, y, z);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, x, y, impl::output_view(z)); });
 }
 
 // [linalg.algs.blas2.symv]
@@ -425,7 +429,7 @@ void symmetric_matrix_vector_product(InMat A, Triangle t, InVec x, OutVec y)
     "[linalg.algs.blas2.symv] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::possibly_multipliable<decltype(A), decltype(x), decltype(y)>(),
     "[linalg.algs.blas2.symv] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
-  return impl::symmetric_matrix_vector_product(A, t, x, y);
+  return impl::symmetric_matrix_vector_product(A, t, x, impl::output_view(y));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, impl::in_vector InVec, impl::out_vector OutVec>
@@ -439,7 +443,7 @@ void symmetric_matrix_vector_product(ExecutionPolicy&& exec, InMat A, Triangle t
     "[linalg.algs.blas2.symv] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::possibly_multipliable<decltype(A), decltype(x), decltype(y)>(),
     "[linalg.algs.blas2.symv] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
-  return impl::symmetric_matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, t, x, y);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::symmetric_matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, t, x, impl::output_view(y)); });
 }
 
 template<impl::in_matrix InMat, class Triangle, impl::in_vector InVec1, impl::in_vector InVec2, impl::out_vector OutVec>
@@ -454,7 +458,7 @@ void symmetric_matrix_vector_product(InMat A, Triangle t, InVec1 x, InVec2 y, Ou
     "[linalg.algs.blas2.symv] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
   static_assert(impl::possibly_addable<decltype(y), decltype(y), decltype(z)>(),
     "[linalg.algs.blas2.symv] Mandates: possibly-addable<decltype(y), decltype(y), decltype(z)>() is true for those overloads that take a z parameter");
-  return impl::symmetric_matrix_vector_product(A, t, x, y, z);
+  return impl::symmetric_matrix_vector_product(A, t, x, y, impl::output_view(z));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, impl::in_vector InVec1, impl::in_vector InVec2, impl::out_vector OutVec>
@@ -470,7 +474,7 @@ void symmetric_matrix_vector_product(ExecutionPolicy&& exec, InMat A, Triangle t
     "[linalg.algs.blas2.symv] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
   static_assert(impl::possibly_addable<decltype(y), decltype(y), decltype(z)>(),
     "[linalg.algs.blas2.symv] Mandates: possibly-addable<decltype(y), decltype(y), decltype(z)>() is true for those overloads that take a z parameter");
-  return impl::symmetric_matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, t, x, y, z);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::symmetric_matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, t, x, y, impl::output_view(z)); });
 }
 
 // [linalg.algs.blas2.hemv]
@@ -484,7 +488,7 @@ void hermitian_matrix_vector_product(InMat A, Triangle t, InVec x, OutVec y)
     "[linalg.algs.blas2.hemv] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::possibly_multipliable<decltype(A), decltype(x), decltype(y)>(),
     "[linalg.algs.blas2.hemv] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
-  return impl::hermitian_matrix_vector_product(A, t, x, y);
+  return impl::hermitian_matrix_vector_product(A, t, x, impl::output_view(y));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, impl::in_vector InVec, impl::out_vector OutVec>
@@ -498,7 +502,7 @@ void hermitian_matrix_vector_product(ExecutionPolicy&& exec, InMat A, Triangle t
     "[linalg.algs.blas2.hemv] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::possibly_multipliable<decltype(A), decltype(x), decltype(y)>(),
     "[linalg.algs.blas2.hemv] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
-  return impl::hermitian_matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, t, x, y);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::hermitian_matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, t, x, impl::output_view(y)); });
 }
 
 template<impl::in_matrix InMat, class Triangle, impl::in_vector InVec1, impl::in_vector InVec2, impl::out_vector OutVec>
@@ -513,7 +517,7 @@ void hermitian_matrix_vector_product(InMat A, Triangle t, InVec1 x, InVec2 y, Ou
     "[linalg.algs.blas2.hemv] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
   static_assert(impl::possibly_addable<decltype(y), decltype(y), decltype(z)>(),
     "[linalg.algs.blas2.hemv] Mandates: possibly-addable<decltype(y), decltype(y), decltype(z)>() is true for those overloads that take a z parameter");
-  return impl::hermitian_matrix_vector_product(A, t, x, y, z);
+  return impl::hermitian_matrix_vector_product(A, t, x, y, impl::output_view(z));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, impl::in_vector InVec1, impl::in_vector InVec2, impl::out_vector OutVec>
@@ -529,7 +533,7 @@ void hermitian_matrix_vector_product(ExecutionPolicy&& exec, InMat A, Triangle t
     "[linalg.algs.blas2.hemv] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
   static_assert(impl::possibly_addable<decltype(y), decltype(y), decltype(z)>(),
     "[linalg.algs.blas2.hemv] Mandates: possibly-addable<decltype(y), decltype(y), decltype(z)>() is true for those overloads that take a z parameter");
-  return impl::hermitian_matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, t, x, y, z);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::hermitian_matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, t, x, y, impl::output_view(z)); });
 }
 
 // [linalg.algs.blas2.trmv]
@@ -546,7 +550,7 @@ void triangular_matrix_vector_product(InMat A, Triangle t, DiagonalStorage d, In
     "[linalg.algs.blas2.trmv] Mandates: compatible-static-extents<decltype(A), decltype(y)>(0, 0) is true");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(x)>(0, 0),
     "[linalg.algs.blas2.trmv] Mandates: compatible-static-extents<decltype(A), decltype(x)>(0, 0) is true for those overloads that take an x parameter");
-  return impl::triangular_matrix_vector_product(A, t, d, x, y);
+  return impl::triangular_matrix_vector_product(A, t, d, x, impl::output_view(y));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::in_vector InVec, impl::out_vector OutVec>
@@ -563,7 +567,7 @@ void triangular_matrix_vector_product(ExecutionPolicy&& exec, InMat A, Triangle 
     "[linalg.algs.blas2.trmv] Mandates: compatible-static-extents<decltype(A), decltype(y)>(0, 0) is true");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(x)>(0, 0),
     "[linalg.algs.blas2.trmv] Mandates: compatible-static-extents<decltype(A), decltype(x)>(0, 0) is true for those overloads that take an x parameter");
-  return impl::triangular_matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, t, d, x, y);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, t, d, x, impl::output_view(y)); });
 }
 
 template<impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::inout_vector InOutVec>
@@ -577,7 +581,7 @@ void triangular_matrix_vector_product(InMat A, Triangle t, DiagonalStorage d, In
     "[linalg.algs.blas2.trmv] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(y)>(0, 0),
     "[linalg.algs.blas2.trmv] Mandates: compatible-static-extents<decltype(A), decltype(y)>(0, 0) is true");
-  return impl::triangular_matrix_vector_product(A, t, d, y);
+  return impl::triangular_matrix_vector_product(A, t, d, impl::output_view(y));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::inout_vector InOutVec>
@@ -592,7 +596,7 @@ void triangular_matrix_vector_product(ExecutionPolicy&& exec, InMat A, Triangle 
     "[linalg.algs.blas2.trmv] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(y)>(0, 0),
     "[linalg.algs.blas2.trmv] Mandates: compatible-static-extents<decltype(A), decltype(y)>(0, 0) is true");
-  return impl::triangular_matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, t, d, y);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, t, d, impl::output_view(y)); });
 }
 
 template<impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::in_vector InVec1, impl::in_vector InVec2, impl::out_vector OutVec>
@@ -610,7 +614,7 @@ void triangular_matrix_vector_product(InMat A, Triangle t, DiagonalStorage d, In
     "[linalg.algs.blas2.trmv] Mandates: compatible-static-extents<decltype(A), decltype(x)>(0, 0) is true for those overloads that take an x parameter");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(z)>(0, 0),
     "[linalg.algs.blas2.trmv] Mandates: compatible-static-extents<decltype(A), decltype(z)>(0, 0) is true for those overloads that take a z parameter");
-  return impl::triangular_matrix_vector_product(A, t, d, x, y, z);
+  return impl::triangular_matrix_vector_product(A, t, d, x, y, impl::output_view(z));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::in_vector InVec1, impl::in_vector InVec2, impl::out_vector OutVec>
@@ -629,7 +633,7 @@ void triangular_matrix_vector_product(ExecutionPolicy&& exec, InMat A, Triangle 
     "[linalg.algs.blas2.trmv] Mandates: compatible-static-extents<decltype(A), decltype(x)>(0, 0) is true for those overloads that take an x parameter");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(z)>(0, 0),
     "[linalg.algs.blas2.trmv] Mandates: compatible-static-extents<decltype(A), decltype(z)>(0, 0) is true for those overloads that take a z parameter");
-  return impl::triangular_matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, t, d, x, y, z);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_vector_product(std::forward<ExecutionPolicy>(exec), A, t, d, x, y, impl::output_view(z)); });
 }
 
 // [linalg.algs.blas2.trsv]
@@ -647,7 +651,7 @@ void triangular_matrix_vector_solve(InMat A, Triangle t, DiagonalStorage d, InVe
     "[linalg.algs.blas2.trsv] Mandates: compatible-static-extents<decltype(A), decltype(b)>(0, 0) is true");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(x)>(0, 0),
     "[linalg.algs.blas2.trsv] Mandates: compatible-static-extents<decltype(A), decltype(x)>(0, 0) is true for those overloads that take an x parameter");
-  return impl::triangular_matrix_vector_solve(A, t, d, b, x, divide);
+  return impl::triangular_matrix_vector_solve(A, t, d, b, impl::output_view(x), divide);
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::in_vector InVec, impl::out_vector OutVec, class BinaryDivideOp>
@@ -665,7 +669,7 @@ void triangular_matrix_vector_solve(ExecutionPolicy&& exec, InMat A, Triangle t,
     "[linalg.algs.blas2.trsv] Mandates: compatible-static-extents<decltype(A), decltype(b)>(0, 0) is true");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(x)>(0, 0),
     "[linalg.algs.blas2.trsv] Mandates: compatible-static-extents<decltype(A), decltype(x)>(0, 0) is true for those overloads that take an x parameter");
-  return impl::triangular_matrix_vector_solve(std::forward<ExecutionPolicy>(exec), A, t, d, b, x, divide);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_vector_solve(std::forward<ExecutionPolicy>(exec), A, t, d, b, impl::output_view(x), divide); });
 }
 
 template<impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::in_vector InVec, impl::out_vector OutVec>
@@ -681,7 +685,7 @@ void triangular_matrix_vector_solve(InMat A, Triangle t, DiagonalStorage d, InVe
     "[linalg.algs.blas2.trsv] Mandates: compatible-static-extents<decltype(A), decltype(b)>(0, 0) is true");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(x)>(0, 0),
     "[linalg.algs.blas2.trsv] Mandates: compatible-static-extents<decltype(A), decltype(x)>(0, 0) is true for those overloads that take an x parameter");
-  return impl::triangular_matrix_vector_solve(A, t, d, b, x);
+  return impl::triangular_matrix_vector_solve(A, t, d, b, impl::output_view(x));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::in_vector InVec, impl::out_vector OutVec>
@@ -698,7 +702,7 @@ void triangular_matrix_vector_solve(ExecutionPolicy&& exec, InMat A, Triangle t,
     "[linalg.algs.blas2.trsv] Mandates: compatible-static-extents<decltype(A), decltype(b)>(0, 0) is true");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(x)>(0, 0),
     "[linalg.algs.blas2.trsv] Mandates: compatible-static-extents<decltype(A), decltype(x)>(0, 0) is true for those overloads that take an x parameter");
-  return impl::triangular_matrix_vector_solve(std::forward<ExecutionPolicy>(exec), A, t, d, b, x);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_vector_solve(std::forward<ExecutionPolicy>(exec), A, t, d, b, impl::output_view(x)); });
 }
 
 template<impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::inout_vector InOutVec, class BinaryDivideOp>
@@ -713,7 +717,7 @@ void triangular_matrix_vector_solve(InMat A, Triangle t, DiagonalStorage d, InOu
     "[linalg.algs.blas2.trsv] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(b)>(0, 0),
     "[linalg.algs.blas2.trsv] Mandates: compatible-static-extents<decltype(A), decltype(b)>(0, 0) is true");
-  return impl::triangular_matrix_vector_solve(A, t, d, b, divide);
+  return impl::triangular_matrix_vector_solve(A, t, d, impl::output_view(b), divide);
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::inout_vector InOutVec, class BinaryDivideOp>
@@ -729,7 +733,7 @@ void triangular_matrix_vector_solve(ExecutionPolicy&& exec, InMat A, Triangle t,
     "[linalg.algs.blas2.trsv] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(b)>(0, 0),
     "[linalg.algs.blas2.trsv] Mandates: compatible-static-extents<decltype(A), decltype(b)>(0, 0) is true");
-  return impl::triangular_matrix_vector_solve(std::forward<ExecutionPolicy>(exec), A, t, d, b, divide);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_vector_solve(std::forward<ExecutionPolicy>(exec), A, t, d, impl::output_view(b), divide); });
 }
 
 template<impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::inout_vector InOutVec>
@@ -743,7 +747,7 @@ void triangular_matrix_vector_solve(InMat A, Triangle t, DiagonalStorage d, InOu
     "[linalg.algs.blas2.trsv] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(b)>(0, 0),
     "[linalg.algs.blas2.trsv] Mandates: compatible-static-extents<decltype(A), decltype(b)>(0, 0) is true");
-  return impl::triangular_matrix_vector_solve(A, t, d, b);
+  return impl::triangular_matrix_vector_solve(A, t, d, impl::output_view(b));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::inout_vector InOutVec>
@@ -758,7 +762,7 @@ void triangular_matrix_vector_solve(ExecutionPolicy&& exec, InMat A, Triangle t,
     "[linalg.algs.blas2.trsv] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(b)>(0, 0),
     "[linalg.algs.blas2.trsv] Mandates: compatible-static-extents<decltype(A), decltype(b)>(0, 0) is true");
-  return impl::triangular_matrix_vector_solve(std::forward<ExecutionPolicy>(exec), A, t, d, b);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_vector_solve(std::forward<ExecutionPolicy>(exec), A, t, d, impl::output_view(b)); });
 }
 
 // [linalg.algs.blas2.rank1]
@@ -767,7 +771,7 @@ void matrix_rank_1_update(InVec1 x, InVec2 y, OutMat A)
 {
   static_assert(impl::possibly_multipliable<OutMat, InVec2, InVec1>(),
     "[linalg.algs.blas2.rank1] Mandates: possibly-multipliable<OutMat, InVec2, InVec1>() is true");
-  return impl::matrix_rank_1_update(x, y, A);
+  return impl::matrix_rank_1_update(x, y, impl::output_view(A));
 }
 
 template<class ExecutionPolicy, impl::in_vector InVec1, impl::in_vector InVec2, impl::out_matrix OutMat>
@@ -776,7 +780,7 @@ void matrix_rank_1_update(ExecutionPolicy&& exec, InVec1 x, InVec2 y, OutMat A)
 {
   static_assert(impl::possibly_multipliable<OutMat, InVec2, InVec1>(),
     "[linalg.algs.blas2.rank1] Mandates: possibly-multipliable<OutMat, InVec2, InVec1>() is true");
-  return impl::matrix_rank_1_update(std::forward<ExecutionPolicy>(exec), x, y, A);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::matrix_rank_1_update(std::forward<ExecutionPolicy>(exec), x, y, impl::output_view(A)); });
 }
 
 template<impl::in_vector InVec1, impl::in_vector InVec2, impl::in_matrix InMat, impl::out_matrix OutMat>
@@ -786,7 +790,7 @@ void matrix_rank_1_update(InVec1 x, InVec2 y, InMat E, OutMat A)
     "[linalg.algs.blas2.rank1] Mandates: possibly-multipliable<OutMat, InVec2, InVec1>() is true");
   static_assert(impl::possibly_addable<OutMat, InMat, OutMat>(),
     "[linalg.algs.blas2.rank1] Mandates: possibly-addable<OutMat, InMat, OutMat>() is true for those overloads with an E parameter");
-  return impl::matrix_rank_1_update(x, y, E, A);
+  return impl::matrix_rank_1_update(x, y, E, impl::output_view(A));
 }
 
 template<class ExecutionPolicy, impl::in_vector InVec1, impl::in_vector InVec2, impl::in_matrix InMat, impl::out_matrix OutMat>
@@ -797,7 +801,7 @@ void matrix_rank_1_update(ExecutionPolicy&& exec, InVec1 x, InVec2 y, InMat E, O
     "[linalg.algs.blas2.rank1] Mandates: possibly-multipliable<OutMat, InVec2, InVec1>() is true");
   static_assert(impl::possibly_addable<OutMat, InMat, OutMat>(),
     "[linalg.algs.blas2.rank1] Mandates: possibly-addable<OutMat, InMat, OutMat>() is true for those overloads with an E parameter");
-  return impl::matrix_rank_1_update(std::forward<ExecutionPolicy>(exec), x, y, E, A);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::matrix_rank_1_update(std::forward<ExecutionPolicy>(exec), x, y, E, impl::output_view(A)); });
 }
 
 template<impl::in_vector InVec1, impl::in_vector InVec2, impl::out_matrix OutMat>
@@ -805,7 +809,7 @@ void matrix_rank_1_update_c(InVec1 x, InVec2 y, OutMat A)
 {
   static_assert(impl::possibly_multipliable<OutMat, InVec2, InVec1>(),
     "[linalg.algs.blas2.rank1] Mandates: possibly-multipliable<OutMat, InVec2, InVec1>() is true");
-  return impl::matrix_rank_1_update_c(x, y, A);
+  return impl::matrix_rank_1_update_c(x, y, impl::output_view(A));
 }
 
 template<class ExecutionPolicy, impl::in_vector InVec1, impl::in_vector InVec2, impl::out_matrix OutMat>
@@ -814,7 +818,7 @@ void matrix_rank_1_update_c(ExecutionPolicy&& exec, InVec1 x, InVec2 y, OutMat A
 {
   static_assert(impl::possibly_multipliable<OutMat, InVec2, InVec1>(),
     "[linalg.algs.blas2.rank1] Mandates: possibly-multipliable<OutMat, InVec2, InVec1>() is true");
-  return impl::matrix_rank_1_update_c(std::forward<ExecutionPolicy>(exec), x, y, A);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::matrix_rank_1_update_c(std::forward<ExecutionPolicy>(exec), x, y, impl::output_view(A)); });
 }
 
 template<impl::in_vector InVec1, impl::in_vector InVec2, impl::in_matrix InMat, impl::out_matrix OutMat>
@@ -824,7 +828,7 @@ void matrix_rank_1_update_c(InVec1 x, InVec2 y, InMat E, OutMat A)
     "[linalg.algs.blas2.rank1] Mandates: possibly-multipliable<OutMat, InVec2, InVec1>() is true");
   static_assert(impl::possibly_addable<OutMat, InMat, OutMat>(),
     "[linalg.algs.blas2.rank1] Mandates: possibly-addable<OutMat, InMat, OutMat>() is true for those overloads with an E parameter");
-  return impl::matrix_rank_1_update_c(x, y, E, A);
+  return impl::matrix_rank_1_update_c(x, y, E, impl::output_view(A));
 }
 
 template<class ExecutionPolicy, impl::in_vector InVec1, impl::in_vector InVec2, impl::in_matrix InMat, impl::out_matrix OutMat>
@@ -835,7 +839,7 @@ void matrix_rank_1_update_c(ExecutionPolicy&& exec, InVec1 x, InVec2 y, InMat E,
     "[linalg.algs.blas2.rank1] Mandates: possibly-multipliable<OutMat, InVec2, InVec1>() is true");
   static_assert(impl::possibly_addable<OutMat, InMat, OutMat>(),
     "[linalg.algs.blas2.rank1] Mandates: possibly-addable<OutMat, InMat, OutMat>() is true for those overloads with an E parameter");
-  return impl::matrix_rank_1_update_c(std::forward<ExecutionPolicy>(exec), x, y, E, A);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::matrix_rank_1_update_c(std::forward<ExecutionPolicy>(exec), x, y, E, impl::output_view(A)); });
 }
 
 // [linalg.algs.blas2.symherrank1]
@@ -849,7 +853,7 @@ void symmetric_matrix_rank_1_update(Scalar alpha, InVec x, OutMat A, Triangle t)
     "[linalg.algs.blas2.symherrank1] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(x)>(0, 0),
     "[linalg.algs.blas2.symherrank1] Mandates: compatible-static-extents<decltype(A), decltype(x)>(0, 0) is true");
-  return impl::symmetric_matrix_rank_1_update(alpha, x, A, t);
+  return impl::symmetric_matrix_rank_1_update(alpha, x, impl::output_view(A), t);
 }
 
 template<class ExecutionPolicy, impl::scalar Scalar, impl::in_vector InVec, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -863,7 +867,7 @@ void symmetric_matrix_rank_1_update(ExecutionPolicy&& exec, Scalar alpha, InVec 
     "[linalg.algs.blas2.symherrank1] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(x)>(0, 0),
     "[linalg.algs.blas2.symherrank1] Mandates: compatible-static-extents<decltype(A), decltype(x)>(0, 0) is true");
-  return impl::symmetric_matrix_rank_1_update(std::forward<ExecutionPolicy>(exec), alpha, x, A, t);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::symmetric_matrix_rank_1_update(std::forward<ExecutionPolicy>(exec), alpha, x, impl::output_view(A), t); });
 }
 
 template<impl::scalar Scalar, impl::in_vector InVec, impl::in_matrix InMat, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -878,7 +882,7 @@ void symmetric_matrix_rank_1_update(Scalar alpha, InVec x, InMat E, OutMat A, Tr
     "[linalg.algs.blas2.symherrank1] Mandates: compatible-static-extents<decltype(A), decltype(x)>(0, 0) is true");
   static_assert(impl::possibly_addable<decltype(A), decltype(E), decltype(A)>(),
     "[linalg.algs.blas2.symherrank1] Mandates: possibly-addable<decltype(A), decltype(E), decltype(A)>() is true for those overloads with an E parameter");
-  return impl::symmetric_matrix_rank_1_update(alpha, x, E, A, t);
+  return impl::symmetric_matrix_rank_1_update(alpha, x, E, impl::output_view(A), t);
 }
 
 template<class ExecutionPolicy, impl::scalar Scalar, impl::in_vector InVec, impl::in_matrix InMat, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -894,7 +898,7 @@ void symmetric_matrix_rank_1_update(ExecutionPolicy&& exec, Scalar alpha, InVec 
     "[linalg.algs.blas2.symherrank1] Mandates: compatible-static-extents<decltype(A), decltype(x)>(0, 0) is true");
   static_assert(impl::possibly_addable<decltype(A), decltype(E), decltype(A)>(),
     "[linalg.algs.blas2.symherrank1] Mandates: possibly-addable<decltype(A), decltype(E), decltype(A)>() is true for those overloads with an E parameter");
-  return impl::symmetric_matrix_rank_1_update(std::forward<ExecutionPolicy>(exec), alpha, x, E, A, t);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::symmetric_matrix_rank_1_update(std::forward<ExecutionPolicy>(exec), alpha, x, E, impl::output_view(A), t); });
 }
 
 template<impl::scalar Scalar, impl::in_vector InVec, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -907,7 +911,7 @@ void hermitian_matrix_rank_1_update(Scalar alpha, InVec x, OutMat A, Triangle t)
     "[linalg.algs.blas2.symherrank1] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(x)>(0, 0),
     "[linalg.algs.blas2.symherrank1] Mandates: compatible-static-extents<decltype(A), decltype(x)>(0, 0) is true");
-  return impl::hermitian_matrix_rank_1_update(alpha, x, A, t);
+  return impl::hermitian_matrix_rank_1_update(alpha, x, impl::output_view(A), t);
 }
 
 template<class ExecutionPolicy, impl::scalar Scalar, impl::in_vector InVec, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -921,7 +925,7 @@ void hermitian_matrix_rank_1_update(ExecutionPolicy&& exec, Scalar alpha, InVec 
     "[linalg.algs.blas2.symherrank1] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::compatible_static_extents<decltype(A), decltype(x)>(0, 0),
     "[linalg.algs.blas2.symherrank1] Mandates: compatible-static-extents<decltype(A), decltype(x)>(0, 0) is true");
-  return impl::hermitian_matrix_rank_1_update(std::forward<ExecutionPolicy>(exec), alpha, x, A, t);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::hermitian_matrix_rank_1_update(std::forward<ExecutionPolicy>(exec), alpha, x, impl::output_view(A), t); });
 }
 
 template<impl::scalar Scalar, impl::in_vector InVec, impl::in_matrix InMat, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -936,7 +940,7 @@ void hermitian_matrix_rank_1_update(Scalar alpha, InVec x, InMat E, OutMat A, Tr
     "[linalg.algs.blas2.symherrank1] Mandates: compatible-static-extents<decltype(A), decltype(x)>(0, 0) is true");
   static_assert(impl::possibly_addable<decltype(A), decltype(E), decltype(A)>(),
     "[linalg.algs.blas2.symherrank1] Mandates: possibly-addable<decltype(A), decltype(E), decltype(A)>() is true for those overloads with an E parameter");
-  return impl::hermitian_matrix_rank_1_update(alpha, x, E, A, t);
+  return impl::hermitian_matrix_rank_1_update(alpha, x, E, impl::output_view(A), t);
 }
 
 template<class ExecutionPolicy, impl::scalar Scalar, impl::in_vector InVec, impl::in_matrix InMat, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -952,7 +956,7 @@ void hermitian_matrix_rank_1_update(ExecutionPolicy&& exec, Scalar alpha, InVec 
     "[linalg.algs.blas2.symherrank1] Mandates: compatible-static-extents<decltype(A), decltype(x)>(0, 0) is true");
   static_assert(impl::possibly_addable<decltype(A), decltype(E), decltype(A)>(),
     "[linalg.algs.blas2.symherrank1] Mandates: possibly-addable<decltype(A), decltype(E), decltype(A)>() is true for those overloads with an E parameter");
-  return impl::hermitian_matrix_rank_1_update(std::forward<ExecutionPolicy>(exec), alpha, x, E, A, t);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::hermitian_matrix_rank_1_update(std::forward<ExecutionPolicy>(exec), alpha, x, E, impl::output_view(A), t); });
 }
 
 // [linalg.algs.blas2.rank2]
@@ -966,7 +970,7 @@ void symmetric_matrix_rank_2_update(InVec1 x, InVec2 y, OutMat A, Triangle t)
     "[linalg.algs.blas2.rank2] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::possibly_multipliable<decltype(A), decltype(x), decltype(y)>(),
     "[linalg.algs.blas2.rank2] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
-  return impl::symmetric_matrix_rank_2_update(x, y, A, t);
+  return impl::symmetric_matrix_rank_2_update(x, y, impl::output_view(A), t);
 }
 
 template<class ExecutionPolicy, impl::in_vector InVec1, impl::in_vector InVec2, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -980,7 +984,7 @@ void symmetric_matrix_rank_2_update(ExecutionPolicy&& exec, InVec1 x, InVec2 y, 
     "[linalg.algs.blas2.rank2] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::possibly_multipliable<decltype(A), decltype(x), decltype(y)>(),
     "[linalg.algs.blas2.rank2] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
-  return impl::symmetric_matrix_rank_2_update(std::forward<ExecutionPolicy>(exec), x, y, A, t);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::symmetric_matrix_rank_2_update(std::forward<ExecutionPolicy>(exec), x, y, impl::output_view(A), t); });
 }
 
 template<impl::in_vector InVec1, impl::in_vector InVec2, impl::in_matrix InMat, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -997,7 +1001,7 @@ void symmetric_matrix_rank_2_update(InVec1 x, InVec2 y, InMat E, OutMat A, Trian
     "[linalg.algs.blas2.rank2] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
   static_assert(impl::possibly_addable<decltype(A), decltype(E), decltype(A)>(),
     "[linalg.algs.blas2.rank2] Mandates: possibly-addable<decltype(A), decltype(E), decltype(A)>() is true for those overloads with an E parameter");
-  return impl::symmetric_matrix_rank_2_update(x, y, E, A, t);
+  return impl::symmetric_matrix_rank_2_update(x, y, E, impl::output_view(A), t);
 }
 
 template<class ExecutionPolicy, impl::in_vector InVec1, impl::in_vector InVec2, impl::in_matrix InMat, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1015,7 +1019,7 @@ void symmetric_matrix_rank_2_update(ExecutionPolicy&& exec, InVec1 x, InVec2 y, 
     "[linalg.algs.blas2.rank2] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
   static_assert(impl::possibly_addable<decltype(A), decltype(E), decltype(A)>(),
     "[linalg.algs.blas2.rank2] Mandates: possibly-addable<decltype(A), decltype(E), decltype(A)>() is true for those overloads with an E parameter");
-  return impl::symmetric_matrix_rank_2_update(std::forward<ExecutionPolicy>(exec), x, y, E, A, t);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::symmetric_matrix_rank_2_update(std::forward<ExecutionPolicy>(exec), x, y, E, impl::output_view(A), t); });
 }
 
 template<impl::in_vector InVec1, impl::in_vector InVec2, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1028,7 +1032,7 @@ void hermitian_matrix_rank_2_update(InVec1 x, InVec2 y, OutMat A, Triangle t)
     "[linalg.algs.blas2.rank2] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::possibly_multipliable<decltype(A), decltype(x), decltype(y)>(),
     "[linalg.algs.blas2.rank2] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
-  return impl::hermitian_matrix_rank_2_update(x, y, A, t);
+  return impl::hermitian_matrix_rank_2_update(x, y, impl::output_view(A), t);
 }
 
 template<class ExecutionPolicy, impl::in_vector InVec1, impl::in_vector InVec2, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1042,7 +1046,7 @@ void hermitian_matrix_rank_2_update(ExecutionPolicy&& exec, InVec1 x, InVec2 y, 
     "[linalg.algs.blas2.rank2] Mandates: compatible-static-extents<decltype(A), decltype(A)>(0, 1) is true");
   static_assert(impl::possibly_multipliable<decltype(A), decltype(x), decltype(y)>(),
     "[linalg.algs.blas2.rank2] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
-  return impl::hermitian_matrix_rank_2_update(std::forward<ExecutionPolicy>(exec), x, y, A, t);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::hermitian_matrix_rank_2_update(std::forward<ExecutionPolicy>(exec), x, y, impl::output_view(A), t); });
 }
 
 template<impl::in_vector InVec1, impl::in_vector InVec2, impl::in_matrix InMat, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1059,7 +1063,7 @@ void hermitian_matrix_rank_2_update(InVec1 x, InVec2 y, InMat E, OutMat A, Trian
     "[linalg.algs.blas2.rank2] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
   static_assert(impl::possibly_addable<decltype(A), decltype(E), decltype(A)>(),
     "[linalg.algs.blas2.rank2] Mandates: possibly-addable<decltype(A), decltype(E), decltype(A)>() is true for those overloads with an E parameter");
-  return impl::hermitian_matrix_rank_2_update(x, y, E, A, t);
+  return impl::hermitian_matrix_rank_2_update(x, y, E, impl::output_view(A), t);
 }
 
 template<class ExecutionPolicy, impl::in_vector InVec1, impl::in_vector InVec2, impl::in_matrix InMat, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1077,7 +1081,7 @@ void hermitian_matrix_rank_2_update(ExecutionPolicy&& exec, InVec1 x, InVec2 y, 
     "[linalg.algs.blas2.rank2] Mandates: possibly-multipliable<decltype(A), decltype(x), decltype(y)>() is true");
   static_assert(impl::possibly_addable<decltype(A), decltype(E), decltype(A)>(),
     "[linalg.algs.blas2.rank2] Mandates: possibly-addable<decltype(A), decltype(E), decltype(A)>() is true for those overloads with an E parameter");
-  return impl::hermitian_matrix_rank_2_update(std::forward<ExecutionPolicy>(exec), x, y, E, A, t);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::hermitian_matrix_rank_2_update(std::forward<ExecutionPolicy>(exec), x, y, E, impl::output_view(A), t); });
 }
 
 // [linalg.algs.blas3.gemm]
@@ -1086,7 +1090,7 @@ void matrix_product(InMat1 A, InMat2 B, OutMat C)
 {
   static_assert(impl::possibly_multipliable<decltype(A), decltype(B), decltype(C)>(),
     "[linalg.algs.blas3.gemm] Mandates: possibly-multipliable<decltype(A), decltype(B), decltype(C)>() is true");
-  return impl::matrix_product(A, B, C);
+  return impl::matrix_product(A, B, impl::output_view(C));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, impl::in_matrix InMat2, impl::out_matrix OutMat>
@@ -1095,7 +1099,7 @@ void matrix_product(ExecutionPolicy&& exec, InMat1 A, InMat2 B, OutMat C)
 {
   static_assert(impl::possibly_multipliable<decltype(A), decltype(B), decltype(C)>(),
     "[linalg.algs.blas3.gemm] Mandates: possibly-multipliable<decltype(A), decltype(B), decltype(C)>() is true");
-  return impl::matrix_product(std::forward<ExecutionPolicy>(exec), A, B, C);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::matrix_product(std::forward<ExecutionPolicy>(exec), A, B, impl::output_view(C)); });
 }
 
 template<impl::in_matrix InMat1, impl::in_matrix InMat2, impl::in_matrix InMat3, impl::out_matrix OutMat>
@@ -1105,7 +1109,7 @@ void matrix_product(InMat1 A, InMat2 B, InMat3 E, OutMat C)
     "[linalg.algs.blas3.gemm] Mandates: possibly-multipliable<decltype(A), decltype(B), decltype(C)>() is true");
   static_assert(impl::possibly_addable<InMat3, InMat3, OutMat>(),
     "[linalg.algs.blas3.gemm] Mandates: possibly-addable<InMat3, InMat3, OutMat>() is true");
-  return impl::matrix_product(A, B, E, C);
+  return impl::matrix_product(A, B, E, impl::output_view(C));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, impl::in_matrix InMat2, impl::in_matrix InMat3, impl::out_matrix OutMat>
@@ -1116,7 +1120,7 @@ void matrix_product(ExecutionPolicy&& exec, InMat1 A, InMat2 B, InMat3 E, OutMat
     "[linalg.algs.blas3.gemm] Mandates: possibly-multipliable<decltype(A), decltype(B), decltype(C)>() is true");
   static_assert(impl::possibly_addable<InMat3, InMat3, OutMat>(),
     "[linalg.algs.blas3.gemm] Mandates: possibly-addable<InMat3, InMat3, OutMat>() is true");
-  return impl::matrix_product(std::forward<ExecutionPolicy>(exec), A, B, E, C);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::matrix_product(std::forward<ExecutionPolicy>(exec), A, B, E, impl::output_view(C)); });
 }
 
 // [linalg.algs.blas3.xxmm]
@@ -1130,7 +1134,7 @@ void symmetric_matrix_product(InMat1 A, Triangle t, InMat2 B, OutMat C)
     "[linalg.algs.blas3.xxmm] Mandates: If InMat1 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat1, InMat1>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat1, InMat1>(0, 1) is true");
-  return impl::symmetric_matrix_product(A, t, B, C);
+  return impl::symmetric_matrix_product(A, t, B, impl::output_view(C));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, class Triangle, impl::in_matrix InMat2, impl::out_matrix OutMat>
@@ -1144,7 +1148,7 @@ void symmetric_matrix_product(ExecutionPolicy&& exec, InMat1 A, Triangle t, InMa
     "[linalg.algs.blas3.xxmm] Mandates: If InMat1 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat1, InMat1>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat1, InMat1>(0, 1) is true");
-  return impl::symmetric_matrix_product(std::forward<ExecutionPolicy>(exec), A, t, B, C);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::symmetric_matrix_product(std::forward<ExecutionPolicy>(exec), A, t, B, impl::output_view(C)); });
 }
 
 template<impl::in_matrix InMat1, class Triangle, impl::in_matrix InMat2, impl::out_matrix OutMat>
@@ -1157,7 +1161,7 @@ void hermitian_matrix_product(InMat1 A, Triangle t, InMat2 B, OutMat C)
     "[linalg.algs.blas3.xxmm] Mandates: If InMat1 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat1, InMat1>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat1, InMat1>(0, 1) is true");
-  return impl::hermitian_matrix_product(A, t, B, C);
+  return impl::hermitian_matrix_product(A, t, B, impl::output_view(C));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, class Triangle, impl::in_matrix InMat2, impl::out_matrix OutMat>
@@ -1171,7 +1175,7 @@ void hermitian_matrix_product(ExecutionPolicy&& exec, InMat1 A, Triangle t, InMa
     "[linalg.algs.blas3.xxmm] Mandates: If InMat1 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat1, InMat1>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat1, InMat1>(0, 1) is true");
-  return impl::hermitian_matrix_product(std::forward<ExecutionPolicy>(exec), A, t, B, C);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::hermitian_matrix_product(std::forward<ExecutionPolicy>(exec), A, t, B, impl::output_view(C)); });
 }
 
 template<impl::in_matrix InMat1, class Triangle, class DiagonalStorage, impl::in_matrix InMat2, impl::out_matrix OutMat>
@@ -1185,7 +1189,7 @@ void triangular_matrix_product(InMat1 A, Triangle t, DiagonalStorage d, InMat2 B
     "[linalg.algs.blas3.xxmm] Mandates: If InMat1 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat1, InMat1>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat1, InMat1>(0, 1) is true");
-  return impl::triangular_matrix_product(A, t, d, B, C);
+  return impl::triangular_matrix_product(A, t, d, B, impl::output_view(C));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, class Triangle, class DiagonalStorage, impl::in_matrix InMat2, impl::out_matrix OutMat>
@@ -1200,7 +1204,7 @@ void triangular_matrix_product(ExecutionPolicy&& exec, InMat1 A, Triangle t, Dia
     "[linalg.algs.blas3.xxmm] Mandates: If InMat1 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat1, InMat1>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat1, InMat1>(0, 1) is true");
-  return impl::triangular_matrix_product(std::forward<ExecutionPolicy>(exec), A, t, d, B, C);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_product(std::forward<ExecutionPolicy>(exec), A, t, d, B, impl::output_view(C)); });
 }
 
 template<impl::in_matrix InMat1, impl::in_matrix InMat2, class Triangle, impl::out_matrix OutMat>
@@ -1213,7 +1217,7 @@ void symmetric_matrix_product(InMat1 A, InMat2 B, Triangle t, OutMat C)
     "[linalg.algs.blas3.xxmm] Mandates: If InMat2 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat2, InMat2>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat2, InMat2>(0, 1) is true");
-  return impl::symmetric_matrix_product(A, B, t, C);
+  return impl::symmetric_matrix_product(A, B, t, impl::output_view(C));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, impl::in_matrix InMat2, class Triangle, impl::out_matrix OutMat>
@@ -1227,7 +1231,7 @@ void symmetric_matrix_product(ExecutionPolicy&& exec, InMat1 A, InMat2 B, Triang
     "[linalg.algs.blas3.xxmm] Mandates: If InMat2 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat2, InMat2>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat2, InMat2>(0, 1) is true");
-  return impl::symmetric_matrix_product(std::forward<ExecutionPolicy>(exec), A, B, t, C);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::symmetric_matrix_product(std::forward<ExecutionPolicy>(exec), A, B, t, impl::output_view(C)); });
 }
 
 template<impl::in_matrix InMat1, impl::in_matrix InMat2, class Triangle, impl::out_matrix OutMat>
@@ -1240,7 +1244,7 @@ void hermitian_matrix_product(InMat1 A, InMat2 B, Triangle t, OutMat C)
     "[linalg.algs.blas3.xxmm] Mandates: If InMat2 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat2, InMat2>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat2, InMat2>(0, 1) is true");
-  return impl::hermitian_matrix_product(A, B, t, C);
+  return impl::hermitian_matrix_product(A, B, t, impl::output_view(C));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, impl::in_matrix InMat2, class Triangle, impl::out_matrix OutMat>
@@ -1254,7 +1258,7 @@ void hermitian_matrix_product(ExecutionPolicy&& exec, InMat1 A, InMat2 B, Triang
     "[linalg.algs.blas3.xxmm] Mandates: If InMat2 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat2, InMat2>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat2, InMat2>(0, 1) is true");
-  return impl::hermitian_matrix_product(std::forward<ExecutionPolicy>(exec), A, B, t, C);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::hermitian_matrix_product(std::forward<ExecutionPolicy>(exec), A, B, t, impl::output_view(C)); });
 }
 
 template<impl::in_matrix InMat1, impl::in_matrix InMat2, class Triangle, class DiagonalStorage, impl::out_matrix OutMat>
@@ -1268,7 +1272,7 @@ void triangular_matrix_product(InMat1 A, InMat2 B, Triangle t, DiagonalStorage d
     "[linalg.algs.blas3.xxmm] Mandates: If InMat2 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat2, InMat2>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat2, InMat2>(0, 1) is true");
-  return impl::triangular_matrix_product(A, B, t, d, C);
+  return impl::triangular_matrix_product(A, B, t, d, impl::output_view(C));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, impl::in_matrix InMat2, class Triangle, class DiagonalStorage, impl::out_matrix OutMat>
@@ -1283,7 +1287,7 @@ void triangular_matrix_product(ExecutionPolicy&& exec, InMat1 A, InMat2 B, Trian
     "[linalg.algs.blas3.xxmm] Mandates: If InMat2 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat2, InMat2>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat2, InMat2>(0, 1) is true");
-  return impl::triangular_matrix_product(std::forward<ExecutionPolicy>(exec), A, B, t, d, C);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_product(std::forward<ExecutionPolicy>(exec), A, B, t, d, impl::output_view(C)); });
 }
 
 template<impl::in_matrix InMat1, class Triangle, impl::in_matrix InMat2, impl::in_matrix InMat3, impl::out_matrix OutMat>
@@ -1298,7 +1302,7 @@ void symmetric_matrix_product(InMat1 A, Triangle t, InMat2 B, InMat3 E, OutMat C
     "[linalg.algs.blas3.xxmm] Mandates: If InMat1 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat1, InMat1>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat1, InMat1>(0, 1) is true");
-  return impl::symmetric_matrix_product(A, t, B, E, C);
+  return impl::symmetric_matrix_product(A, t, B, E, impl::output_view(C));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, class Triangle, impl::in_matrix InMat2, impl::in_matrix InMat3, impl::out_matrix OutMat>
@@ -1314,7 +1318,7 @@ void symmetric_matrix_product(ExecutionPolicy&& exec, InMat1 A, Triangle t, InMa
     "[linalg.algs.blas3.xxmm] Mandates: If InMat1 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat1, InMat1>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat1, InMat1>(0, 1) is true");
-  return impl::symmetric_matrix_product(std::forward<ExecutionPolicy>(exec), A, t, B, E, C);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::symmetric_matrix_product(std::forward<ExecutionPolicy>(exec), A, t, B, E, impl::output_view(C)); });
 }
 
 template<impl::in_matrix InMat1, class Triangle, impl::in_matrix InMat2, impl::in_matrix InMat3, impl::out_matrix OutMat>
@@ -1329,7 +1333,7 @@ void hermitian_matrix_product(InMat1 A, Triangle t, InMat2 B, InMat3 E, OutMat C
     "[linalg.algs.blas3.xxmm] Mandates: If InMat1 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat1, InMat1>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat1, InMat1>(0, 1) is true");
-  return impl::hermitian_matrix_product(A, t, B, E, C);
+  return impl::hermitian_matrix_product(A, t, B, E, impl::output_view(C));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, class Triangle, impl::in_matrix InMat2, impl::in_matrix InMat3, impl::out_matrix OutMat>
@@ -1345,7 +1349,7 @@ void hermitian_matrix_product(ExecutionPolicy&& exec, InMat1 A, Triangle t, InMa
     "[linalg.algs.blas3.xxmm] Mandates: If InMat1 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat1, InMat1>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat1, InMat1>(0, 1) is true");
-  return impl::hermitian_matrix_product(std::forward<ExecutionPolicy>(exec), A, t, B, E, C);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::hermitian_matrix_product(std::forward<ExecutionPolicy>(exec), A, t, B, E, impl::output_view(C)); });
 }
 
 template<impl::in_matrix InMat1, class Triangle, class DiagonalStorage, impl::in_matrix InMat2, impl::in_matrix InMat3, impl::out_matrix OutMat>
@@ -1361,7 +1365,7 @@ void triangular_matrix_product(InMat1 A, Triangle t, DiagonalStorage d, InMat2 B
     "[linalg.algs.blas3.xxmm] Mandates: If InMat1 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat1, InMat1>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat1, InMat1>(0, 1) is true");
-  return impl::triangular_matrix_product(A, t, d, B, E, C);
+  return impl::triangular_matrix_product(A, t, d, B, E, impl::output_view(C));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, class Triangle, class DiagonalStorage, impl::in_matrix InMat2, impl::in_matrix InMat3, impl::out_matrix OutMat>
@@ -1378,7 +1382,7 @@ void triangular_matrix_product(ExecutionPolicy&& exec, InMat1 A, Triangle t, Dia
     "[linalg.algs.blas3.xxmm] Mandates: If InMat1 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat1, InMat1>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat1, InMat1>(0, 1) is true");
-  return impl::triangular_matrix_product(std::forward<ExecutionPolicy>(exec), A, t, d, B, E, C);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_product(std::forward<ExecutionPolicy>(exec), A, t, d, B, E, impl::output_view(C)); });
 }
 
 template<impl::in_matrix InMat1, impl::in_matrix InMat2, class Triangle, impl::in_matrix InMat3, impl::out_matrix OutMat>
@@ -1393,7 +1397,7 @@ void symmetric_matrix_product(InMat1 A, InMat2 B, Triangle t, InMat3 E, OutMat C
     "[linalg.algs.blas3.xxmm] Mandates: If InMat2 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat2, InMat2>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat2, InMat2>(0, 1) is true");
-  return impl::symmetric_matrix_product(A, B, t, E, C);
+  return impl::symmetric_matrix_product(A, B, t, E, impl::output_view(C));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, impl::in_matrix InMat2, class Triangle, impl::in_matrix InMat3, impl::out_matrix OutMat>
@@ -1409,7 +1413,7 @@ void symmetric_matrix_product(ExecutionPolicy&& exec, InMat1 A, InMat2 B, Triang
     "[linalg.algs.blas3.xxmm] Mandates: If InMat2 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat2, InMat2>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat2, InMat2>(0, 1) is true");
-  return impl::symmetric_matrix_product(std::forward<ExecutionPolicy>(exec), A, B, t, E, C);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::symmetric_matrix_product(std::forward<ExecutionPolicy>(exec), A, B, t, E, impl::output_view(C)); });
 }
 
 template<impl::in_matrix InMat1, impl::in_matrix InMat2, class Triangle, impl::in_matrix InMat3, impl::out_matrix OutMat>
@@ -1424,7 +1428,7 @@ void hermitian_matrix_product(InMat1 A, InMat2 B, Triangle t, InMat3 E, OutMat C
     "[linalg.algs.blas3.xxmm] Mandates: If InMat2 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat2, InMat2>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat2, InMat2>(0, 1) is true");
-  return impl::hermitian_matrix_product(A, B, t, E, C);
+  return impl::hermitian_matrix_product(A, B, t, E, impl::output_view(C));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, impl::in_matrix InMat2, class Triangle, impl::in_matrix InMat3, impl::out_matrix OutMat>
@@ -1440,7 +1444,7 @@ void hermitian_matrix_product(ExecutionPolicy&& exec, InMat1 A, InMat2 B, Triang
     "[linalg.algs.blas3.xxmm] Mandates: If InMat2 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat2, InMat2>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat2, InMat2>(0, 1) is true");
-  return impl::hermitian_matrix_product(std::forward<ExecutionPolicy>(exec), A, B, t, E, C);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::hermitian_matrix_product(std::forward<ExecutionPolicy>(exec), A, B, t, E, impl::output_view(C)); });
 }
 
 template<impl::in_matrix InMat1, impl::in_matrix InMat2, class Triangle, class DiagonalStorage, impl::in_matrix InMat3, impl::out_matrix OutMat>
@@ -1456,7 +1460,7 @@ void triangular_matrix_product(InMat1 A, InMat2 B, Triangle t, DiagonalStorage d
     "[linalg.algs.blas3.xxmm] Mandates: If InMat2 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat2, InMat2>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat2, InMat2>(0, 1) is true");
-  return impl::triangular_matrix_product(A, B, t, d, E, C);
+  return impl::triangular_matrix_product(A, B, t, d, E, impl::output_view(C));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, impl::in_matrix InMat2, class Triangle, class DiagonalStorage, impl::in_matrix InMat3, impl::out_matrix OutMat>
@@ -1473,7 +1477,7 @@ void triangular_matrix_product(ExecutionPolicy&& exec, InMat1 A, InMat2 B, Trian
     "[linalg.algs.blas3.xxmm] Mandates: If InMat2 has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::compatible_static_extents<InMat2, InMat2>(0, 1),
     "[linalg.algs.blas3.xxmm] Mandates: compatible-static-extents<InMat2, InMat2>(0, 1) is true");
-  return impl::triangular_matrix_product(std::forward<ExecutionPolicy>(exec), A, B, t, d, E, C);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_product(std::forward<ExecutionPolicy>(exec), A, B, t, d, E, impl::output_view(C)); });
 }
 
 // [linalg.algs.blas3.trmm]
@@ -1488,7 +1492,7 @@ void triangular_matrix_left_product(InMat A, Triangle t, DiagonalStorage d, InOu
     "[linalg.algs.blas3.trmm] Mandates: possibly-multipliable<InMat, InOutMat, InOutMat>() is true");
   static_assert(impl::compatible_static_extents<InMat, InMat>(0, 1),
     "[linalg.algs.blas3.trmm] Mandates: compatible-static-extents<InMat, InMat>(0, 1) is true");
-  return impl::triangular_matrix_left_product(A, t, d, C);
+  return impl::triangular_matrix_left_product(A, t, d, impl::output_view(C));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::inout_matrix InOutMat>
@@ -1503,7 +1507,7 @@ void triangular_matrix_left_product(ExecutionPolicy&& exec, InMat A, Triangle t,
     "[linalg.algs.blas3.trmm] Mandates: possibly-multipliable<InMat, InOutMat, InOutMat>() is true");
   static_assert(impl::compatible_static_extents<InMat, InMat>(0, 1),
     "[linalg.algs.blas3.trmm] Mandates: compatible-static-extents<InMat, InMat>(0, 1) is true");
-  return impl::triangular_matrix_left_product(std::forward<ExecutionPolicy>(exec), A, t, d, C);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_left_product(std::forward<ExecutionPolicy>(exec), A, t, d, impl::output_view(C)); });
 }
 
 template<impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::inout_matrix InOutMat>
@@ -1517,7 +1521,7 @@ void triangular_matrix_right_product(InMat A, Triangle t, DiagonalStorage d, InO
     "[linalg.algs.blas3.trmm] Mandates: possibly-multipliable<InOutMat, InMat, InOutMat>() is true");
   static_assert(impl::compatible_static_extents<InMat, InMat>(0, 1),
     "[linalg.algs.blas3.trmm] Mandates: compatible-static-extents<InMat, InMat>(0, 1) is true");
-  return impl::triangular_matrix_right_product(A, t, d, C);
+  return impl::triangular_matrix_right_product(A, t, d, impl::output_view(C));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::inout_matrix InOutMat>
@@ -1532,7 +1536,7 @@ void triangular_matrix_right_product(ExecutionPolicy&& exec, InMat A, Triangle t
     "[linalg.algs.blas3.trmm] Mandates: possibly-multipliable<InOutMat, InMat, InOutMat>() is true");
   static_assert(impl::compatible_static_extents<InMat, InMat>(0, 1),
     "[linalg.algs.blas3.trmm] Mandates: compatible-static-extents<InMat, InMat>(0, 1) is true");
-  return impl::triangular_matrix_right_product(std::forward<ExecutionPolicy>(exec), A, t, d, C);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_right_product(std::forward<ExecutionPolicy>(exec), A, t, d, impl::output_view(C)); });
 }
 
 // [linalg.algs.blas3.rankk]
@@ -1544,7 +1548,7 @@ void symmetric_matrix_rank_k_update(Scalar alpha, InMat A, OutMat C, Triangle t)
     "[linalg.algs.blas3.rankk] Mandates: If OutMat has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::possibly_multipliable<decltype(A), decltype(transposed(A)), decltype(C)>(),
     "[linalg.algs.blas3.rankk] Mandates: possibly-multipliable<decltype(A), decltype(transposed(A)), decltype(C)>() is true");
-  return impl::symmetric_matrix_rank_k_update(alpha, A, C, t);
+  return impl::symmetric_matrix_rank_k_update(alpha, A, impl::output_view(C), t);
 }
 
 template<class ExecutionPolicy, impl::scalar Scalar, impl::in_matrix InMat, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1556,7 +1560,7 @@ void symmetric_matrix_rank_k_update(ExecutionPolicy&& exec, Scalar alpha, InMat 
     "[linalg.algs.blas3.rankk] Mandates: If OutMat has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::possibly_multipliable<decltype(A), decltype(transposed(A)), decltype(C)>(),
     "[linalg.algs.blas3.rankk] Mandates: possibly-multipliable<decltype(A), decltype(transposed(A)), decltype(C)>() is true");
-  return impl::symmetric_matrix_rank_k_update(std::forward<ExecutionPolicy>(exec), alpha, A, C, t);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::symmetric_matrix_rank_k_update(std::forward<ExecutionPolicy>(exec), alpha, A, impl::output_view(C), t); });
 }
 
 template<impl::scalar Scalar, impl::in_matrix InMat, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1567,7 +1571,7 @@ void hermitian_matrix_rank_k_update(Scalar alpha, InMat A, OutMat C, Triangle t)
     "[linalg.algs.blas3.rankk] Mandates: If OutMat has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::possibly_multipliable<decltype(A), decltype(transposed(A)), decltype(C)>(),
     "[linalg.algs.blas3.rankk] Mandates: possibly-multipliable<decltype(A), decltype(transposed(A)), decltype(C)>() is true");
-  return impl::hermitian_matrix_rank_k_update(alpha, A, C, t);
+  return impl::hermitian_matrix_rank_k_update(alpha, A, impl::output_view(C), t);
 }
 
 template<class ExecutionPolicy, impl::scalar Scalar, impl::in_matrix InMat, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1579,7 +1583,7 @@ void hermitian_matrix_rank_k_update(ExecutionPolicy&& exec, Scalar alpha, InMat 
     "[linalg.algs.blas3.rankk] Mandates: If OutMat has layout_blas_packed layout, then the layout's Triangle template argument has the same type as the function's Triangle template argument");
   static_assert(impl::possibly_multipliable<decltype(A), decltype(transposed(A)), decltype(C)>(),
     "[linalg.algs.blas3.rankk] Mandates: possibly-multipliable<decltype(A), decltype(transposed(A)), decltype(C)>() is true");
-  return impl::hermitian_matrix_rank_k_update(std::forward<ExecutionPolicy>(exec), alpha, A, C, t);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::hermitian_matrix_rank_k_update(std::forward<ExecutionPolicy>(exec), alpha, A, impl::output_view(C), t); });
 }
 
 template<impl::scalar Scalar, impl::in_matrix InMat1, impl::in_matrix InMat2, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1594,7 +1598,7 @@ void symmetric_matrix_rank_k_update(Scalar alpha, InMat1 A, InMat2 E, OutMat C, 
     "[linalg.algs.blas3.rankk] Mandates: possibly-multipliable<decltype(A), decltype(transposed(A)), decltype(C)>() is true");
   static_assert(impl::possibly_addable<decltype(C), decltype(E), decltype(C)>(),
     "[linalg.algs.blas3.rankk] Mandates: possibly-addable<decltype(C), decltype(E), decltype(C)>() is true for those overloads with an E parameter");
-  return impl::symmetric_matrix_rank_k_update(alpha, A, E, C, t);
+  return impl::symmetric_matrix_rank_k_update(alpha, A, E, impl::output_view(C), t);
 }
 
 template<class ExecutionPolicy, impl::scalar Scalar, impl::in_matrix InMat1, impl::in_matrix InMat2, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1610,7 +1614,7 @@ void symmetric_matrix_rank_k_update(ExecutionPolicy&& exec, Scalar alpha, InMat1
     "[linalg.algs.blas3.rankk] Mandates: possibly-multipliable<decltype(A), decltype(transposed(A)), decltype(C)>() is true");
   static_assert(impl::possibly_addable<decltype(C), decltype(E), decltype(C)>(),
     "[linalg.algs.blas3.rankk] Mandates: possibly-addable<decltype(C), decltype(E), decltype(C)>() is true for those overloads with an E parameter");
-  return impl::symmetric_matrix_rank_k_update(std::forward<ExecutionPolicy>(exec), alpha, A, E, C, t);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::symmetric_matrix_rank_k_update(std::forward<ExecutionPolicy>(exec), alpha, A, E, impl::output_view(C), t); });
 }
 
 template<impl::scalar Scalar, impl::in_matrix InMat1, impl::in_matrix InMat2, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1625,7 +1629,7 @@ void hermitian_matrix_rank_k_update(Scalar alpha, InMat1 A, InMat2 E, OutMat C, 
     "[linalg.algs.blas3.rankk] Mandates: possibly-multipliable<decltype(A), decltype(transposed(A)), decltype(C)>() is true");
   static_assert(impl::possibly_addable<decltype(C), decltype(E), decltype(C)>(),
     "[linalg.algs.blas3.rankk] Mandates: possibly-addable<decltype(C), decltype(E), decltype(C)>() is true for those overloads with an E parameter");
-  return impl::hermitian_matrix_rank_k_update(alpha, A, E, C, t);
+  return impl::hermitian_matrix_rank_k_update(alpha, A, E, impl::output_view(C), t);
 }
 
 template<class ExecutionPolicy, impl::scalar Scalar, impl::in_matrix InMat1, impl::in_matrix InMat2, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1641,7 +1645,7 @@ void hermitian_matrix_rank_k_update(ExecutionPolicy&& exec, Scalar alpha, InMat1
     "[linalg.algs.blas3.rankk] Mandates: possibly-multipliable<decltype(A), decltype(transposed(A)), decltype(C)>() is true");
   static_assert(impl::possibly_addable<decltype(C), decltype(E), decltype(C)>(),
     "[linalg.algs.blas3.rankk] Mandates: possibly-addable<decltype(C), decltype(E), decltype(C)>() is true for those overloads with an E parameter");
-  return impl::hermitian_matrix_rank_k_update(std::forward<ExecutionPolicy>(exec), alpha, A, E, C, t);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::hermitian_matrix_rank_k_update(std::forward<ExecutionPolicy>(exec), alpha, A, E, impl::output_view(C), t); });
 }
 
 // [linalg.algs.blas3.rank2k]
@@ -1655,7 +1659,7 @@ void symmetric_matrix_rank_2k_update(InMat1 A, InMat2 B, OutMat C, Triangle t)
     "[linalg.algs.blas3.rank2k] Mandates: possibly-multipliable<decltype(A), decltype(transposed(B)), decltype(C)>() is true");
   static_assert(impl::possibly_multipliable<decltype(B), decltype(transposed(A)), decltype(C)>(),
     "[linalg.algs.blas3.rank2k] Mandates: possibly-multipliable<decltype(B), decltype(transposed(A)), decltype(C)>() is true");
-  return impl::symmetric_matrix_rank_2k_update(A, B, C, t);
+  return impl::symmetric_matrix_rank_2k_update(A, B, impl::output_view(C), t);
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, impl::in_matrix InMat2, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1669,7 +1673,7 @@ void symmetric_matrix_rank_2k_update(ExecutionPolicy&& exec, InMat1 A, InMat2 B,
     "[linalg.algs.blas3.rank2k] Mandates: possibly-multipliable<decltype(A), decltype(transposed(B)), decltype(C)>() is true");
   static_assert(impl::possibly_multipliable<decltype(B), decltype(transposed(A)), decltype(C)>(),
     "[linalg.algs.blas3.rank2k] Mandates: possibly-multipliable<decltype(B), decltype(transposed(A)), decltype(C)>() is true");
-  return impl::symmetric_matrix_rank_2k_update(std::forward<ExecutionPolicy>(exec), A, B, C, t);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::symmetric_matrix_rank_2k_update(std::forward<ExecutionPolicy>(exec), A, B, impl::output_view(C), t); });
 }
 
 template<impl::in_matrix InMat1, impl::in_matrix InMat2, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1682,7 +1686,7 @@ void hermitian_matrix_rank_2k_update(InMat1 A, InMat2 B, OutMat C, Triangle t)
     "[linalg.algs.blas3.rank2k] Mandates: possibly-multipliable<decltype(A), decltype(transposed(B)), decltype(C)>() is true");
   static_assert(impl::possibly_multipliable<decltype(B), decltype(transposed(A)), decltype(C)>(),
     "[linalg.algs.blas3.rank2k] Mandates: possibly-multipliable<decltype(B), decltype(transposed(A)), decltype(C)>() is true");
-  return impl::hermitian_matrix_rank_2k_update(A, B, C, t);
+  return impl::hermitian_matrix_rank_2k_update(A, B, impl::output_view(C), t);
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, impl::in_matrix InMat2, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1696,7 +1700,7 @@ void hermitian_matrix_rank_2k_update(ExecutionPolicy&& exec, InMat1 A, InMat2 B,
     "[linalg.algs.blas3.rank2k] Mandates: possibly-multipliable<decltype(A), decltype(transposed(B)), decltype(C)>() is true");
   static_assert(impl::possibly_multipliable<decltype(B), decltype(transposed(A)), decltype(C)>(),
     "[linalg.algs.blas3.rank2k] Mandates: possibly-multipliable<decltype(B), decltype(transposed(A)), decltype(C)>() is true");
-  return impl::hermitian_matrix_rank_2k_update(std::forward<ExecutionPolicy>(exec), A, B, C, t);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::hermitian_matrix_rank_2k_update(std::forward<ExecutionPolicy>(exec), A, B, impl::output_view(C), t); });
 }
 
 template<impl::in_matrix InMat1, impl::in_matrix InMat2, impl::in_matrix InMat3, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1713,7 +1717,7 @@ void symmetric_matrix_rank_2k_update(InMat1 A, InMat2 B, InMat3 E, OutMat C, Tri
     "[linalg.algs.blas3.rank2k] Mandates: possibly-multipliable<decltype(B), decltype(transposed(A)), decltype(C)>() is true");
   static_assert(impl::possibly_addable<decltype(C), decltype(E), decltype(C)>(),
     "[linalg.algs.blas3.rank2k] Mandates: possibly-addable<decltype(C), decltype(E), decltype(C)>() is true for those overloads with an E parameter");
-  return impl::symmetric_matrix_rank_2k_update(A, B, E, C, t);
+  return impl::symmetric_matrix_rank_2k_update(A, B, E, impl::output_view(C), t);
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, impl::in_matrix InMat2, impl::in_matrix InMat3, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1731,7 +1735,7 @@ void symmetric_matrix_rank_2k_update(ExecutionPolicy&& exec, InMat1 A, InMat2 B,
     "[linalg.algs.blas3.rank2k] Mandates: possibly-multipliable<decltype(B), decltype(transposed(A)), decltype(C)>() is true");
   static_assert(impl::possibly_addable<decltype(C), decltype(E), decltype(C)>(),
     "[linalg.algs.blas3.rank2k] Mandates: possibly-addable<decltype(C), decltype(E), decltype(C)>() is true for those overloads with an E parameter");
-  return impl::symmetric_matrix_rank_2k_update(std::forward<ExecutionPolicy>(exec), A, B, E, C, t);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::symmetric_matrix_rank_2k_update(std::forward<ExecutionPolicy>(exec), A, B, E, impl::output_view(C), t); });
 }
 
 template<impl::in_matrix InMat1, impl::in_matrix InMat2, impl::in_matrix InMat3, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1748,7 +1752,7 @@ void hermitian_matrix_rank_2k_update(InMat1 A, InMat2 B, InMat3 E, OutMat C, Tri
     "[linalg.algs.blas3.rank2k] Mandates: possibly-multipliable<decltype(B), decltype(transposed(A)), decltype(C)>() is true");
   static_assert(impl::possibly_addable<decltype(C), decltype(E), decltype(C)>(),
     "[linalg.algs.blas3.rank2k] Mandates: possibly-addable<decltype(C), decltype(E), decltype(C)>() is true for those overloads with an E parameter");
-  return impl::hermitian_matrix_rank_2k_update(A, B, E, C, t);
+  return impl::hermitian_matrix_rank_2k_update(A, B, E, impl::output_view(C), t);
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, impl::in_matrix InMat2, impl::in_matrix InMat3, impl::possibly_packed_out_matrix OutMat, class Triangle>
@@ -1766,7 +1770,7 @@ void hermitian_matrix_rank_2k_update(ExecutionPolicy&& exec, InMat1 A, InMat2 B,
     "[linalg.algs.blas3.rank2k] Mandates: possibly-multipliable<decltype(B), decltype(transposed(A)), decltype(C)>() is true");
   static_assert(impl::possibly_addable<decltype(C), decltype(E), decltype(C)>(),
     "[linalg.algs.blas3.rank2k] Mandates: possibly-addable<decltype(C), decltype(E), decltype(C)>() is true for those overloads with an E parameter");
-  return impl::hermitian_matrix_rank_2k_update(std::forward<ExecutionPolicy>(exec), A, B, E, C, t);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::hermitian_matrix_rank_2k_update(std::forward<ExecutionPolicy>(exec), A, B, E, impl::output_view(C), t); });
 }
 
 // [linalg.algs.blas3.trsm]
@@ -1782,7 +1786,7 @@ void triangular_matrix_matrix_left_solve(InMat1 A, Triangle t, DiagonalStorage d
     "[linalg.algs.blas3.trsm] Mandates: possibly-multipliable<InMat1, OutMat, InMat2>() is true");
   static_assert(impl::compatible_static_extents<InMat1, InMat1>(0, 1),
     "[linalg.algs.blas3.trsm] Mandates: compatible-static-extents<InMat1, InMat1>(0, 1) is true");
-  return impl::triangular_matrix_matrix_left_solve(A, t, d, B, X, divide);
+  return impl::triangular_matrix_matrix_left_solve(A, t, d, B, impl::output_view(X), divide);
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, class Triangle, class DiagonalStorage, impl::in_matrix InMat2, impl::out_matrix OutMat, class BinaryDivideOp>
@@ -1798,7 +1802,7 @@ void triangular_matrix_matrix_left_solve(ExecutionPolicy&& exec, InMat1 A, Trian
     "[linalg.algs.blas3.trsm] Mandates: possibly-multipliable<InMat1, OutMat, InMat2>() is true");
   static_assert(impl::compatible_static_extents<InMat1, InMat1>(0, 1),
     "[linalg.algs.blas3.trsm] Mandates: compatible-static-extents<InMat1, InMat1>(0, 1) is true");
-  return impl::triangular_matrix_matrix_left_solve(std::forward<ExecutionPolicy>(exec), A, t, d, B, X, divide);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_matrix_left_solve(std::forward<ExecutionPolicy>(exec), A, t, d, B, impl::output_view(X), divide); });
 }
 
 template<impl::in_matrix InMat1, class Triangle, class DiagonalStorage, impl::in_matrix InMat2, impl::out_matrix OutMat>
@@ -1806,7 +1810,7 @@ template<impl::in_matrix InMat1, class Triangle, class DiagonalStorage, impl::in
         && impl::is_diagonal_storage_v<DiagonalStorage>
 void triangular_matrix_matrix_left_solve(InMat1 A, Triangle t, DiagonalStorage d, InMat2 B, OutMat X)
 {
-  return impl::triangular_matrix_matrix_left_solve(A, t, d, B, X);
+  return impl::triangular_matrix_matrix_left_solve(A, t, d, B, impl::output_view(X));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, class Triangle, class DiagonalStorage, impl::in_matrix InMat2, impl::out_matrix OutMat>
@@ -1815,7 +1819,7 @@ template<class ExecutionPolicy, impl::in_matrix InMat1, class Triangle, class Di
         && impl::is_diagonal_storage_v<DiagonalStorage>
 void triangular_matrix_matrix_left_solve(ExecutionPolicy&& exec, InMat1 A, Triangle t, DiagonalStorage d, InMat2 B, OutMat X)
 {
-  return impl::triangular_matrix_matrix_left_solve(std::forward<ExecutionPolicy>(exec), A, t, d, B, X);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_matrix_left_solve(std::forward<ExecutionPolicy>(exec), A, t, d, B, impl::output_view(X)); });
 }
 
 template<impl::in_matrix InMat1, class Triangle, class DiagonalStorage, impl::in_matrix InMat2, impl::out_matrix OutMat, class BinaryDivideOp>
@@ -1830,7 +1834,7 @@ void triangular_matrix_matrix_right_solve(InMat1 A, Triangle t, DiagonalStorage 
     "[linalg.algs.blas3.trsm] Mandates: possibly-multipliable<OutMat, InMat1, InMat2>() is true");
   static_assert(impl::compatible_static_extents<InMat1, InMat1>(0,1),
     "[linalg.algs.blas3.trsm] Mandates: compatible-static-extents<InMat1, InMat1>(0,1) is true");
-  return impl::triangular_matrix_matrix_right_solve(A, t, d, B, X, divide);
+  return impl::triangular_matrix_matrix_right_solve(A, t, d, B, impl::output_view(X), divide);
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, class Triangle, class DiagonalStorage, impl::in_matrix InMat2, impl::out_matrix OutMat, class BinaryDivideOp>
@@ -1846,7 +1850,7 @@ void triangular_matrix_matrix_right_solve(ExecutionPolicy&& exec, InMat1 A, Tria
     "[linalg.algs.blas3.trsm] Mandates: possibly-multipliable<OutMat, InMat1, InMat2>() is true");
   static_assert(impl::compatible_static_extents<InMat1, InMat1>(0,1),
     "[linalg.algs.blas3.trsm] Mandates: compatible-static-extents<InMat1, InMat1>(0,1) is true");
-  return impl::triangular_matrix_matrix_right_solve(std::forward<ExecutionPolicy>(exec), A, t, d, B, X, divide);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_matrix_right_solve(std::forward<ExecutionPolicy>(exec), A, t, d, B, impl::output_view(X), divide); });
 }
 
 template<impl::in_matrix InMat1, class Triangle, class DiagonalStorage, impl::in_matrix InMat2, impl::out_matrix OutMat>
@@ -1854,7 +1858,7 @@ template<impl::in_matrix InMat1, class Triangle, class DiagonalStorage, impl::in
         && impl::is_diagonal_storage_v<DiagonalStorage>
 void triangular_matrix_matrix_right_solve(InMat1 A, Triangle t, DiagonalStorage d, InMat2 B, OutMat X)
 {
-  return impl::triangular_matrix_matrix_right_solve(A, t, d, B, X);
+  return impl::triangular_matrix_matrix_right_solve(A, t, d, B, impl::output_view(X));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat1, class Triangle, class DiagonalStorage, impl::in_matrix InMat2, impl::out_matrix OutMat>
@@ -1863,7 +1867,7 @@ template<class ExecutionPolicy, impl::in_matrix InMat1, class Triangle, class Di
         && impl::is_diagonal_storage_v<DiagonalStorage>
 void triangular_matrix_matrix_right_solve(ExecutionPolicy&& exec, InMat1 A, Triangle t, DiagonalStorage d, InMat2 B, OutMat X)
 {
-  return impl::triangular_matrix_matrix_right_solve(std::forward<ExecutionPolicy>(exec), A, t, d, B, X);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_matrix_right_solve(std::forward<ExecutionPolicy>(exec), A, t, d, B, impl::output_view(X)); });
 }
 
 // [linalg.algs.blas3.inplacetrsm]
@@ -1879,7 +1883,7 @@ void triangular_matrix_matrix_left_solve(InMat A, Triangle t, DiagonalStorage d,
     "[linalg.algs.blas3.inplacetrsm] Mandates: possibly-multipliable<InMat, InOutMat, InOutMat>() is true");
   static_assert(impl::compatible_static_extents<InMat, InMat>(0, 1),
     "[linalg.algs.blas3.inplacetrsm] Mandates: compatible-static-extents<InMat, InMat>(0, 1) is true");
-  return impl::triangular_matrix_matrix_left_solve(A, t, d, B, divide);
+  return impl::triangular_matrix_matrix_left_solve(A, t, d, impl::output_view(B), divide);
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::inout_matrix InOutMat, class BinaryDivideOp>
@@ -1895,7 +1899,7 @@ void triangular_matrix_matrix_left_solve(ExecutionPolicy&& exec, InMat A, Triang
     "[linalg.algs.blas3.inplacetrsm] Mandates: possibly-multipliable<InMat, InOutMat, InOutMat>() is true");
   static_assert(impl::compatible_static_extents<InMat, InMat>(0, 1),
     "[linalg.algs.blas3.inplacetrsm] Mandates: compatible-static-extents<InMat, InMat>(0, 1) is true");
-  return impl::triangular_matrix_matrix_left_solve(std::forward<ExecutionPolicy>(exec), A, t, d, B, divide);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_matrix_left_solve(std::forward<ExecutionPolicy>(exec), A, t, d, impl::output_view(B), divide); });
 }
 
 template<impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::inout_matrix InOutMat>
@@ -1903,7 +1907,7 @@ template<impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::ino
         && impl::is_diagonal_storage_v<DiagonalStorage>
 void triangular_matrix_matrix_left_solve(InMat A, Triangle t, DiagonalStorage d, InOutMat B)
 {
-  return impl::triangular_matrix_matrix_left_solve(A, t, d, B);
+  return impl::triangular_matrix_matrix_left_solve(A, t, d, impl::output_view(B));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::inout_matrix InOutMat>
@@ -1912,7 +1916,7 @@ template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, class Dia
         && impl::is_diagonal_storage_v<DiagonalStorage>
 void triangular_matrix_matrix_left_solve(ExecutionPolicy&& exec, InMat A, Triangle t, DiagonalStorage d, InOutMat B)
 {
-  return impl::triangular_matrix_matrix_left_solve(std::forward<ExecutionPolicy>(exec), A, t, d, B);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_matrix_left_solve(std::forward<ExecutionPolicy>(exec), A, t, d, impl::output_view(B)); });
 }
 
 template<impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::inout_matrix InOutMat, class BinaryDivideOp>
@@ -1927,7 +1931,7 @@ void triangular_matrix_matrix_right_solve(InMat A, Triangle t, DiagonalStorage d
     "[linalg.algs.blas3.inplacetrsm] Mandates: possibly-multipliable<InOutMat, InMat, InOutMat>() is true");
   static_assert(impl::compatible_static_extents<InMat, InMat>(0, 1),
     "[linalg.algs.blas3.inplacetrsm] Mandates: compatible-static-extents<InMat, InMat>(0, 1) is true");
-  return impl::triangular_matrix_matrix_right_solve(A, t, d, B, divide);
+  return impl::triangular_matrix_matrix_right_solve(A, t, d, impl::output_view(B), divide);
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::inout_matrix InOutMat, class BinaryDivideOp>
@@ -1943,7 +1947,7 @@ void triangular_matrix_matrix_right_solve(ExecutionPolicy&& exec, InMat A, Trian
     "[linalg.algs.blas3.inplacetrsm] Mandates: possibly-multipliable<InOutMat, InMat, InOutMat>() is true");
   static_assert(impl::compatible_static_extents<InMat, InMat>(0, 1),
     "[linalg.algs.blas3.inplacetrsm] Mandates: compatible-static-extents<InMat, InMat>(0, 1) is true");
-  return impl::triangular_matrix_matrix_right_solve(std::forward<ExecutionPolicy>(exec), A, t, d, B, divide);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_matrix_right_solve(std::forward<ExecutionPolicy>(exec), A, t, d, impl::output_view(B), divide); });
 }
 
 template<impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::inout_matrix InOutMat>
@@ -1951,7 +1955,7 @@ template<impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::ino
         && impl::is_diagonal_storage_v<DiagonalStorage>
 void triangular_matrix_matrix_right_solve(InMat A, Triangle t, DiagonalStorage d, InOutMat B)
 {
-  return impl::triangular_matrix_matrix_right_solve(A, t, d, B);
+  return impl::triangular_matrix_matrix_right_solve(A, t, d, impl::output_view(B));
 }
 
 template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, class DiagonalStorage, impl::inout_matrix InOutMat>
@@ -1960,7 +1964,7 @@ template<class ExecutionPolicy, impl::in_matrix InMat, class Triangle, class Dia
         && impl::is_diagonal_storage_v<DiagonalStorage>
 void triangular_matrix_matrix_right_solve(ExecutionPolicy&& exec, InMat A, Triangle t, DiagonalStorage d, InOutMat B)
 {
-  return impl::triangular_matrix_matrix_right_solve(std::forward<ExecutionPolicy>(exec), A, t, d, B);
+  return impl::call_parallel([&]() -> decltype(auto) { return impl::triangular_matrix_matrix_right_solve(std::forward<ExecutionPolicy>(exec), A, t, d, impl::output_view(B)); });
 }
 
 } // end namespace linalg

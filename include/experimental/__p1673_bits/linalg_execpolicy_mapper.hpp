@@ -100,7 +100,7 @@ namespace impl {
 // map_execpolicy_with_check below) maps that policy to another one.
 // It must always return a different type than its input.
 template<class T>
-auto execpolicy_mapper(T) { return inline_exec_t(); }
+auto execpolicy_mapper(const T&) { return inline_exec_t(); }
 
 using std::remove_cvref_t;
 

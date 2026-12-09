@@ -448,10 +448,11 @@ void matrix_product(
 
     for (size_type i = 0; i < C.extent(0); ++i) {
       for (size_type j = 0; j < C.extent(1); ++j) {
-        C[i,j] = ElementType_C{};
+        typename decltype(C)::value_type sum{};
         for (size_type k = 0; k < A.extent(1); ++k) {
-          C[i,j] += A[i,k] * B[k,j];
+          sum += A[i,k] * B[k,j];
         }
+        C[i,j] = sum;
       }
     }
   }
@@ -534,12 +535,14 @@ void matrix_product(
 {
   using size_type = ::std::common_type_t<IndexType_A, IndexType_B, IndexType_E, IndexType_C>;
 
+  // C = E + AB: E is read before C is written, so E may be C.
   for (size_type i = 0; i < C.extent(0); ++i) {
     for (size_type j = 0; j < C.extent(1); ++j) {
-      C[i,j] = E[i,j];
+      typename decltype(C)::value_type sum{};
       for (size_type k = 0; k < A.extent(1); ++k) {
-        C[i,j] += A[i,k] * B[k,j];
+        sum += A[i,k] * B[k,j];
       }
+      C[i,j] = E[i,j] + sum;
     }
   }
 }

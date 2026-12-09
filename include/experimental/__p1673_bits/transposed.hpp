@@ -170,13 +170,28 @@ constexpr auto transposed(mdspan<ElementType, Extents, Layout, Accessor> a)
     return R(a.data_handle(), ReturnMapping(impl::transpose_extents(a.mapping().extents())),
              a.accessor());
   }
+  // [linalg.transp.transposed] passes the padded stride as the padding
+  // argument. For a static padding_value P that violates the padded
+  // mapping constructor's precondition (the argument must equal P)
+  // whenever the stride is a larger multiple of P. Both arguments give
+  // the same stride, so we pass P when it is static.
   else if constexpr (impl::is_layout_left_padded_v<Layout>) {
-    return R(a.data_handle(), ReturnMapping(impl::transpose_extents(a.mapping().extents()),
-                                            a.mapping().stride(1)), a.accessor());
+    if constexpr (std::remove_cvref_t<decltype(a.mapping())>::padding_value == dynamic_extent) {
+      return R(a.data_handle(), ReturnMapping(impl::transpose_extents(a.mapping().extents()),
+                                              a.mapping().stride(1)), a.accessor());
+    } else {
+      return R(a.data_handle(), ReturnMapping(impl::transpose_extents(a.mapping().extents())),
+               a.accessor());
+    }
   }
   else if constexpr (impl::is_layout_right_padded_v<Layout>) {
-    return R(a.data_handle(), ReturnMapping(impl::transpose_extents(a.mapping().extents()),
-                                            a.mapping().stride(0)), a.accessor());
+    if constexpr (std::remove_cvref_t<decltype(a.mapping())>::padding_value == dynamic_extent) {
+      return R(a.data_handle(), ReturnMapping(impl::transpose_extents(a.mapping().extents()),
+                                              a.mapping().stride(0)), a.accessor());
+    } else {
+      return R(a.data_handle(), ReturnMapping(impl::transpose_extents(a.mapping().extents())),
+               a.accessor());
+    }
   }
   else if constexpr (std::is_same_v<Layout, layout_stride>) {
     return R(a.data_handle(), ReturnMapping(impl::transpose_extents(a.mapping().extents()),

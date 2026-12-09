@@ -20,6 +20,7 @@
 
 #include <complex>
 #include <type_traits>
+#include <utility>
 
 namespace stdblas {
 inline namespace __p1673_version_0 {
@@ -33,14 +34,19 @@ template<class U> U real(const U&) = delete;
 template<class T>
 struct has_real : std::bool_constant<requires(const T& t) { real(t); }> {};
 
+// real-if-needed(E), with T the type of E, is expression-equivalent to
+// real(E) if T is not arithmetic and that is valid; otherwise
+// E.
 struct real_if_needed_fn {
-  template<class T>
-  constexpr auto operator()(const T& t) const {
-    if constexpr (! std::is_arithmetic_v<T> && has_real<T>::value) {
-      return real(t);
+  template<class E>
+  constexpr decltype(auto) operator()(E&& e) const {
+    using T = std::remove_reference_t<E>;
+    if constexpr (! std::is_arithmetic_v<T> &&
+                  requires { real(std::forward<E>(e)); }) {
+      return real(std::forward<E>(e));
     }
     else {
-      return t;
+      return std::forward<E>(e);
     }
   }
 };

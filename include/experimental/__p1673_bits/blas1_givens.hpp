@@ -19,6 +19,7 @@
 #define LINALG_INCLUDE_EXPERIMENTAL___P1673_BITS_BLAS1_GIVENS_HPP_
 
 #include <cmath>
+#include <limits>
 #include <complex>
 
 namespace stdblas {
@@ -319,7 +320,15 @@ label20:
       ff = complex<Real>(dr / d, di / d);
     }
     sn = ff * complex<Real>(real(gs) / g2s, -imag(gs) / g2s);
-    r = cs * f + sn * g;
+    // r = ff * ||(f, g)|| (not cs*f + sn*g, as xLARTG once had it: with |g|
+    // near overflow the imaginary part of that cancels catastrophically,
+    // and r must have exactly the phase of f).
+    // The norm is formed scaled by a power of two (exactly), since it may
+    // overflow where the components of r do not.
+    const int e = std::ilogb(max(impl::abs1(f), impl::abs1(g)));
+    auto sc = [e](Real x) { return std::ldexp(x, -e); };
+    const Real nrm = hypot(hypot(sc(real(f)), sc(imag(f))), hypot(sc(real(g)), sc(imag(g))));
+    r = complex<Real>(std::ldexp(real(ff) * nrm, e), std::ldexp(imag(ff) * nrm, e));
   }
   else {
     // This is the most common case.
@@ -425,9 +434,10 @@ void apply_givens_rotation(
   using index_type = ::std::common_type_t<IndexType1, IndexType2>;
   const auto x_extent_0 = static_cast<index_type>(x.extent(0));
   for (index_type i = 0; i < x_extent_0; ++i) {
-    const auto dtemp = c * x[i] + s * y[i];
-    y[i] = c * y[i] - s * x[i];
-    x[i] = dtemp;
+    const typename decltype(x)::value_type x_i(x[i]);
+    const typename decltype(y)::value_type y_i(y[i]);
+    x[i] = c * x_i + s * y_i;
+    y[i] = (-s) * x_i + c * y_i;
   }
 }
 
@@ -515,9 +525,10 @@ void apply_givens_rotation(
   using index_type = ::std::common_type_t<IndexType1, IndexType2>;
   const auto x_extent_0 = static_cast<index_type>(x.extent(0));
   for (index_type i = 0; i < x_extent_0; ++i) {
-    const auto dtemp = c * x[i] + s * y[i];
-    y[i] = c * y[i] - conj(s) * x[i];
-    x[i] = dtemp;
+    const typename decltype(x)::value_type x_i(x[i]);
+    const typename decltype(y)::value_type y_i(y[i]);
+    x[i] = c * x_i + s * y_i;
+    y[i] = (-conj(s)) * x_i + c * y_i;
   }
 }
 

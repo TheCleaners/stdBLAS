@@ -32,7 +32,10 @@
 // library provides them. (It only needs the policy types: algorithms called
 // with a policy dispatch to linalg's own implementations, so GCC's parallel
 // algorithms never need TBB at link time on its account.)
-#if defined(__cpp_lib_execution)
+// libc++ provides the policies under -fexperimental-library without
+// defining __cpp_lib_execution, since its parallel algorithms are incomplete.
+#if defined(__cpp_lib_execution) || \
+    (defined(_LIBCPP_HAS_EXPERIMENTAL_PSTL) && _LIBCPP_HAS_EXPERIMENTAL_PSTL)
 #  define LINALG_HAS_EXECUTION 1
 #endif
 

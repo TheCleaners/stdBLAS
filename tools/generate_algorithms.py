@@ -228,8 +228,15 @@ def generate(decls):
             if cond is not None:
                 msg = c.replace("\\", "\\\\").replace('"', '\\"')
                 asserts.append(f'  static_assert({cond},\n    "[{sec}] Mandates: {msg}");')
-        args = ", ".join(f"std::forward<ExecutionPolicy>({p})" if t == "ExecutionPolicy&&" else p
-                         for t, p in fparams)
+        kinds = {p: k for k, p in tparams}
+        def arg(t, p):
+            if t == "ExecutionPolicy&&":
+                return f"std::forward<ExecutionPolicy>({p})"
+            k = kinds.get(t, "")
+            if k.startswith(("out-", "inout-", "possibly-packed-out-")):
+                return f"impl::output_view({p})"
+            return p
+        args = ", ".join(arg(t, p) for t, p in fparams)
         params = ", ".join(f"{re.sub(r'(?<![\w:])complex<', 'std::complex<', t)} {p}" for t, p in fparams)
         if sec != last_sec:
             out.append(f"// [{sec}]\n")
@@ -240,7 +247,10 @@ def generate(decls):
         lines.append(f"{ret} {name}({params})")
         lines.append("{")
         lines += asserts
-        lines.append(f"  return impl::{name}({args});")
+        if "ExecutionPolicy" in tnames:
+            lines.append(f"  return impl::call_parallel([&]() -> decltype(auto) {{ return impl::{name}({args}); }});")
+        else:
+            lines.append(f"  return impl::{name}({args});")
         lines.append("}\n")
         out.append("\n".join(lines) + "\n")
         n += 1
@@ -261,12 +271,16 @@ def main():
 // exposition-only concepts of [linalg.helpers.concepts], the constraints
 // of [linalg.algs.reqs] and each function's Constraints in the requires
 // clause, and its Mandates as static_assert. Each forwards to the
-// implementation in linalg::impl.
+// implementation in linalg::impl, passing its output mdspans through
+// impl::output_view (element_access.hpp). The overloads with an
+// ExecutionPolicy call it through impl::call_parallel, which is noexcept
+// ([algorithms.parallel.exceptions]).
 
 #ifndef {g}
 #define {g}
 
 #include "linalg_concepts.hpp"
+#include "element_access.hpp"
 
 #include <complex>
 #include <type_traits>

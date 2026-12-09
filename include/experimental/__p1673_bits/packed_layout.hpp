@@ -38,6 +38,13 @@ namespace linalg {
 // their mirror image, so element (i, j) and element (j, i) share storage.
 template<class Triangle, class StorageOrder>
 class layout_blas_packed {
+  static_assert(std::is_same_v<Triangle, upper_triangle_t> ||
+                std::is_same_v<Triangle, lower_triangle_t>,
+                "layout_blas_packed: Triangle must be upper_triangle_t or lower_triangle_t");
+  static_assert(std::is_same_v<StorageOrder, column_major_t> ||
+                std::is_same_v<StorageOrder, row_major_t>,
+                "layout_blas_packed: StorageOrder must be column_major_t or row_major_t");
+
 public:
   using triangle_type = Triangle;
   using storage_order_type = StorageOrder;
@@ -52,12 +59,6 @@ public:
     using layout_type = layout_blas_packed;
 
   private:
-    static_assert(std::is_same_v<Triangle, upper_triangle_t> ||
-                  std::is_same_v<Triangle, lower_triangle_t>,
-                  "layout_blas_packed: Triangle must be upper_triangle_t or lower_triangle_t");
-    static_assert(std::is_same_v<StorageOrder, column_major_t> ||
-                  std::is_same_v<StorageOrder, row_major_t>,
-                  "layout_blas_packed: StorageOrder must be column_major_t or row_major_t");
     static_assert(Extents::rank() == 2, "layout_blas_packed: the matrix must have rank 2");
     static_assert(Extents::static_extent(0) == dynamic_extent ||
                   Extents::static_extent(1) == dynamic_extent ||

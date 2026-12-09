@@ -6,6 +6,12 @@
 // Outputs are filled with 99 first, so a function that accumulates into its
 // output instead of overwriting it fails.
 
+// The standard library's own precondition checks are on (libstdc++): a
+// call that breaks one of mdspan's preconditions aborts the test.
+#ifndef _GLIBCXX_ASSERTIONS
+#  define _GLIBCXX_ASSERTIONS 1
+#endif
+
 #include "./gtest_fixtures.hpp"
 
 #include <algorithm>
@@ -13,6 +19,8 @@
 #include <concepts>
 #include <cmath>
 #include <complex>
+#include <cstddef>
+#include <limits>
 #include <type_traits>
 #include <vector>
 #if LINALG_HAS_EXECUTION
@@ -541,5 +549,155 @@ TEST(cxx26_conformance, blas3) {
     }
   });
 }
+
+// An accessor over const T whose reference is a wider type R: it reads
+// more precisely than its value_type ([linalg.algs.blas1.dot] and the
+// norms use the references; the two-parameter overloads take their
+// result type from value_type).
+template<class T, class R>
+struct wider_accessor {
+  using offset_policy = wider_accessor;
+  using element_type = const T;
+  using reference = R;
+  using data_handle_type = const R*;
+  constexpr reference access(data_handle_type p, std::size_t i) const noexcept { return p[i]; }
+  constexpr data_handle_type offset(data_handle_type p, std::size_t i) const noexcept { return p + i; }
+};
+
+// A writable proxy that counts element accesses: its reference can be
+// assigned only as an rvalue, and is neither copyable nor movable.
+struct counted_proxy {
+  double* p;
+  int* accesses;
+  counted_proxy(double* p_, int* a) : p(p_), accesses(a) {}
+  counted_proxy(const counted_proxy&) = delete;
+  counted_proxy& operator=(const counted_proxy&) = delete;
+  operator double() const { return *p; }
+  const counted_proxy& operator=(double v) const&& { *p = v; return *this; }
+};
+struct counted_accessor {
+  using offset_policy = counted_accessor;
+  using element_type = double;
+  using reference = counted_proxy;
+  using data_handle_type = double*;
+  int* accesses = nullptr;
+  reference access(data_handle_type p, std::size_t i) const { ++*accesses; return {p + i, accesses}; }
+  data_handle_type offset(data_handle_type p, std::size_t i) const { return p + i; }
+};
+
+TEST(cxx26_conformance, dot_generalized_sum) {
+  // GENERALIZED_SUM(plus<>(), init, ...): with an int init and double
+  // terms the partial sums are double; only the result becomes int.
+  std::vector<double> x{0.5, 0.5, 0.5, 0.5}, y{1.0, 1.0, 1.0, 1.0};
+  with_and_without_policy([&](auto... exec) {
+    EXPECT_EQ(la::dot(exec..., vec(x), vec(y), 0), 2);
+    EXPECT_EQ(la::dotc(exec..., vec(x), vec(y), 0), 2);
+    EXPECT_EQ(la::vector_abs_sum(exec..., vec(x), 0), 2);
+  });
+
+  // Remarks: with a more precise Scalar, the terms use its precision.
+  std::vector<float> f1{1.0f + 0x1p-23f}, f2{1.0f - 0x1p-23f};
+  EXPECT_EQ(la::dot(vec(f1), vec(f2), -1.0), -0x1p-46);
+  std::vector<std::complex<float>> c1{{1.0f + 0x1p-23f, 1.0f + 0x1p-23f}},
+                                   c2{{1.0f - 0x1p-23f, 1.0f - 0x1p-23f}};
+  EXPECT_EQ(la::dot(vec(c1), vec(c2), cd{}), cd(0.0, 2.0 - 0x1p-45));
+  EXPECT_EQ(la::dotc(vec(c1), vec(c2), cd{}), cd(2.0 - 0x1p-45, 0.0));
+
+  // A narrower complex init keeps the wider terms' precision.
+  std::vector<cd> w1{{1.0, 1.0}, {1.0, 1.0}}, w2{{1.0, 0.0}, {1.0, 0.0}};
+  const std::complex<float> init{0x1p24f, 0x1p24f};
+  EXPECT_EQ(la::dot(vec(w1), vec(w2), init), std::complex<float>(0x1p24f + 2.0f, 0x1p24f + 2.0f));
+}
+
+TEST(cxx26_conformance, results_from_value_types_and_references) {
+  // The two-parameter dot's T is decltype(declval<value_type>() * ...),
+  // here float, though the references are double.
+  const double data[]{1.0 + 0x1p-40, 2.0};
+  using V = MdSpan::mdspan<const float, extents<int, 2>, MdSpan::layout_right,
+                           wider_accessor<float, double>>;
+  const V v(data);
+  static_assert(std::is_same_v<decltype(la::dot(v, v)), float>);
+  static_assert(std::is_same_v<decltype(la::vector_two_norm(v)), float>);
+  static_assert(std::is_same_v<decltype(la::vector_abs_sum(v)), float>);
+  // With a double init the double references are used as they are.
+  EXPECT_EQ(la::vector_abs_sum(v, 0.0), 3.0 + 0x1p-40);
+  EXPECT_EQ(la::dot(v, v, 0.0), (1.0 + 0x1p-40) * (1.0 + 0x1p-40) + 4.0);
+}
+
+TEST(cxx26_conformance, matrix_norms_with_complex_init) {
+  // The result is init plus the norm, so Scalar may be complex.
+  std::vector<cd> a{{3.0, 4.0}, {0.0, 0.0}, {1.0, -1.0}, {-2.0, 0.0}};
+  const cd init{1.0, 2.0};
+  const cd one = la::matrix_one_norm(mat(a, 2, 2), init);
+  const cd inf = la::matrix_inf_norm(mat(a, 2, 2), init);
+  EXPECT_NEAR(one.real(), 6.0 + std::sqrt(2.0), tol);
+  EXPECT_EQ(one.imag(), 2.0);
+  EXPECT_NEAR(inf.real(), 6.0, tol);
+  EXPECT_EQ(inf.imag(), 2.0);
+}
+
+TEST(cxx26_conformance, two_norms_near_overflow) {
+  // sqrt(init^2 + 128 * (2^997)^2) is finite, though init^2 is not.
+  std::vector<double> x(128, 0x1p+997);
+  const double init = 0x1.fffffffffffcep+1023;
+  const double expected = 0x1.fffffffffffeep+1023;
+  const double two = la::vector_two_norm(vec(x), init);
+  const double frob = la::matrix_frob_norm(mat(x, 1, 128), init);
+  EXPECT_TRUE(std::isfinite(two));
+  EXPECT_TRUE(std::isfinite(frob));
+  // (Within a few ulps: exact enough where a wider type holds the squares,
+  // as long double does on x86; the rescaling fallback is a little less.)
+  EXPECT_NEAR(two / expected, 1.0, 1e-14);
+  EXPECT_NEAR(frob / expected, 1.0, 1e-14);
+}
+
+TEST(cxx26_conformance, complex_givens_near_overflow) {
+  // r has the phase of a (here real), and no cancellation error from
+  // forming it out of the huge b.
+  const auto g = la::setup_givens_rotation(cd{1.0, 0.0}, cd{1.7976931146382683e308, 2.696539671957402e304});
+  EXPECT_EQ(g.r.imag(), 0.0);
+  EXPECT_EQ(g.r.real(), std::numeric_limits<double>::max());
+  // The norm of (a, b) overflows, but r's components do not.
+  const double component = 0x1.6b4b27c8b7836p+1023;
+  const auto h = la::setup_givens_rotation(cd{12.0, 1.0}, cd{component, component});
+  EXPECT_TRUE(std::isfinite(h.r.imag()));
+  EXPECT_NEAR(h.r.imag() / 0x1.5555555555555p+1020, 1.0, 1e-15);
+}
+
+TEST(cxx26_conformance, proxy_outputs) {
+  // Outputs need only be assignable: rvalue-only, non-copyable proxies.
+  // scale accesses each element once.
+  std::vector<double> x{1.0, 2.0, 3.0};
+  int accesses = 0;
+  using V = MdSpan::mdspan<double, extents<int, 3>, MdSpan::layout_right, counted_accessor>;
+  V v(x.data(), V::mapping_type{}, counted_accessor{&accesses});
+  la::scale(2.0, v);
+  EXPECT_EQ(x, (std::vector<double>{2.0, 4.0, 6.0}));
+  EXPECT_EQ(accesses, 3);
+
+  // A solve writing its result through such proxies.
+  std::vector<double> a{2.0, 1.0, 0.0, 2.0}, b{4.0, 4.0}, out{0.0, 0.0};
+  using W = MdSpan::mdspan<double, extents<int, 2>, MdSpan::layout_right, counted_accessor>;
+  la::triangular_matrix_vector_solve(mat(a, 2, 2), la::upper_triangle, la::explicit_diagonal,
+                                     vec(b), W(out.data(), W::mapping_type{}, counted_accessor{&accesses}));
+  EXPECT_EQ(out, (std::vector<double>{1.0, 2.0}));
+}
+
+#if LINALG_HAS_PADDED_LAYOUTS
+TEST(cxx26_conformance, transposed_padded_static) {
+  // A static padding value (2) different from the padded stride (4): the
+  // draft's transposed passes the stride as the padding argument, which
+  // the padded mapping's precondition forbids; the same stride is kept.
+  using L = MdSpan::layout_left_padded<2>;
+  std::vector<double> s(12);
+  for (int i = 0; i < 12; ++i) s[i] = i;
+  MdSpan::mdspan<double, dextents<int, 2>, L> a(s.data(), L::mapping<dextents<int, 2>>(dextents<int, 2>(3, 3)));
+  auto t = la::transposed(a);
+  static_assert(std::is_same_v<decltype(t)::layout_type, MdSpan::layout_right_padded<2>>);
+  for (int i = 0; i < 3; ++i)
+    for (int j = 0; j < 3; ++j)
+      EXPECT_EQ((t[i, j]), (a[j, i]));
+}
+#endif
 
 } // namespace

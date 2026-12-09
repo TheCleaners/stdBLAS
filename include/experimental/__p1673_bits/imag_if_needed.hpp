@@ -20,6 +20,7 @@
 
 #include <complex>
 #include <type_traits>
+#include <utility>
 
 namespace stdblas {
 inline namespace __p1673_version_0 {
@@ -33,14 +34,19 @@ template<class U> U imag(const U&) = delete;
 template<class T>
 struct has_imag : std::bool_constant<requires(const T& t) { imag(t); }> {};
 
+// imag-if-needed(E), with T the type of E, is expression-equivalent to
+// imag(E) if T is not arithmetic and that is valid; otherwise
+// ((void)E, T{}).
 struct imag_if_needed_fn {
-  template<class T>
-  constexpr auto operator()(const T& t) const {
-    if constexpr (! std::is_arithmetic_v<T> && has_imag<T>::value) {
-      return imag(t);
+  template<class E>
+  constexpr decltype(auto) operator()(E&& e) const {
+    using T = std::remove_reference_t<E>;
+    if constexpr (! std::is_arithmetic_v<T> &&
+                  requires { imag(std::forward<E>(e)); }) {
+      return imag(std::forward<E>(e));
     }
     else {
-      return T{};
+      return ((void) std::forward<E>(e), T{});
     }
   }
 };

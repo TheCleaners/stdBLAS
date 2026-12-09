@@ -333,7 +333,7 @@ void hermitian_matrix_rank_2k_update(
     for (size_type i = i_lower; i < i_upper; ++i) {
       C[i,j] = ElementType_C{};
       for (size_type k = 0; k < A.extent(1); ++k) {
-        C[i,j] += A[i,k] * impl::conj_if_needed(B[j,k]) + B[i,k] * impl::conj_if_needed(A[j,k]);
+        C[i,j] += A[i,k] * impl::conj_if_needed(impl::element_value(B, j,k)) + B[i,k] * impl::conj_if_needed(impl::element_value(A, j,k));
       }
     }
   }
@@ -430,9 +430,9 @@ void hermitian_matrix_rank_2k_update(
     const size_type i_lower = lower_tri ? j : size_type(0);
     const size_type i_upper = lower_tri ? C.extent(0) : j+1;
     for (size_type i = i_lower; i < i_upper; ++i) {
-      C[i,j] = (i==j)?impl::real_if_needed(E[i,j]):E[i,j];
+      if (i == j) { C[i, j] = impl::real_if_needed(E[i, j]); } else { C[i, j] = E[i, j]; }
       for (size_type k = 0; k < A.extent(1); ++k) {
-        C[i,j] += A[i,k] * impl::conj_if_needed(B[j,k]) + B[i,k] * impl::conj_if_needed(A[j,k]);
+        C[i,j] += A[i,k] * impl::conj_if_needed(impl::element_value(B, j,k)) + B[i,k] * impl::conj_if_needed(impl::element_value(A, j,k));
       }
     }
   }

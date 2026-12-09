@@ -62,26 +62,16 @@ Scalar vector_two_norm(
   mdspan<ElementType, extents<IndexType, ext0>, Layout, Accessor> x,
   Scalar init)
 {
-  using std::sqrt;
-
-  if constexpr (std::is_floating_point_v<Scalar> && std::is_floating_point_v<typename decltype(x)::value_type>) {
-    // Initialize the sum of squares result
-    detail::sum_of_squares_result<Scalar> ssq_init;
-    ssq_init.scaling_factor = init == Scalar{} ? Scalar{} : impl::abs_if_needed(init);
-    ssq_init.scaled_sum_of_squares = init == Scalar{} ? Scalar{} : Scalar{1.0};
-
-    // Compute the sum of squares using an algorithm that avoids
-    // underflow and overflow by scaling.
-    auto ssq_res = detail::vector_sum_of_squares(exec, x, ssq_init);
-    return ssq_res.scaling_factor * sqrt(ssq_res.scaled_sum_of_squares);
-  }
-  else {
-    Scalar result = impl::abs_if_needed(init) * impl::abs_if_needed(init);
-    for (IndexType i = 0; i < x.extent(0); ++i) {
-      result += impl::abs_if_needed(x[i]) * impl::abs_if_needed(x[i]);
-    }
-    return sqrt(result);
-  }
+  // [linalg.algs.blas1.nrm2]: the square root of the sum of the square
+  // of init and the squares of the absolute values of the elements of x.
+  (void) exec;
+  using X = decltype(x);
+  return impl::square_sum_norm<Scalar, typename X::value_type, typename X::reference>(
+    init, [&](auto&& f) {
+      for (IndexType i = 0; i < x.extent(0); ++i) {
+        f(x[i]);
+      }
+    });
 }
 
 template<class ExecutionPolicy,
@@ -132,7 +122,8 @@ namespace vector_two_norm_detail {
     class Accessor>
   auto vector_two_norm_return_type_deducer(
     mdspan<ElementType, extents<IndexType, ext0>, Layout, Accessor> x)
-  -> decltype(abs(x[0]) * abs(x[0]));
+  -> decltype(std::declval<impl::abs_t<typename decltype(x)::value_type>>() *
+              std::declval<impl::abs_t<typename decltype(x)::value_type>>());
 } // namespace vector_two_norm_detail
 
 template<class ElementType,

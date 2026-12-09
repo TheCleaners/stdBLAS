@@ -60,27 +60,40 @@ Scalar vector_abs_sum(
   mdspan<ElementType, extents<IndexType, ext0>, Layout, Accessor> v,
   Scalar init)
 {
+  // [linalg.algs.blas1.asum]: GENERALIZED_SUM(plus<>(), init, terms...),
+  // with the partial sums in the type plus<> gives them.
   using value_type = typename decltype(v)::value_type;
-  using sum_type =
-    decltype(init +
-             impl::abs_if_needed(impl::real_if_needed(std::declval<value_type>())) +
-             impl::abs_if_needed(impl::imag_if_needed(std::declval<value_type>())));
-  static_assert(std::is_convertible_v<sum_type, Scalar>);
-  
-  const IndexType numElt = v.extent(0);
-  if constexpr (std::is_arithmetic_v<value_type>) {
-    for (IndexType i = 0; i < numElt; ++i) {
-      init += impl::abs_if_needed(v[i]);
+  const IndexType n = v.extent(0);
+  if (n == 0) {
+    return init;
+  }
+  auto term = [&](IndexType i) {
+    if constexpr (std::is_arithmetic_v<value_type>) {
+      return impl::abs_if_needed(impl::widen<Scalar, value_type>(v[i]));
+    } else {
+      // One access per element.
+      // (The element is bound first: widen may return it by reference.)
+      auto&& e = v[i];
+      auto&& v_i = impl::widen<Scalar, value_type>(static_cast<decltype(e)&&>(e));
+      using R = decltype(v_i);
+      return impl::abs_if_needed(impl::real_if_needed(static_cast<R&&>(v_i))) +
+             impl::abs_if_needed(impl::imag_if_needed(static_cast<R&&>(v_i)));
     }
+  };
+  if constexpr (requires { { init + term(0) } -> impl::promotes_from<Scalar>; }) {
+    // plus<> promotes: keep the partial sums in the promoted type.
+    auto sum = init + term(0);
+    for (IndexType i = 1; i < n; ++i) {
+      sum += term(i);
+    }
+    return static_cast<Scalar>(std::move(sum));
   }
   else {
-    for (IndexType i = 0; i < numElt; ++i) {
-      init += impl::abs_if_needed(impl::real_if_needed(v[i]));
-      init += impl::abs_if_needed(impl::imag_if_needed(v[i]));
+    for (IndexType i = 0; i < n; ++i) {
+      init += term(i);
     }
+    return init;
   }
-
-  return init;
 }
 
 template<class ExecutionPolicy,

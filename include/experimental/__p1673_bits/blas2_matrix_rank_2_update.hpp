@@ -404,7 +404,7 @@ void hermitian_matrix_rank_2_update(
 
     A[j,j] = impl::real_if_needed(A[j,j]);
     for (index_type i = i_lower; i < i_upper; ++i) {
-      A[i,j] = x[i] * impl::conj_if_needed(y[j]) + y[i] * impl::conj_if_needed(x[j]);
+      A[i,j] = x[i] * impl::conj_if_needed(impl::element_value(y, j)) + y[i] * impl::conj_if_needed(impl::element_value(x, j));
     }
   }
 }
@@ -453,11 +453,11 @@ void hermitian_matrix_rank_2_update(
     for (index_type i = i_lower; i < i_upper; ++i) {
       if (i == j) {
         A[i,j] = impl::real_if_needed(E[i,j]) +
-          x[i] * impl::conj_if_needed(y[j]) + y[i] * impl::conj_if_needed(x[j]);
+          x[i] * impl::conj_if_needed(impl::element_value(y, j)) + y[i] * impl::conj_if_needed(impl::element_value(x, j));
       }
       else {
         A[i,j] = E[i,j] +
-          x[i] * impl::conj_if_needed(y[j]) + y[i] * impl::conj_if_needed(x[j]);
+          x[i] * impl::conj_if_needed(impl::element_value(y, j)) + y[i] * impl::conj_if_needed(impl::element_value(x, j));
       }
     }
   }

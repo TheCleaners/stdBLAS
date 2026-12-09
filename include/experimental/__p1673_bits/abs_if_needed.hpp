@@ -21,6 +21,7 @@
 #include <cmath>
 #include <complex>
 #include <type_traits>
+#include <utility>
 
 namespace stdblas {
 inline namespace __p1673_version_0 {
@@ -34,17 +35,36 @@ template<class U> U abs(U) = delete;
 template<class T>
 concept has_abs = requires(const T& t) { abs(t); };
 
+// The unsigned integer types of [basic.fundamental]: not bool or the
+// character types.
+template<class T>
+inline constexpr bool is_unsigned_integer_v =
+  std::is_integral_v<T> && std::is_unsigned_v<T> &&
+  ! std::is_same_v<std::remove_cv_t<T>, bool> &&
+  ! std::is_same_v<std::remove_cv_t<T>, char> &&
+  ! std::is_same_v<std::remove_cv_t<T>, wchar_t> &&
+  ! std::is_same_v<std::remove_cv_t<T>, char8_t> &&
+  ! std::is_same_v<std::remove_cv_t<T>, char16_t> &&
+  ! std::is_same_v<std::remove_cv_t<T>, char32_t>;
+
+// abs-if-needed(E), with T the type of E, is expression-equivalent to
+// E if T is an unsigned integer; otherwise std::abs(E) if T is
+// arithmetic; otherwise abs(E) if that is valid (else there is no
+// such expression, so this is constrained).
 struct abs_if_needed_fn {
-  template<class T>
-  constexpr auto operator()(const T& t) const {
-    if constexpr (std::is_unsigned_v<T>) {  // unsigned integers, bool excluded below
-      return t;
+  template<class E>
+    requires (std::is_arithmetic_v<std::remove_reference_t<E>> ||
+              requires (E&& e) { abs(std::forward<E>(e)); })
+  constexpr decltype(auto) operator()(E&& e) const {
+    using T = std::remove_reference_t<E>;
+    if constexpr (is_unsigned_integer_v<T>) {
+      return std::forward<E>(e);
     }
     else if constexpr (std::is_arithmetic_v<T>) {
-      return std::abs(t);
+      return std::abs(std::forward<E>(e));
     }
     else {
-      return abs(t);
+      return abs(std::forward<E>(e));
     }
   }
 };

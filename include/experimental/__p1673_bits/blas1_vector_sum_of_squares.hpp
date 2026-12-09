@@ -87,8 +87,8 @@ sum_of_squares_result<Scalar> vector_sum_of_squares(
   Scalar scale = init.scaling_factor;
   Scalar ssq = init.scaled_sum_of_squares;
   for (IndexType i = 0; i < x.extent(0); ++i) {
-    if (abs(x[i]) != 0.0) {
-      const auto absxi = abs(x[i]);
+    const auto absxi = impl::abs_if_needed(impl::widen_value<Scalar, typename decltype(x)::value_type>(x[i]));
+    if (absxi != 0.0) {
       if (scale < absxi) {
           const auto quotient = scale / absxi;
           ssq = Scalar(1.0) + ssq * quotient * quotient;

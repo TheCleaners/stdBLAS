@@ -67,30 +67,32 @@ Scalar matrix_one_norm(
   mdspan<ElementType, extents<IndexType, numRows, numCols>, Layout, Accessor> A,
   Scalar init)
 {
-  using std::abs;
-  using std::max;
+  // [linalg.algs.blas1.matonenorm]: init if there is no column, else the
+  // sum of init and the one norm. The norm is formed in the type of
+  // the magnitudes (Scalar may be complex); then init is added.
   using size_type = IndexType;
-
-  // Handle special cases.
-  auto result = init;
+  using V = typename decltype(A)::value_type;
   if (A.extent(0) == 0 || A.extent(1) == 0) {
-    return result;
+    return init;
   }
-  else if(A.extent(0) == size_type(1) && A.extent(1) == size_type(1)) {
-    result += abs(A[0, 0]);
-    return result;
-  }
-
-  // These loops can be rearranged for optimal memory access patterns,
-  // but it would require dynamic memory allocation.
-  for (size_type j = 0; j < A.extent(1); ++j) {
-    auto col_sum = init;
-    for (size_type i = 0; i < A.extent(0); ++i) {
-      col_sum += abs(A[i,j]);
+  auto magnitude = [&](size_type i, size_type j) {
+    return impl::magnitude<Scalar, V>(A[i,j]);
+  };
+  auto column_sum = [&](size_type j) {
+    auto sum = magnitude(0, j);
+    for (size_type i = 1; i < A.extent(0); ++i) {
+      sum += magnitude(i, j);
     }
-    result = max(col_sum, result);
+    return sum;
+  };
+  auto norm = column_sum(0);
+  for (size_type j = 1; j < A.extent(1); ++j) {
+    auto sum = column_sum(j);
+    if (norm < sum) {
+      norm = std::move(sum);
+    }
   }
-  return result;
+  return static_cast<Scalar>(init + norm);
 }
 
 template<
@@ -147,7 +149,7 @@ namespace matrix_one_norm_detail {
     class Layout,
     class Accessor>
   auto matrix_one_norm_return_type_deducer(
-    mdspan<ElementType, extents<IndexType, numRows, numCols>, Layout, Accessor> A) -> decltype(abs(A[0,0]));
+    mdspan<ElementType, extents<IndexType, numRows, numCols>, Layout, Accessor> A) -> impl::abs_t<typename decltype(A)::value_type>;
 
 } // namespace matrix_one_norm_detail
 

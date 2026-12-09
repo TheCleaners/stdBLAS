@@ -20,6 +20,7 @@
 
 #include <complex>
 #include <type_traits>
+#include <utility>
 
 namespace stdblas {
 inline namespace __p1673_version_0 {
@@ -33,14 +34,19 @@ template<class U> U conj(const U&) = delete;
 template<class T>
 struct has_conj : std::bool_constant<requires(const T& t) { conj(t); }> {};
 
+// conj-if-needed(E), with T the type of E, is expression-equivalent to
+// conj(E) if T is not arithmetic and that is valid; otherwise
+// E.
 struct conj_if_needed_fn {
-  template<class T>
-  constexpr auto operator()(const T& t) const {
-    if constexpr (! std::is_arithmetic_v<T> && has_conj<T>::value) {
-      return conj(t);
+  template<class E>
+  constexpr decltype(auto) operator()(E&& e) const {
+    using T = std::remove_reference_t<E>;
+    if constexpr (! std::is_arithmetic_v<T> &&
+                  requires { conj(std::forward<E>(e)); }) {
+      return conj(std::forward<E>(e));
     }
     else {
-      return t;
+      return std::forward<E>(e);
     }
   }
 };

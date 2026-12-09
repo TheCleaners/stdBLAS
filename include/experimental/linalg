@@ -25,6 +25,7 @@
 #include "__p1673_bits/layout_triangle.hpp"
 #include "__p1673_bits/packed_layout.hpp"
 #include "__p1673_bits/linalg_concepts.hpp"
+#include "__p1673_bits/element_access.hpp"
 #include "__p1673_bits/abs_if_needed.hpp"
 #include "__p1673_bits/conj_if_needed.hpp"
 #include "__p1673_bits/real_if_needed.hpp"
