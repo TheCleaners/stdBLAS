@@ -67,9 +67,16 @@ which differs from N5050 only in `vector_idx_abs_max` returning `size_type`).
     intermediate terms, proxy references, packed layouts, edge cases).
   - Two independent test suites were also run against it: the [linalg]
     tests of [libycxx](https://github.com/yrashk/libycxx) (all pass with
-    GCC 16) and of [ccforge](https://github.com/kalcohol/ccforge) (all
-    pass that use only the standard interface and expect only what the
-    standard requires).
+    GCC 16) and of [ccforge](https://github.com/kalcohol/ccforge). Of
+    ccforge's tests, those that fail were each judged to expect something
+    the standard doesn't require (saturating integer sums, `unsigned`
+    norms, Mandates as constraints, counts of accessor copies, its own
+    internal names).
+
+There is no official conformance suite for [linalg]. These suites are
+independent projects, the judgments above and the library's own tests
+come from one reading of the draft, and so does every choice below; a
+review by someone who knows [linalg] well is welcome.
 
 Where the draft leaves a choice, or cannot be followed literally:
 
